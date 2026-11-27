@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fullScript, spokenText, WORDS_PER_SECOND, wordCount, type Episode } from "@blackbox/schema";
+import { readLock } from "./assets";
 import type { Loaded } from "./load";
 
 export type Stage = "draft" | "approve" | "export";
@@ -12,7 +13,8 @@ const PLACEHOLDER = /^(TBD|TODO|CHANGE_ME)?$/i;
 const numberTokens = (s: string) => s.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) ?? [];
 const norm = (s: string) => s.replace(/[$,%]/g, "").toLowerCase();
 
-export const lintEpisode = ({ episode: ep, dir, caption }: Loaded, stage: Stage): Issue[] => {
+export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
+  const { episode: ep, dir, caption } = loaded;
   const issues: Issue[] = [];
   const err = (where: string, msg: string) => issues.push({ level: "error", where, msg });
   const warn = (where: string, msg: string) => issues.push({ level: "warn", where, msg });
@@ -24,6 +26,7 @@ export const lintEpisode = ({ episode: ep, dir, caption }: Loaded, stage: Stage)
   dupes(ep.beats.map((b) => b.id)).forEach((d) => err(`beats.${d}`, "duplicate beat id"));
 
   const usedFacts = new Set<string>();
+  const usedMedia = new Set<string>();
   ep.beats.forEach((b) => {
     const where = `beats.${b.id}`;
     if ((b.text.match(/\*/g) ?? []).length % 2) err(where, "unbalanced *emphasis* markup");
@@ -50,6 +53,20 @@ export const lintEpisode = ({ episode: ep, dir, caption }: Loaded, stage: Stage)
       }
     }
 
+    const mediaRef = b.scene.props.media;
+    if (mediaRef !== undefined) {
+      const m = typeof mediaRef === "string" ? ep.media[mediaRef] : undefined;
+      if (!m) err(`${where}.scene.props.media`, `unknown media "${String(mediaRef)}"`);
+      else {
+        usedMedia.add(mediaRef as string);
+        const wantsMap = b.scene.name === "GeoMap";
+        if (b.scene.kind === "primitive" && wantsMap !== (m.type === "map"))
+          err(where, `${b.scene.name} needs ${wantsMap ? "a map" : "a photo/footage"} media item, got ${m.type}`);
+      }
+    } else if (b.scene.kind === "primitive" && (b.scene.name === "GeoMap" || b.scene.name === "MediaBackdrop")) {
+      err(where, `${b.scene.name} needs props.media`);
+    }
+
     if (b.scene.kind === "custom") {
       const file = join(dir, "scenes", `${b.scene.name}.tsx`);
       if (!existsSync(file)) (stage === "export" ? err : warn)(where, `custom scene not built yet: scenes/${b.scene.name}.tsx`);
@@ -59,6 +76,13 @@ export const lintEpisode = ({ episode: ep, dir, caption }: Loaded, stage: Stage)
   for (const f of ep.facts) {
     if (!usedFacts.has(f.id)) warn(`facts.${f.id}`, "fact is never used by a beat");
     else if (!f.verified) gate(`facts.${f.id}`, "fact not verified yet (set verified: true after checking sources)");
+  }
+
+  for (const id of Object.keys(ep.media)) if (!usedMedia.has(id)) warn(`media.${id}`, "media is never used by a beat");
+  if (Object.keys(ep.media).length) {
+    const lock = readLock(loaded);
+    for (const id of Object.keys(ep.media))
+      if (!lock[id]) (stage === "export" ? err : warn)(`media.${id}`, "not fetched yet — run `bb assets`");
   }
 
   const twists = ep.beats.filter((b) => b.twist).length;

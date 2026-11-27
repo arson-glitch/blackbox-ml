@@ -1,4 +1,5 @@
 import type { Episode } from "./episode";
+import type { ResolvedMedia } from "./media";
 import { headlineTokens, spokenText, WORDS_PER_SECOND } from "./script";
 
 /** A spoken word with timing in seconds. */
@@ -26,6 +27,8 @@ export type EpisodeData = {
   timeline: Timeline;
   /** Path under video/public (for staticFile), or null when not voiced yet. */
   audio: string | null;
+  /** Media by id; null when declared but not fetched yet (`bb assets`). */
+  media: Record<string, ResolvedMedia | null>;
 };
 
 const LEAD_IN = 0.12; // a beat's visuals start slightly before its first word

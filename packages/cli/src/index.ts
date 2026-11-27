@@ -6,6 +6,7 @@ import { EpisodeError, loadEpisode } from "./load";
 import { lintEpisode, printIssues, summary } from "./lint";
 import { syncAll } from "./sync";
 import { generateVoice } from "./voice";
+import { fetchAssets } from "./assets";
 
 const USAGE = `bb — @blackbox.ml engine CLI
 
@@ -13,7 +14,8 @@ const USAGE = `bb — @blackbox.ml engine CLI
   bb approve <slug> [--yes]   lint at approval level, show the script, record approval hash
   bb status <slug>            show approval state (approved / stale / unapproved)
   bb voice <slug> [--force]   ElevenLabs narration + word timings (approved scripts only, cached)
-  bb sync [<slug>|--all]      write episode data + voice into the video package for Studio/render
+  bb assets <slug> [--refresh] fetch real photos/footage + build maps declared under media: (cached)
+  bb sync                     write episode data, voice + media into the video package for Studio/render
 `;
 
 const cmdLint = (slug: string) => {
@@ -76,6 +78,10 @@ const main = async () => {
       return cmdApprove(slug, rest.includes("--yes"));
     case "status":
       return cmdStatus(slug);
+    case "assets":
+      await fetchAssets(loadEpisode(slug), rest.includes("--refresh"));
+      syncAll();
+      return 0;
     case "voice":
       await generateVoice(loadEpisode(slug), rest.includes("--force"));
       syncAll();

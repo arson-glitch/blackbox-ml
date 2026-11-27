@@ -2,16 +2,21 @@
   "name": "@blackbox/cli",
   "private": true,
   "type": "module",
-  "bin": { "bb": "src/index.ts" },
+  "bin": {
+    "bb": "src/index.ts"
+  },
   "dependencies": {
     "@blackbox/schema": "workspace:*",
     "yaml": "2.9.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "d3-geo": "3.1.2"
   },
   "devDependencies": {
     "@types/node": "26.6.11",
     "tsx": "4.23.15",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@types/d3-geo": "3.1.1",
+    "@types/geojson": "7946.0.16"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

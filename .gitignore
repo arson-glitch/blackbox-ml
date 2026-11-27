@@ -5,3 +5,7 @@ cache/
 .DS_Store
 video/src/generated/
 video/public/episodes/
+# fetched media are re-fetchable from assets.lock.json (keep the lock + LICENSES.md)
+episodes/*/assets/*
+!episodes/*/assets/assets.lock.json
+!episodes/*/assets/LICENSES.md

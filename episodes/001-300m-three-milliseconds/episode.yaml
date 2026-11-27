@@ -230,11 +230,34 @@ facts:
     verified: true
     notes: Don't imply that microwave caused the low price. The script only puts the two facts side by side.
 
+media:
+  route_map:
+    type: map
+    points:
+      # Approximate data-centre locations (CME in Aurora, Nasdaq in Carteret). Illustrative.
+      - { id: aurora, name: "Aurora, IL · CME", lon: -88.244, lat: 41.798 }
+      - { id: carteret, name: "Carteret, NJ · Nasdaq", lon: -74.246, lat: 40.587 }
+    routes:
+      - { id: spread, from: aurora, to: carteret }
+    layers: [land, lakes, coast, rivers, states, urban, railroads, roads]
+
+  allegheny_photo:
+    type: photo
+    query: Allegheny Mountains Pennsylvania ridge
+    source: wikimedia
+    # Pinned: Bodine Mountain, Allegheny Plateau region (PA). Ridge view reads best in portrait.
+    file: "File:Bodine Mountain Vista (Revisited) (2) (27683406852).jpg"
+
+  microwave_tower_photo:
+    type: photo
+    query: microwave relay tower
+    source: wikimedia
+
 beats:
   - id: b01-hook
     text: "In 2010, a secret company spent *$300 million* | to save traders *1.3 milliseconds*."
     facts: [launch_year, secret_build, tunnel_cost, ms_saved]
-    scene: { kind: primitive, name: ThreeDSignalPath, props: { route: straight, camera: low-dolly } }
+    scene: { kind: primitive, name: GeoMap, props: { media: route_map, route: spread, zoom: [1.25, 1.0] } }
     stat: { fact: tunnel_cost, label: Build cost, sourceLine: "Spread Networks · 2010", prefix: "$" }
     sfx: [subhit]
     direction: Cold open on black, then the beam snaps Chicago → NJ.
@@ -242,7 +265,7 @@ beats:
   - id: b02-rail
     text: "Orders between Chicago and New Jersey | ran on old cables | that followed the railroads."
     facts: [rail_routes]
-    scene: { kind: primitive, name: ThreeDSignalPath, props: { route: winding, camera: high-orbit } }
+    scene: { kind: primitive, name: GeoMap, props: { media: route_map, highlight: railroads, zoom: [1.0, 1.12] } }
     sfx: [whoosh]
     direction: A slow pulse crawls along a winding rail-shaped route.
 
@@ -263,7 +286,7 @@ beats:
   - id: b05-miles
     text: "*825 miles*, | blasting through the Allegheny Mountains."
     facts: [route_miles, allegheny_blast]
-    scene: { kind: custom, name: TrenchCut, props: { phase: ridge } }
+    scene: { kind: primitive, name: MediaBackdrop, props: { media: allegheny_photo, label: "ALLEGHENY MOUNTAINS · PA", focus: [0.42, 0.5] } }
     stat: { fact: route_miles, label: Route length, sourceLine: "Chicago → Carteret, NJ", suffix: " mi" }
     sfx: [subhit]
 
@@ -297,20 +320,20 @@ beats:
   - id: b10-towers
     text: "So rivals built chains of *microwave towers* | and beamed orders | through the sky."
     facts: [microwave_networks]
-    scene: { kind: custom, name: MicrowaveTowers }
+    scene: { kind: primitive, name: MediaBackdrop, props: { media: microwave_tower_photo, label: "MICROWAVE RELAY", focus: [0.33, 0.55], zoom: [1.0, 1.12] } }
     sfx: [whoosh]
     direction: Towers rise out of the terrain; an amber beam hops tower to tower above the buried fiber.
 
   - id: b11-microwave-rtt
     text: "Round trip: | *8.15 milliseconds*. | Fiber lost the speed crown."
     facts: [microwave_rtt]
-    scene: { kind: primitive, name: ComparisonSplit, props: { left: new_rtt, leftLabel: "Fiber · glass", right: microwave_rtt, rightLabel: "Microwave · air" } }
+    scene: { kind: custom, name: MicrowaveTowers }
     stat: { fact: microwave_rtt, fromFact: new_rtt, label: Round trip · microwave, sourceLine: "McKay Brothers · 2014", suffix: " ms", decimals: 2 }
 
   - id: b12-sale
     text: "In 2017, | the *$300 million* cable | sold for *$127 million*."
     facts: [tunnel_cost, sale_price]
-    scene: { kind: primitive, name: ThreeDSignalPath, props: { route: straight, state: dimmed } }
+    scene: { kind: primitive, name: GeoMap, props: { media: route_map, route: spread, state: dimmed, zoom: [1.0, 0.94] } }
     stat: { fact: sale_price, label: Sale price, sourceLine: "Zayo · SEC 10-Q · 2017", prefix: "$" }
     sfx: [subhit]
 

@@ -1,0 +1,39 @@
+{
+  "route_map": {
+    "specHash": "1f7eecbc4a393de9",
+    "file": "route_map.map.json",
+    "fetchedAt": "2026-11-27T18:44:26.920Z",
+    "type": "map",
+    "credit": "Map data: Natural Earth (public domain)"
+  },
+  "allegheny_photo": {
+    "specHash": "8862c56f393632fd",
+    "file": "allegheny_photo.jpg",
+    "fetchedAt": "2026-11-27T18:45:12.514Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 1302,
+    "title": "Bodine Mountain Vista (Revisited) (2) (27683406852)",
+    "author": "Nicholas A. Tonelli from Northeast Pennsylvania, USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bodine_Mountain_Vista_(Revisited)_(2)_(27683406852).jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Nicholas A. Tonelli from Northeast Pennsylvania, USA · CC BY 2.0"
+  },
+  "microwave_tower_photo": {
+    "specHash": "a40127689638bd13",
+    "file": "microwave_tower_photo.jpg",
+    "fetchedAt": "2026-11-27T18:41:45.247Z",
+    "type": "photo",
+    "width": 2120,
+    "height": 1590,
+    "title": "Microwave tower silhouette-2",
+    "author": "Tony Wills",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Microwave_tower_silhouette-2.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Tony Wills · CC BY 2.5"
+  }
+}

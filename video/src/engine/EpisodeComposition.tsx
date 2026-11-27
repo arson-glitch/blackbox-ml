@@ -71,6 +71,7 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
           speechFrame: toF(beatWords[0].start) - from,
           emphasisFrame: toF(firstEmph.start) - from,
           facts,
+          media: gen.data.media ?? {},
           palette,
           accent,
           heat,

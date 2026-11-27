@@ -3,7 +3,14 @@
  * registry is typed as Record<PrimitiveName, Component>, so this list and the
  * real components can't drift apart.
  */
-export const PRIMITIVES = ["ThreeDSignalPath", "HeroStatCounter", "ComparisonSplit", "TelemetryHUD"] as const;
+export const PRIMITIVES = [
+  "ThreeDSignalPath",
+  "HeroStatCounter",
+  "ComparisonSplit",
+  "TelemetryHUD",
+  "GeoMap",
+  "MediaBackdrop",
+] as const;
 export type PrimitiveName = (typeof PRIMITIVES)[number];
 
 /** Global layers every episode gets; not referenced per beat. */

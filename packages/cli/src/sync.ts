@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { buildTimeline, type EpisodeData } from "@blackbox/schema";
+import { buildTimeline, type EpisodeData, type ResolvedMedia } from "@blackbox/schema";
+import { assetsDir, readLock, readMap } from "./assets";
 import { loadEpisode, type Loaded } from "./load";
 import { episodesDir, repoRoot } from "./paths";
 import { cachedWords, voiceCacheDir } from "./voice";
@@ -29,7 +30,28 @@ const syncOne = (l: Loaded): { slug: string; scenes: string[]; source: string } 
     audio = `episodes/${l.slug}/voice.mp3`;
   }
 
-  const data: EpisodeData = { episode: l.episode, timeline, audio };
+  // Media: maps are inlined (pre-projected paths); photos/footage are copied into video/public.
+  const lock = readLock(l);
+  const media: Record<string, ResolvedMedia | null> = {};
+  for (const id of Object.keys(l.episode.media)) {
+    const e = lock[id];
+    if (!e || !existsSync(join(assetsDir(l), e.file))) {
+      media[id] = null;
+      continue;
+    }
+    if (e.type === "map") media[id] = readMap(l, e);
+    else {
+      const destDir = join(publicEpisodes, l.slug, "assets");
+      mkdirSync(destDir, { recursive: true });
+      const src = join(assetsDir(l), e.file);
+      const dest = join(destDir, e.file);
+      if (!existsSync(dest) || statSync(dest).size !== statSync(src).size) copyFileSync(src, dest);
+      const { specHash: _h, file: _f, fetchedAt: _t, ...rest } = e;
+      media[id] = { ...rest, src: `episodes/${l.slug}/assets/${e.file}` } as ResolvedMedia;
+    }
+  }
+
+  const data: EpisodeData = { episode: l.episode, timeline, audio, media };
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, `${l.slug}.json`), JSON.stringify(data, null, 1));
 
@@ -37,7 +59,12 @@ const syncOne = (l: Loaded): { slug: string; scenes: string[]; source: string } 
   const scenes = existsSync(scenesDir)
     ? readdirSync(scenesDir).filter((f) => /^[A-Z][A-Za-z0-9]*\.tsx$/.test(f)).map((f) => f.replace(/\.tsx$/, ""))
     : [];
-  return { slug: l.slug, scenes, source: `${timeline.source} · ${timeline.duration.toFixed(1)}s` };
+  const missing = Object.entries(media).filter(([, v]) => !v).map(([k]) => k);
+  return {
+    slug: l.slug,
+    scenes,
+    source: `${timeline.source} · ${timeline.duration.toFixed(1)}s${missing.length ? ` · media not fetched: ${missing.join(", ")}` : ""}`,
+  };
 };
 
 /** Regenerates video/src/generated for every episode (keeps the registry complete). */

@@ -1,5 +1,7 @@
 import type { PrimitiveName } from "@blackbox/schema";
 import { ComparisonSplit } from "./primitives/ComparisonSplit";
+import { GeoMap } from "./primitives/GeoMap";
+import { MediaBackdrop } from "./primitives/MediaBackdrop";
 import { HeroStatScene } from "./primitives/HeroStatScene";
 import { TelemetryHUD } from "./primitives/TelemetryHUD";
 import { ThreeDSignalPath } from "./primitives/ThreeDSignalPath";
@@ -14,4 +16,6 @@ export const PRIMITIVE_REGISTRY: Record<PrimitiveName, SceneComponent> = {
   HeroStatCounter: HeroStatScene,
   ComparisonSplit,
   TelemetryHUD,
+  GeoMap,
+  MediaBackdrop,
 };

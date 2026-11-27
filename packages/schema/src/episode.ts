@@ -78,6 +78,52 @@ export const Beat = z.object({
   direction: z.string().optional(),
 });
 
+const LonLat = z.object({ lon: z.number().min(-180).max(180), lat: z.number().min(-90).max(90) });
+
+export const MAP_LAYERS = ["land", "lakes", "coast", "rivers", "states", "urban", "railroads", "roads"] as const;
+export type MapLayer = (typeof MAP_LAYERS)[number];
+
+/** Real geography rendered from Natural Earth (public domain) in the engine's dark style. */
+export const MapMedia = z.object({
+  type: z.literal("map"),
+  points: z.array(LonLat.extend({ id, name: z.string(), note: z.string().optional() })).min(1),
+  /** Great-circle routes between points, optionally through waypoints. */
+  routes: z.array(z.object({ id, from: id, to: id, via: z.array(LonLat).default([]) })).default([]),
+  /** [west, south, east, north]; defaults to the points' extent. */
+  bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+  layers: z.array(z.enum(MAP_LAYERS)).default(["land", "lakes", "coast", "rivers", "states", "urban", "railroads"]),
+});
+
+export const PROVIDERS = ["wikimedia", "pexels", "unsplash"] as const;
+const Provider = z.enum(PROVIDERS);
+
+/** Real photo, fetched automatically by `bb assets` with licence + attribution. */
+export const PhotoMedia = z.object({
+  type: z.literal("photo"),
+  query: z.string(),
+  source: Provider.default("wikimedia"),
+  fallback: z.array(Provider).default(["pexels", "unsplash"]),
+  minWidth: z.number().int().default(1600),
+  /** Index into the ranked, licence-filtered results (0 = best). */
+  pick: z.number().int().min(0).default(0),
+  /** Pin an exact Wikimedia Commons file, e.g. "File:Foo.jpg". Overrides query. */
+  file: z.string().optional(),
+});
+
+/** Real video clip (muted b-roll). */
+export const FootageMedia = PhotoMedia.extend({
+  type: z.literal("footage"),
+  source: Provider.default("pexels"),
+  fallback: z.array(Provider).default(["wikimedia"]),
+  minWidth: z.number().int().default(1080),
+});
+
+export const Media = z.discriminatedUnion("type", [MapMedia, PhotoMedia, FootageMedia]);
+export type Media = z.infer<typeof Media>;
+export type MapMedia = z.infer<typeof MapMedia>;
+export type PhotoMedia = z.infer<typeof PhotoMedia>;
+export type FootageMedia = z.infer<typeof FootageMedia>;
+
 export const Voice = z.object({
   provider: z.literal("elevenlabs"),
   voiceId: z.string(),
@@ -115,6 +161,8 @@ export const Episode = z
     /** Long storytelling caption, relative to the episode folder. Part of the approval hash. */
     caption: z.string().default("caption.md"),
     facts: z.array(Fact).min(1),
+    /** Real-world media by id; scenes reference them with `props.media`. Fetched by `bb assets`. */
+    media: z.record(id, Media).default({}),
     beats: z.array(Beat).min(1),
   })
   .strict();

@@ -1,4 +1,4 @@
-import type { Beat, EpisodeData, Fact } from "@blackbox/schema";
+import type { Beat, EpisodeData, Fact, ResolvedMedia } from "@blackbox/schema";
 
 export type Palette = { cool: string; hot: string; amber: string };
 
@@ -13,6 +13,8 @@ export type SceneContext = {
   /** Local frame at which the beat's first emphasised phrase is spoken. */
   emphasisFrame: number;
   facts: Record<string, Fact>;
+  /** Fetched real-world media by id (null = declared but not fetched). */
+  media: Record<string, ResolvedMedia | null>;
   palette: Palette;
   /** Current accent (cool → hot after the twist) and heat 0..1. */
   accent: string;

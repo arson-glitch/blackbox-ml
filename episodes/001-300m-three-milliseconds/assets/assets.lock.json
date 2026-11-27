@@ -1,8 +1,8 @@
 {
   "route_map": {
-    "specHash": "1f7eecbc4a393de9",
+    "specHash": "b906390b31b44e98",
     "file": "route_map.map.json",
-    "fetchedAt": "2026-11-27T18:44:26.920Z",
+    "fetchedAt": "2026-11-27T19:08:02.464Z",
     "type": "map",
     "credit": "Map data: Natural Earth (public domain)"
   },
@@ -35,5 +35,20 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Microwave_tower_silhouette-2.jpg",
     "provider": "wikimedia",
     "credit": "Photo: Tony Wills · CC BY 2.5"
+  },
+  "lease_photo": {
+    "specHash": "bd1605faccbc5cf6",
+    "file": "lease_photo.jpg",
+    "fetchedAt": "2026-11-27T19:08:52.442Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 3612,
+    "title": "Rear of rack at NERSC data center - closeup",
+    "author": "Derrick Coetzee from Berkeley, CA, USA",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rear_of_rack_at_NERSC_data_center_-_closeup.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Derrick Coetzee from Berkeley, CA, USA · CC0"
   }
 }

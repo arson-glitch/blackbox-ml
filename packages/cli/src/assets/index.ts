@@ -15,7 +15,7 @@ const lockFile = (l: Loaded) => join(assetsDir(l), "assets.lock.json");
 export const readLock = (l: Loaded): Lock => (existsSync(lockFile(l)) ? JSON.parse(readFileSync(lockFile(l), "utf8")) : {});
 
 /** Bump when map projection/styling output changes, so cached maps rebuild. */
-const MAP_BUILDER_VERSION = 2;
+const MAP_BUILDER_VERSION = 3;
 
 const specHash = (m: Media) =>
   createHash("sha256")

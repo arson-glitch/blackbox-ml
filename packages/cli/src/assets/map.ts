@@ -58,7 +58,9 @@ export const buildMap = async (spec: MapMedia): Promise<ResolvedMap> => {
     const b = byId.get(r.to);
     if (!a || !b) throw new Error(`route ${r.id}: unknown point ${!a ? r.from : r.to}`);
     const stops: [number, number][] = [[a.lon, a.lat], ...r.via.map((v) => [v.lon, v.lat] as [number, number]), [b.lon, b.lat]];
-    return { id: r.id, d: path(greatCircle(stops)) ?? "", from: px(a.lon, a.lat), to: px(b.lon, b.lat) };
+    const line = greatCircle(stops);
+    const pts = line.coordinates.map(([lon, lat]) => px(lon, lat));
+    return { id: r.id, d: path(line) ?? "", from: px(a.lon, a.lat), to: px(b.lon, b.lat), pts };
   });
   const points = spec.points.map((p) => ({ id: p.id, name: p.name, ...Object.fromEntries([["x", px(p.lon, p.lat)[0]], ["y", px(p.lon, p.lat)[1]]]) })) as ResolvedMap["points"];
   const center: [number, number] = [points.reduce((s, p) => s + p.x, 0) / points.length, points.reduce((s, p) => s + p.y, 0) / points.length];

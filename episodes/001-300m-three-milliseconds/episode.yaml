@@ -239,6 +239,17 @@ media:
       - { id: carteret, name: "Carteret, NJ · Nasdaq", lon: -74.246, lat: 40.587 }
     routes:
       - { id: spread, from: aurora, to: carteret }
+      # Illustrative pre-2010 corridor through real rail cities (not a surveyed cable path).
+      - id: rail
+        from: aurora
+        to: carteret
+        via:
+          - { lon: -87.346, lat: 41.593 } # Gary, IN
+          - { lon: -83.555, lat: 41.654 } # Toledo, OH
+          - { lon: -81.694, lat: 41.499 } # Cleveland, OH
+          - { lon: -79.996, lat: 40.441 } # Pittsburgh, PA
+          - { lon: -76.887, lat: 40.274 } # Harrisburg, PA
+          - { lon: -75.165, lat: 39.953 } # Philadelphia, PA
     layers: [land, lakes, coast, rivers, states, urban, railroads, roads]
 
   allegheny_photo:
@@ -247,6 +258,13 @@ media:
     source: wikimedia
     # Pinned: Bodine Mountain, Allegheny Plateau region (PA). Ridge view reads best in portrait.
     file: "File:Bodine Mountain Vista (Revisited) (2) (27683406852).jpg"
+
+  lease_photo:
+    type: photo
+    query: data center server racks
+    source: wikimedia
+    # Pinned: rack close-up at NERSC (CC0), portrait — fills the frame.
+    file: "File:Rear of rack at NERSC data center - closeup.jpg"
 
   microwave_tower_photo:
     type: photo
@@ -272,9 +290,8 @@ beats:
   - id: b03-old-rtt
     text: "The fastest route: | *14.65 milliseconds*, | round trip."
     facts: [old_rtt]
-    scene: { kind: primitive, name: TelemetryHUD, props: { readout: old_rtt } }
+    scene: { kind: primitive, name: GeoMap, props: { media: route_map, route: rail, highlight: railroads, zoom: [1.12, 1.24], pulse: true, drawFrac: 0.35 } }
     stat: { fact: old_rtt, label: Fastest round trip, sourceLine: "Verizon route · pre-2010", suffix: " ms", decimals: 2 }
-    hud: true
 
   - id: b04-trench
     text: "So they dug a new trench | in the straightest line possible."
@@ -299,9 +316,8 @@ beats:
   - id: b07-lease
     text: "Firms paid *$10.6 million* each | just to lease it."
     facts: [lease_price]
-    scene: { kind: primitive, name: TelemetryHUD, props: { mode: ledger } }
+    scene: { kind: primitive, name: MediaBackdrop, props: { media: lease_photo, label: "200 SEATS · 5-YEAR LEASE", zoom: [1.12, 1.0] } }
     stat: { fact: lease_price, label: 5-year lease · per firm, sourceLine: "Flash Boys · 2014", prefix: "$" }
-    hud: true
 
   - id: b08-twist
     text: "But light has a problem | with *glass*."

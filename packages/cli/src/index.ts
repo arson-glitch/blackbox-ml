@@ -7,6 +7,8 @@ import { lintEpisode, printIssues, summary } from "./lint";
 import { syncAll } from "./sync";
 import { generateVoice } from "./voice";
 import { fetchAssets } from "./assets";
+import { findCandidates } from "./assets/providers";
+import { exportEpisode, mixAudio } from "./export";
 
 const USAGE = `bb — @blackbox.ml engine CLI
 
@@ -15,6 +17,9 @@ const USAGE = `bb — @blackbox.ml engine CLI
   bb status <slug>            show approval state (approved / stale / unapproved)
   bb voice <slug> [--force]   ElevenLabs narration + word timings (approved scripts only, cached)
   bb assets <slug> [--refresh] fetch real photos/footage + build maps declared under media: (cached)
+  bb candidates <slug> <media> ["alt query"]  list ranked licence-safe results (use with pick: N / file:)
+  bb mix <slug>               master the audio (voice + ducked bed + SFX) to −14 LUFS, report levels
+  bb export <slug>            render + master + deliver video.mp4, caption.md (+credits), cover.png to Drive
   bb sync                     write episode data, voice + media into the video package for Studio/render
 `;
 
@@ -82,6 +87,27 @@ const main = async () => {
       await fetchAssets(loadEpisode(slug), rest.includes("--refresh"));
       syncAll();
       return 0;
+    case "candidates": {
+      const ep = loadEpisode(slug).episode;
+      const [mediaId, altQuery] = rest;
+      const m = ep.media[mediaId];
+      if (!m || m.type === "map") throw new Error(`no photo/footage media "${mediaId}"`);
+      const spec = { ...m, query: altQuery ?? m.query, file: altQuery ? undefined : m.file, pick: 0 };
+      const { provider, candidates } = await findCandidates(spec, m.type);
+      console.log(`${mediaId}: "${spec.query}" via ${provider ?? "none"}`);
+      candidates.slice(0, 12).forEach((c, i) => console.log(`  [${i}] ${c.title} — ${c.author.slice(0, 40)} · ${c.license} · ${c.width}×${c.height}\n       ${c.sourceUrl}`));
+      return 0;
+    }
+    case "mix": {
+      const r = mixAudio(loadEpisode(slug));
+      console.log(`✓ ${r.file}\n  pre-master ${r.premasterI} LUFS → ${r.integrated} LUFS integrated, ${r.truePeak} dBTP (${r.sfxCount} SFX)`);
+      return 0;
+    }
+    case "export": {
+      const r = exportEpisode(loadEpisode(slug));
+      console.log(`\n✓ exported ${r.dest}\n  ${r.video} + ${r.audio} · ${r.duration.toFixed(2)}s · ${r.integrated} LUFS · ${r.truePeak} dBTP`);
+      return 0;
+    }
     case "voice":
       await generateVoice(loadEpisode(slug), rest.includes("--force"));
       syncAll();

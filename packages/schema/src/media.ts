@@ -23,7 +23,8 @@ export type ResolvedMap = {
   height: number;
   layers: Partial<Record<MapLayer, string>>;
   points: { id: string; name: string; x: number; y: number }[];
-  routes: { id: string; d: string; from: [number, number]; to: [number, number] }[];
+  /** `pts`: the route sampled in frame pixels, for heads/packets that follow its bends. */
+  routes: { id: string; d: string; from: [number, number]; to: [number, number]; pts: [number, number][] }[];
   /** Pixel centre of all points: the Ken Burns pivot. */
   center: [number, number];
   credit: string;

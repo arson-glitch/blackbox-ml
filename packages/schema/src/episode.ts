@@ -158,6 +158,8 @@ export const Episode = z
       .prefault({}),
     voice: Voice,
     music: z.object({ bed: z.string(), gainDb: z.number().default(-24) }).optional(),
+    /** Cover frame for export (defaults to just before the end of the first beat). */
+    cover: z.object({ frame: z.number().int().min(0) }).optional(),
     /** Long storytelling caption, relative to the episode folder. Part of the approval hash. */
     caption: z.string().default("caption.md"),
     facts: z.array(Fact).min(1),

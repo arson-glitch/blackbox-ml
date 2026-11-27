@@ -4,7 +4,32 @@ import { mono } from "../theme/fonts";
 import { colors, px, zones } from "../theme/tokens";
 import { pick, type SceneProps } from "../types";
 
-type Props = { media: string; route?: string; highlight?: MapLayer; state?: "live" | "dimmed"; zoom?: [number, number]; labels?: boolean };
+type Props = {
+  media: string;
+  route?: string;
+  highlight?: MapLayer;
+  state?: "live" | "dimmed";
+  zoom?: [number, number];
+  labels?: boolean;
+  /** Stream signal packets along the route once drawn. */
+  pulse?: boolean;
+  /** Fraction of the beat spent drawing the route (default 0.55). */
+  drawFrac?: number;
+};
+
+/** Point at fraction t of a polyline's length. */
+const along = (pts: [number, number][], t: number): [number, number] => {
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+  let d = Math.max(0, Math.min(1, t)) * seg.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) {
+      const k = seg[i] ? Math.min(1, d / seg[i]) : 0;
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+    }
+    d -= seg[i];
+  }
+  return pts[pts.length - 1];
+};
 
 const LayerPath: React.FC<{ d?: string; style: React.SVGProps<SVGPathElement> }> = ({ d, style }) => (d ? <path d={d} {...style} /> : null);
 
@@ -58,7 +83,7 @@ export const GeoMap: React.FC<SceneProps<Props>> = ({ props, media, accent, dura
   const [cx, cy] = map.center;
   const reveal = interpolate(frame, [0, 10], [0, 1], { extrapolateRight: "clamp" });
   const route = map.routes.find((r) => r.id === props.route);
-  const draw = dimmed ? 1 : interpolate(frame, [8, Math.max(24, durationInFrames * 0.55)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.65, 0, 0.35, 1) });
+  const draw = dimmed ? 1 : interpolate(frame, [8, Math.max(20, durationInFrames * (props.drawFrac ?? 0.55))], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.65, 0, 0.35, 1) });
   const routeColor = dimmed ? colors.textMuted : accent;
   const hl = props.highlight;
   const L = map.layers;
@@ -97,8 +122,15 @@ export const GeoMap: React.FC<SceneProps<Props>> = ({ props, media, accent, dura
               <path d={route.d} pathLength={1} fill="none" stroke={routeColor} strokeWidth={16} strokeLinecap="round" opacity={dimmed ? 0.15 : 0.7} filter="url(#geo-glow)" strokeDasharray="1 1" strokeDashoffset={1 - draw} />
               <path d={route.d} pathLength={1} fill="none" stroke={dimmed ? colors.textMuted : "#ffffff"} strokeWidth={4} strokeLinecap="round" opacity={dimmed ? 0.5 : 1} strokeDasharray="1 1" strokeDashoffset={1 - draw} style={{ filter: dimmed ? undefined : `drop-shadow(0 0 6px ${accent})` }} />
               {!dimmed && draw > 0 && draw < 1 ? (
-                <circle cx={route.from[0] + (route.to[0] - route.from[0]) * draw} cy={route.from[1] + (route.to[1] - route.from[1]) * draw} r={9} fill="#fff" style={{ filter: `drop-shadow(0 0 14px ${accent})` }} />
+                <circle cx={along(route.pts, draw)[0]} cy={along(route.pts, draw)[1]} r={9} fill="#fff" style={{ filter: `drop-shadow(0 0 14px ${accent})` }} />
               ) : null}
+              {props.pulse && draw >= 1
+                ? Array.from({ length: 4 }, (_, k) => {
+                    const t = ((frame * 0.022 + k / 4) % 1 + 1) % 1;
+                    const [hx, hy] = along(route.pts, t);
+                    return <circle key={k} cx={hx} cy={hy} r={7} fill="#fff" opacity={Math.sin(t * Math.PI)} style={{ filter: `drop-shadow(0 0 12px ${accent}) drop-shadow(0 0 4px ${accent})` }} />;
+                  })
+                : null}
             </>
           ) : null}
         </g>

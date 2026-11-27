@@ -1,0 +1,13 @@
+{
+  "name": "whoosh",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Fast cinematic transition whoosh, airy swish passing quickly from left to right, clean and modern",
+  "duration": 1.2,
+  "influence": 0.6,
+  "responseHeaders": {
+    "character-cost": "13",
+    "x-trace-id": "50cf844d444fb46d030699a5b0af62b4"
+  },
+  "generatedAt": "2026-11-27T19:41:40.259Z"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "subhit",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Deep cinematic sub-bass impact hit, a single boom with a long low rumble tail, trailer style, clean, no reverb wash",
+  "duration": 2,
+  "influence": 0.6,
+  "responseHeaders": {
+    "character-cost": "22",
+    "x-trace-id": "289823a870e0a2d2035bb97cc40d524b"
+  },
+  "generatedAt": "2026-11-27T19:41:38.661Z"
+}

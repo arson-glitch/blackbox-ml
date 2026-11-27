@@ -17,8 +17,8 @@ voice:
     speed: 1.10
 
 music:
-  bed: drone-dark-01
-  gainDb: -24
+  bed: dark-pulse-01 # ElevenLabs Music library track (assets/music)
+  gainDb: -13 # LU below the narration, before ducking
 
 caption: caption.md
 

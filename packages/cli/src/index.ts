@@ -9,6 +9,7 @@ import { generateVoice } from "./voice";
 import { fetchAssets } from "./assets";
 import { findCandidates } from "./assets/providers";
 import { exportEpisode, mixAudio } from "./export";
+import { generateMusic, generateSfx, SFX_NAMES } from "./audio/elevenlabs";
 
 const USAGE = `bb — @blackbox.ml engine CLI
 
@@ -20,6 +21,8 @@ const USAGE = `bb — @blackbox.ml engine CLI
   bb candidates <slug> <media> ["alt query"]  list ranked licence-safe results (use with pick: N / file:)
   bb mix <slug>               master the audio (voice + ducked bed + SFX) to −14 LUFS, report levels
   bb export <slug>            render + master + deliver video.mp4, caption.md (+credits), cover.png to Drive
+  bb music generate <name> [--force]   ElevenLabs Music → assets/music/<name>.mp3 (cached permanently)
+  bb sfx generate <name|all> [--force] ElevenLabs Sound Effects → assets/sfx/<name>.mp3 (cached permanently)
   bb sync                     write episode data, voice + media into the video package for Studio/render
 `;
 
@@ -72,6 +75,17 @@ const main = async () => {
     syncAll();
     return 0;
   }
+  if ((cmd === "music" || cmd === "sfx") && slug === "generate") {
+    const force = rest.includes("--force");
+    const names = rest.filter((r) => !r.startsWith("--"));
+    const targets = cmd === "sfx" && names[0] === "all" ? SFX_NAMES : names;
+    if (!targets.length) throw new Error(`usage: bb ${cmd} generate <name>${cmd === "sfx" ? "|all" : ""} [--force]`);
+    for (const name of targets) {
+      const r = cmd === "music" ? await generateMusic(name, force) : await generateSfx(name, force);
+      console.log(`${r.cached ? "✓ cached" : "✓ generated"} ${name} → ${r.file}`);
+    }
+    return 0;
+  }
   if (!cmd || !slug || cmd === "help") {
     console.log(USAGE);
     return cmd ? 0 : 1;
@@ -100,7 +114,7 @@ const main = async () => {
     }
     case "mix": {
       const r = mixAudio(loadEpisode(slug));
-      console.log(`✓ ${r.file}\n  pre-master ${r.premasterI} LUFS → ${r.integrated} LUFS integrated, ${r.truePeak} dBTP (${r.sfxCount} SFX)`);
+      console.log(`✓ ${r.file}\n  pre-master ${r.premasterI} LUFS → ${r.integrated} LUFS integrated, ${r.truePeak} dBTP (${r.sfxCount} SFX, limiter ≤${r.limiterDb} dB on peaks)\n  bed: ${r.sources.bed}\n  sfx: ${r.sources.sfx.join(", ")}`);
       return 0;
     }
     case "export": {

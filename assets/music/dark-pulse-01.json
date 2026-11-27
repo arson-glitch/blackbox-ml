@@ -1,0 +1,13 @@
+{
+  "name": "dark-pulse-01",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/music",
+  "prompt": "Dark cinematic instrumental underscore for a tech documentary. Minimalist and tense: a steady, quiet ticking clock-like pulse, warm deep sub-bass drones, cold analog synth pads, sparse low piano notes. Slow, patient, investigative mood. No vocals, no lyrics, no prominent drums or beats; leave the mid frequencies open for a narrator's voice. First half restrained and atmospheric; second half builds subtly with rising synth swells and a slightly faster pulse, ending on a sustained low note.",
+  "lengthMs": 62000,
+  "model": "music_v1",
+  "responseHeaders": {
+    "song-id": "oou48xY6vP0WgMhiuYe4",
+    "x-trace-id": "cb326dd2ea97c228395b1a07a84804a4"
+  },
+  "generatedAt": "2026-11-27T19:41:19.600Z"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "glitch",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Short digital glitch stutter, data corruption burst with bit-crushed crackle, electronic, tense",
+  "duration": 0.8,
+  "influence": 0.6,
+  "responseHeaders": {
+    "character-cost": "9",
+    "x-trace-id": "37ce96820b0e0862035bb97cc40d5aa0"
+  },
+  "generatedAt": "2026-11-27T19:41:42.425Z"
+}

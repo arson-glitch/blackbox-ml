@@ -157,7 +157,8 @@ export const Episode = z
       .object({ cool: hex.optional(), hot: hex.optional(), amber: hex.optional() })
       .prefault({}),
     voice: Voice,
-    music: z.object({ bed: z.string(), gainDb: z.number().default(-24) }).optional(),
+    /** Music bed: a library track (assets/music) or synth name; gainDb = LU below the narration before ducking. */
+    music: z.object({ bed: z.string(), gainDb: z.number().max(0).default(-16) }).optional(),
     /** Cover frame for export (defaults to just before the end of the first beat). */
     cover: z.object({ frame: z.number().int().min(0) }).optional(),
     /** Long storytelling caption, relative to the episode folder. Part of the approval hash. */

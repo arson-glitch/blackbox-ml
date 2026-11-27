@@ -1,0 +1,9 @@
+{
+  "name": "blackbox-ml",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "studio": "pnpm --filter video studio",
+    "spike:render": "pnpm --filter video spike:render"
+  }
+}

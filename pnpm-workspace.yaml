@@ -1,0 +1,5 @@
+packages:
+  - video
+  - packages/*
+allowBuilds:
+  esbuild: true

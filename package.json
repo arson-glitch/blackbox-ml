@@ -4,6 +4,11 @@
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "studio": "pnpm --filter video studio",
-    "spike:render": "pnpm --filter video spike:render"
+    "spike:render": "pnpm --filter video spike:render",
+    "bb": "tsx packages/cli/src/index.ts",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
   }
 }

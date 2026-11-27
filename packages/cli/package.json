@@ -1,0 +1,19 @@
+{
+  "name": "@blackbox/cli",
+  "private": true,
+  "type": "module",
+  "bin": { "bb": "src/index.ts" },
+  "dependencies": {
+    "@blackbox/schema": "workspace:*",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

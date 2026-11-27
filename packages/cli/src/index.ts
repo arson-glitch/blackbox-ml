@@ -1,0 +1,82 @@
+#!/usr/bin/env -S npx tsx
+import { createInterface } from "node:readline/promises";
+import { fullScript, spokenText } from "@blackbox/schema";
+import { approvalHash, approvalState, readApproval, writeApproval } from "./approval";
+import { EpisodeError, loadEpisode } from "./load";
+import { lintEpisode, printIssues, summary } from "./lint";
+
+const USAGE = `bb — @blackbox.ml engine CLI
+
+  bb lint <slug>              validate episode.yaml (schema, facts, numbers, scenes)
+  bb approve <slug> [--yes]   lint at approval level, show the script, record approval hash
+  bb status <slug>            show approval state (approved / stale / unapproved)
+`;
+
+const cmdLint = (slug: string) => {
+  const l = loadEpisode(slug);
+  console.log(`${slug} — ${summary(l.episode)}\n`);
+  return printIssues(lintEpisode(l, "draft")) ? 1 : 0;
+};
+
+const cmdApprove = async (slug: string, yes: boolean) => {
+  const l = loadEpisode(slug);
+  const errors = printIssues(lintEpisode(l, "approve"));
+  if (errors) {
+    console.log("\nApproval blocked — fix the errors above.");
+    return 1;
+  }
+  console.log(`\n── Script to approve (${summary(l.episode)}) ──\n`);
+  for (const b of l.episode.beats) console.log(`  [${b.id}]${b.twist ? " ⚡TWIST" : ""} ${spokenText(b.text)}`);
+  console.log(`\n── Caption (${l.episode.caption}) ──\n\n${l.caption}`);
+  console.log(`── Voice: ${l.episode.voice.voiceId} · ${l.episode.voice.modelId}\n`);
+
+  if (!yes) {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await rl.question("Approve this script for voicing and rendering? [y/N] ");
+    rl.close();
+    if (answer.trim().toLowerCase() !== "y") {
+      console.log("Not approved.");
+      return 1;
+    }
+  }
+  const a = writeApproval(l);
+  console.log(`✓ Approved ${slug} (${a.hash.slice(0, 12)})`);
+  return 0;
+};
+
+const cmdStatus = (slug: string) => {
+  const l = loadEpisode(slug);
+  const state = approvalState(l);
+  const a = readApproval(l);
+  console.log(`${slug} — ${summary(l.episode)}`);
+  console.log(`approval: ${state}${a ? ` (approved ${a.approvedAt}, ${a.hash.slice(0, 12)})` : ""}`);
+  if (state === "stale") console.log(`current hash: ${approvalHash(l).slice(0, 12)} — re-run \`bb approve ${slug}\``);
+  console.log(`\n${fullScript(l.episode)}`);
+  return 0;
+};
+
+const main = async () => {
+  const [cmd, slug, ...rest] = process.argv.slice(2);
+  if (!cmd || !slug || cmd === "help") {
+    console.log(USAGE);
+    return cmd ? 0 : 1;
+  }
+  switch (cmd) {
+    case "lint":
+      return cmdLint(slug);
+    case "approve":
+      return cmdApprove(slug, rest.includes("--yes"));
+    case "status":
+      return cmdStatus(slug);
+    default:
+      console.log(USAGE);
+      return 1;
+  }
+};
+
+main()
+  .then((code) => process.exit(code))
+  .catch((e) => {
+    console.error(e instanceof EpisodeError ? e.message : e);
+    process.exit(1);
+  });

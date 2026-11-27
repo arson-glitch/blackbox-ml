@@ -1,0 +1,321 @@
+# Episode 1 — Hidden Systems: the $300M cable that light outran.
+# Every fact below is verified: false until you check the sources and flip it.
+schemaVersion: 1
+slug: 001-300m-three-milliseconds
+title: "They paid $300 million to save 1.3 milliseconds"
+series: Hidden Systems
+
+voice:
+  provider: elevenlabs
+  voiceId: TBD # pick a documentary male voice in ElevenLabs, paste its id here
+  modelId: eleven_multilingual_v2
+  settings:
+    stability: 0.5
+    similarity_boost: 0.8
+    style: 0.15
+    use_speaker_boost: true
+    speed: 1.0
+
+music:
+  bed: drone-dark-01
+  gainDb: -24
+
+caption: caption.md
+
+facts:
+  - id: launch_year
+    claim: Spread Networks' Chicago–New Jersey fiber line went live in August 2010.
+    value: 2010
+    spoken: ["2010"]
+    sources:
+      - title: Spread Networks improves latency on Chicago-New York route
+        publisher: Lightwave
+        url: https://www.lightwaveonline.com/network-design/dwdm-roadm/article/16665260/spread-networks-improves-latency-on-chicago-new-york-route
+        kind: secondary
+      - title: Spread Networks
+        publisher: Wikipedia
+        url: https://en.wikipedia.org/wiki/Spread_Networks
+        kind: secondary
+    verified: false
+
+  - id: tunnel_cost
+    claim: The line cost about $300 million to build.
+    value: 300000000
+    unit: USD
+    spoken: ["$300 million"]
+    sources:
+      - title: Spread Networks
+        publisher: Wikipedia
+        url: https://en.wikipedia.org/wiki/Spread_Networks
+        kind: secondary
+      - title: "Flash Boys: A Wall Street Revolt"
+        publisher: W. W. Norton (Michael Lewis, 2014)
+        citation: Chapter 1 — check the page that gives the build cost
+        kind: secondary
+    verified: false
+    notes: Spread never published an audited cost; $300M is the widely reported figure. Fine to say "spent $300 million", as the script does.
+
+  - id: rail_routes
+    claim: Existing Chicago–NY/NJ fiber followed traditional telco routes along railway lines; Spread built a new, more direct route.
+    sources:
+      - title: Spread Networks Lights Chicago-NY Link
+        publisher: WatersTechnology
+        url: https://www.waterstechnology.com/trading-tech/1728158/spread-networks-lights-chicago-ny-link
+        kind: secondary
+    verified: false
+
+  - id: old_rtt
+    claim: Before Spread, the fastest known route (a Verizon route) took 14.65 ms round trip.
+    value: 14.65
+    unit: ms
+    spoken: ["14.65"]
+    sources:
+      - title: "Flash Boys: A Wall Street Revolt"
+        publisher: W. W. Norton (Michael Lewis, 2014)
+        citation: Chapter 1 — the Verizon "golden route" at 14.65 milliseconds
+        kind: secondary
+      - title: Spread Networks
+        publisher: Wikipedia (cites Wired estimate of 14.5 ms for an ordinary cable)
+        url: https://en.wikipedia.org/wiki/Spread_Networks
+        kind: secondary
+    verified: false
+    notes: The 16 ms figure from the original brief isn't supported as a baseline. Flash Boys says ordinary routes varied between 17 and 20 ms, but the best route was 14.65 ms. Use 14.65.
+
+  - id: secret_build
+    claim: Spread built the route quietly; competitors and most traders didn't know it was being dug.
+    sources:
+      - title: "Flash Boys: A Wall Street Revolt"
+        publisher: W. W. Norton (Michael Lewis, 2014)
+        citation: Chapter 1
+        kind: secondary
+    verified: false
+
+  - id: route_miles
+    claim: The route is about 825 miles long (Wikipedia says 827).
+    value: 825
+    unit: miles
+    spoken: ["825"]
+    sources:
+      - title: Zayo to Acquire Spread Networks
+        publisher: Zayo Group (press release)
+        url: https://www.zayo.com/newsroom/zayo-to-acquire-spread-networks/
+        date: "2017-11-27"
+        kind: primary
+      - title: Spread Networks to debut low latency New York to Chicago dark fiber route
+        publisher: Lightwave
+        url: https://www.lightwaveonline.com/network-design/article/16671350/spread-networks-to-debut-low-latency-new-york-to-chicago-dark-fiber-route
+        kind: secondary
+    verified: false
+
+  - id: allegheny_blast
+    claim: Crews blasted through rock, including the Allegheny Mountains in Pennsylvania, to keep the route straight.
+    sources:
+      - title: Spread Networks Lights Chicago-NY Link
+        publisher: WatersTechnology
+        url: https://www.waterstechnology.com/trading-tech/1728158/spread-networks-lights-chicago-ny-link
+        kind: secondary
+      - title: "Flash Boys: A Wall Street Revolt"
+        publisher: W. W. Norton (Michael Lewis, 2014)
+        citation: Chapter 1 — drilling through the Alleghenies
+        kind: secondary
+    verified: false
+
+  - id: new_rtt
+    claim: At launch, Spread's dark fiber round trip was 13.33 ms.
+    value: 13.33
+    unit: ms
+    spoken: ["13.33"]
+    sources:
+      - title: Spread Networks Lights Chicago-NY Link
+        publisher: WatersTechnology
+        url: https://www.waterstechnology.com/trading-tech/1728158/spread-networks-lights-chicago-ny-link
+        date: "2010"
+        kind: secondary
+      - title: More on recent news from Spread Networks
+        publisher: A-Team Insight
+        url: https://a-teaminsight.com/more-on-recent-news-from-spread-networks
+        kind: secondary
+    verified: false
+    notes: Later tuned to 13.1 ms, then 12.98 ms (Oct 2012). The script uses the launch figure.
+
+  - id: ms_saved
+    claim: The improvement over the best existing route was about 1.3 ms round trip (14.65 − 13.33 = 1.32).
+    value: 1.32
+    unit: ms
+    spoken: ["1.3"]
+    sources:
+      - title: Derived from old_rtt and new_rtt
+        publisher: Calculation
+        citation: 14.65 ms − 13.33 ms
+        kind: derived
+    verified: false
+    notes: The slug says "three milliseconds" because the original brief used 16 → 13 ms. 1.3 ms is what the sources support, so the script uses it. The slug is only an internal id.
+
+  - id: lease_price
+    claim: The first 200 firms willing to prepay a five-year lease paid $10.6 million each (about $14M all-in with fees, per summaries).
+    value: 10600000
+    unit: USD
+    spoken: ["$10.6 million"]
+    sources:
+      - title: "Flash Boys: A Wall Street Revolt"
+        publisher: W. W. Norton (Michael Lewis, 2014)
+        citation: Chapter 1 — "$10.6 million for five years"
+        kind: secondary
+      - title: "High frequency trading: Chasing the last nanosecond"
+        publisher: DatacenterDynamics
+        url: https://www.datacenterdynamics.com/en/analysis/inside-the-wild-world-of-high-frequency-trading/
+        kind: secondary
+    verified: false
+
+  - id: glass_slower
+    claim: Light in optical fiber (group index ≈ 1.47) travels about 32% slower than in air or vacuum (1 − 1/1.47 ≈ 0.32).
+    value: 32
+    unit: "%"
+    spoken: ["32%"]
+    sources:
+      - title: Dissecting Latency in the Internet's Fiber Infrastructure
+        publisher: arXiv (Bozkurt et al.)
+        url: https://arxiv.org/abs/1811.10737
+        kind: primary
+      - title: The Speed of Light Never Changes—Except When It Does
+        publisher: TeleGeography
+        url: https://blog.telegeography.com/the-speed-of-light-never-changes-except-when-it-does
+        kind: secondary
+    verified: false
+    notes: TeleGeography rounds to "31% slower". 32% follows from n = 1.47; both are defensible. Air ≈ vacuum (n ≈ 1.0003).
+
+  - id: microwave_networks
+    claim: Competing firms built chains of microwave towers between Chicago and New Jersey, beating fiber on latency.
+    sources:
+      - title: Microwaves thrash fibre on speed
+        publisher: The Register
+        url: https://www.theregister.com/2013/02/27/microwave_versus_fibre/
+        date: "2013-02-27"
+        kind: secondary
+    verified: false
+
+  - id: microwave_rtt
+    claim: McKay Brothers' microwave network reported 8.15 ms round trip between Aurora, IL and Secaucus, NJ (early 2014).
+    value: 8.15
+    unit: ms
+    spoken: ["8.15"]
+    sources:
+      - title: McKay Brothers Releases 2014 US Microwave Roadmap
+        publisher: McKay Brothers (press release)
+        url: https://mckay-brothers.com/mckay-brothers-releases-2014-us-microwave-roadmap
+        date: "2014"
+        kind: primary
+      - title: Microwaves thrash fibre on speed (8.23 ms in Feb 2013)
+        publisher: The Register
+        url: https://www.theregister.com/2013/02/27/microwave_versus_fibre/
+        kind: secondary
+    verified: false
+    notes: Endpoints differ slightly from Spread's (Secaucus vs Carteret). By late 2014 McKay quoted ~7.8 ms to Cermak. The 8.5 ms in the original brief has no source; 8.15 ms does.
+
+  - id: sale_price
+    claim: In November 2017, Zayo agreed to buy Spread Networks for $127 million in cash.
+    value: 127000000
+    unit: USD
+    spoken: ["$127 million", "2017"]
+    sources:
+      - title: Zayo to Acquire Spread Networks
+        publisher: Zayo Group (press release)
+        url: https://www.zayo.com/newsroom/zayo-to-acquire-spread-networks/
+        date: "2017-11-27"
+        kind: primary
+      - title: Zayo Group Holdings Form 10-Q (quarter ended Dec 2017)
+        publisher: SEC EDGAR
+        url: https://www.sec.gov/Archives/edgar/data/0001608249/000155837018000478/zayo-20171231x10q.htm
+        kind: primary
+    verified: false
+    notes: Don't imply that microwave caused the low price. The script only puts the two facts side by side.
+
+beats:
+  - id: b01-hook
+    text: "In 2010, a secret company spent *$300 million* | to save traders *1.3 milliseconds*."
+    facts: [launch_year, secret_build, tunnel_cost, ms_saved]
+    scene: { kind: primitive, name: ThreeDSignalPath, props: { route: straight, camera: low-dolly } }
+    stat: { fact: tunnel_cost, label: Build cost, sourceLine: "Spread Networks · 2010", prefix: "$" }
+    sfx: [subhit]
+    direction: Cold open on black, then the beam snaps Chicago → NJ.
+
+  - id: b02-rail
+    text: "Orders between Chicago and New Jersey | ran on old cables | that followed the railroads."
+    facts: [rail_routes]
+    scene: { kind: primitive, name: ThreeDSignalPath, props: { route: winding, camera: high-orbit } }
+    sfx: [whoosh]
+    direction: A slow pulse crawls along a winding rail-shaped route.
+
+  - id: b03-old-rtt
+    text: "The fastest route: | *14.65 milliseconds*, | round trip."
+    facts: [old_rtt]
+    scene: { kind: primitive, name: TelemetryHUD, props: { readout: old_rtt } }
+    stat: { fact: old_rtt, label: Fastest round trip, sourceLine: "Verizon route · pre-2010", suffix: " ms", decimals: 2 }
+    hud: true
+
+  - id: b04-trench
+    text: "So they dug a new trench | in the straightest line possible."
+    facts: [secret_build]
+    scene: { kind: custom, name: TrenchCut }
+    sfx: [whoosh]
+    direction: A laser-straight trench cuts through the terrain; the old winding route dims to grey.
+
+  - id: b05-miles
+    text: "*825 miles*, | blasting through the Allegheny Mountains."
+    facts: [route_miles, allegheny_blast]
+    scene: { kind: custom, name: TrenchCut, props: { phase: ridge } }
+    stat: { fact: route_miles, label: Route length, sourceLine: "Chicago → Carteret, NJ", suffix: " mi" }
+    sfx: [subhit]
+
+  - id: b06-new-rtt
+    text: "Round trip: | *13.33 milliseconds*."
+    facts: [new_rtt]
+    scene: { kind: primitive, name: ComparisonSplit, props: { left: old_rtt, right: new_rtt } }
+    stat: { fact: new_rtt, fromFact: old_rtt, label: Round trip, sourceLine: "Spread Networks · launch", suffix: " ms", decimals: 2 }
+
+  - id: b07-lease
+    text: "Firms paid *$10.6 million* each | just to lease it."
+    facts: [lease_price]
+    scene: { kind: primitive, name: TelemetryHUD, props: { mode: ledger } }
+    stat: { fact: lease_price, label: 5-year lease · per firm, sourceLine: "Flash Boys · 2014", prefix: "$" }
+    hud: true
+
+  - id: b08-twist
+    text: "But light has a problem | with *glass*."
+    facts: []
+    twist: true
+    scene: { kind: custom, name: GlassVsAir, props: { phase: intro } }
+    sfx: [subhit, glitch]
+    direction: The beam flickers; accent escalates cyan → crimson.
+
+  - id: b09-slower
+    text: "Inside fiber, it moves | *32% slower* | than through air."
+    facts: [glass_slower]
+    scene: { kind: custom, name: GlassVsAir, props: { phase: race } }
+    stat: { fact: glass_slower, label: Slower in glass, sourceLine: "Refractive index ≈ 1.47", suffix: "%" }
+
+  - id: b10-towers
+    text: "So rivals built chains of *microwave towers* | and beamed orders | through the sky."
+    facts: [microwave_networks]
+    scene: { kind: custom, name: MicrowaveTowers }
+    sfx: [whoosh]
+    direction: Towers rise out of the terrain; an amber beam hops tower to tower above the buried fiber.
+
+  - id: b11-microwave-rtt
+    text: "Round trip: | *8.15 milliseconds*. | Fiber lost the speed crown."
+    facts: [microwave_rtt]
+    scene: { kind: primitive, name: ComparisonSplit, props: { left: new_rtt, right: microwave_rtt } }
+    stat: { fact: microwave_rtt, fromFact: new_rtt, label: Round trip · microwave, sourceLine: "McKay Brothers · 2014", suffix: " ms", decimals: 2 }
+
+  - id: b12-sale
+    text: "In 2017, | the *$300 million* cable | sold for *$127 million*."
+    facts: [tunnel_cost, sale_price]
+    scene: { kind: primitive, name: ThreeDSignalPath, props: { route: straight, state: dimmed } }
+    stat: { fact: sale_price, label: Sale price, sourceLine: "Zayo · SEC 10-Q · 2017", prefix: "$" }
+    sfx: [subhit]
+
+  - id: b13-end
+    text: "In this race, | the only real limit | is the speed of light."
+    facts: []
+    scene: { kind: primitive, name: ThreeDSignalPath, props: { route: straight, camera: pull-out, end: hard-cut } }
+    direction: Pull up to black, one last pulse, then a hard cut. No CTA card.

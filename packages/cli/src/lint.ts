@@ -85,6 +85,8 @@ export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
       if (!lock[id]) (stage === "export" ? err : warn)(`media.${id}`, "not fetched yet — run `bb assets`");
   }
 
+  if (ep.music?.enterAtBeat && !ep.beats.some((b) => b.id === ep.music!.enterAtBeat)) err("music.enterAtBeat", `unknown beat "${ep.music.enterAtBeat}"`);
+
   const twists = ep.beats.filter((b) => b.twist).length;
   if (twists === 0) warn("beats", "no twist beat — colour escalation will never fire");
   if (twists > 1) err("beats", `${twists} twist beats; expected exactly one`);

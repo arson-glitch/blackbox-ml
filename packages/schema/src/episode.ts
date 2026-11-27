@@ -158,7 +158,17 @@ export const Episode = z
       .prefault({}),
     voice: Voice,
     /** Music bed: a library track (assets/music) or synth name; gainDb = LU below the narration before ducking. */
-    music: z.object({ bed: z.string(), gainDb: z.number().max(0).default(-16) }).optional(),
+    music: z
+      .object({
+        bed: z.string(),
+        gainDb: z.number().max(0).default(-16),
+        /** Seconds into the track to start from (skip a quiet intro). */
+        startOffsetSec: z.number().min(0).default(0),
+        /** Beat whose start the music enters on; default = from the first frame. */
+        enterAtBeat: z.string().optional(),
+        fadeInSec: z.number().min(0).max(5).default(0.4),
+      })
+      .optional(),
     /** Cover frame for export (defaults to just before the end of the first beat). */
     cover: z.object({ frame: z.number().int().min(0) }).optional(),
     /** Long storytelling caption, relative to the episode folder. Part of the approval hash. */

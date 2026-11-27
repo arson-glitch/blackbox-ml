@@ -19,6 +19,9 @@ voice:
 music:
   bed: dark-pulse-01 # ElevenLabs Music library track (assets/music)
   gainDb: -13 # LU below the narration, before ducking
+  startOffsetSec: 15.62 # skip the quiet swell; fade-in ends as the pulse attack hits (16.02s)
+  enterAtBeat: b02-rail # hook (b01) is voice + sub-hit only
+  fadeInSec: 0.4
 
 caption: caption.md
 

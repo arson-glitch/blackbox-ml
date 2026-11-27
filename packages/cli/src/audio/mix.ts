@@ -35,14 +35,24 @@ export const mixEpisode = (l: Loaded, timeline: Timeline, voiceFile: string, out
   let n = 1;
 
   if (l.episode.music) {
+    const music = l.episode.music;
     // Level the bed relative to the narration: gainDb is LU below the voice, before ducking.
-    const bedFile = resolveBed(l.episode.music.bed, timeline.duration + 1);
+    // Loudness is measured on the part of the track actually used (from startOffsetSec).
+    const bedFile = resolveBed(music.bed, timeline.duration + 1);
+    const offset = music.startOffsetSec;
+    const enter = music.enterAtBeat ? timeline.beats.find((b) => b.id === music.enterAtBeat)?.start : 0;
+    if (enter === undefined) throw new Error(`music.enterAtBeat: unknown beat "${music.enterAtBeat}"`);
+    const needed = timeline.duration - enter;
+    const bedLen = Number(run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", bedFile]).stdout.trim());
+    if (offset + needed > bedLen) console.log(`  ! bed "${music.bed}" is ${(offset + needed - bedLen).toFixed(1)}s short from offset ${offset}s — it will loop`);
     const voiceI = Number(measure(voiceFile).input_i);
-    const bedI = Number(measure(bedFile).input_i);
-    const bedGain = voiceI + l.episode.music.gainDb - bedI;
+    const bedI = Number(measure(bedFile, undefined, ["-ss", String(offset)]).input_i);
+    const bedGain = voiceI + music.gainDb - bedI;
+    const enterMs = Math.round(enter * 1000);
     inputs.push("-stream_loop", "-1", "-i", bedFile);
     graph.push(
-      `[${n}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:${D},asetpts=N/SR/TB,volume=${bedGain.toFixed(2)}dB,afade=t=in:st=0:d=0.4,afade=t=out:st=${Math.max(0, timeline.duration - 1.6).toFixed(2)}:d=1.6[bedraw]`,
+      `[${n}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=start=${offset},asetpts=N/SR/TB,atrim=0:${needed.toFixed(3)},volume=${bedGain.toFixed(2)}dB,` +
+        `afade=t=in:st=0:d=${music.fadeInSec},afade=t=out:st=${Math.max(0, needed - 1.6).toFixed(2)}:d=1.6,adelay=${enterMs}|${enterMs},apad,atrim=0:${D}[bedraw]`,
       // Duck the bed under the narrator — firm enough to clear speech, gentle enough to stay felt.
       `[bedraw][key]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=650:makeup=1[bed]`,
     );

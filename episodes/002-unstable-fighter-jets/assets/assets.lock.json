@@ -1,0 +1,30 @@
+{
+  "f16_photo": {
+    "specHash": "a75bc2ccd7aaebd9",
+    "file": "f16_photo.jpg",
+    "fetchedAt": "2026-11-27T20:35:45.290Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 1399,
+    "title": "F-16 Fighting Falcon edit",
+    "author": "Staff Sgt. Cherie A. Thurlby",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:F-16_Fighting_Falcon_edit.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Staff Sgt. Cherie A. Thurlby · Public domain"
+  },
+  "x29_photo": {
+    "specHash": "681c47ea58e06940",
+    "file": "x29_photo.jpg",
+    "fetchedAt": "2026-11-27T20:35:46.302Z",
+    "type": "photo",
+    "width": 2373,
+    "height": 1497,
+    "title": "Grumman-X29-InFlight",
+    "author": "NASA / Larry Sammons",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grumman-X29-InFlight.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: NASA / Larry Sammons · Public domain"
+  }
+}

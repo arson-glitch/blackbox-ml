@@ -69,7 +69,8 @@ export const MediaBackdrop: React.FC<SceneProps<Props>> = ({ props, media, accen
       {/* keep headline and stat zones legible */}
       <AbsoluteFill
         style={{
-          background: `linear-gradient(to bottom, ${colors.base} 0%, ${colors.base}cc 12%, transparent 30%, transparent 52%, ${colors.base}dd 72%, ${colors.base} 100%)`,
+          // Dark at the headline, clear through the focal zone, then a firm scrim under the stat counter.
+          background: `linear-gradient(to bottom, ${colors.base} 0%, ${colors.base}cc 12%, transparent 30%, transparent 44%, ${colors.base}e6 58%, ${colors.base} 76%, ${colors.base} 100%)`,
         }}
       />
       {/* faint scanlines */}

@@ -1,0 +1,272 @@
+# Episode 2 — Hidden Systems: fighter jets that are designed to be unstable.
+# F-16 and X-29 numbers are kept strictly separate (different aircraft, different eras).
+schemaVersion: 1
+slug: 002-unstable-fighter-jets
+title: "The fighter jets built to be unstable"
+series: Hidden Systems
+
+voice:
+  provider: elevenlabs
+  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Backtest Lab / Episode 1
+  modelId: eleven_multilingual_v2
+  settings:
+    stability: 0.5
+    similarity_boost: 0.75
+    style: 0.0
+    use_speaker_boost: true
+    speed: 1.10
+
+music:
+  bed: dark-pulse-01
+  gainDb: -13
+  startOffsetSec: 15.62 # skip the quiet swell; pulse attack lands as the fade-in ends
+  enterAtBeat: b02-stable # hook is voice + sub-hit only
+  fadeInSec: 0.4
+
+caption: caption.md
+
+facts:
+  # ── General aerodynamics (added by Claude for b02–b03; please check) ──
+  - id: static_stability
+    claim: In a conventionally stable aircraft the center of gravity sits ahead of the center of lift (neutral point); the tail must push down to trim the nose-down moment, which costs lift and adds drag. Relaxing stability removes most of that trim load.
+    sources:
+      - title: "Sweeping Forward: Developing & Flight Testing the Grumman X-29A"
+        publisher: NASA
+        url: https://www.nasa.gov/wp-content/uploads/2015/04/Sweeping_Forward.pdf
+        kind: primary
+      - title: F-16 relaxed static stability / fly-by-wire (NTRS 19760024050)
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19760024050
+        kind: primary
+    verified: false
+    notes: Added by Claude to support beats b02–b03; not in the owner's verified list. Check before approving.
+
+  # ── F-16 (do not mix with X-29 numbers) ──
+  - id: yf16_first_flight
+    claim: The YF-16 prototype first flew in February 1974.
+    value: 1974
+    spoken: ["1974"]
+    sources:
+      - title: F-16 Fighting Falcon fact sheet
+        publisher: U.S. Air Force
+        url: https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104505/f-16-fighting-falcon/
+        kind: primary
+      - title: NTRS 19760024050
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19760024050
+        kind: primary
+    verified: true
+
+  - id: f16_relaxed_stability
+    claim: The F-16 was designed with relaxed static stability (about −4% static margin), its center of gravity aft of the neutral point, made flyable by its flight-control system.
+    value: -4
+    unit: "%"
+    sources:
+      - title: NTRS 19760024050
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19760024050
+        kind: primary
+      - title: NTRS 19800005879
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19800005879
+        kind: primary
+    verified: true
+
+  - id: f16_9g
+    claim: The F-16 can withstand up to 9 Gs.
+    value: 9
+    unit: G
+    spoken: ["9"]
+    sources:
+      - title: F-16 Fighting Falcon fact sheet
+        publisher: U.S. Air Force
+        url: https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104505/f-16-fighting-falcon/
+        kind: primary
+    verified: true
+
+  - id: f16_fbw_first
+    claim: The F-16 was the first production fighter with a fly-by-wire flight-control system (originally analog, quadruplex); the F-16A entered service from August 1978.
+    sources:
+      - title: F-16 Fighting Falcon fact sheet
+        publisher: U.S. Air Force
+        url: https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104505/f-16-fighting-falcon/
+        kind: primary
+      - title: NTRS 19800005879
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19800005879
+        kind: primary
+    verified: true
+
+  # ── X-29 (do not mix with F-16 numbers) ──
+  - id: x29_unstable
+    claim: The Grumman X-29 was about 35% statically unstable.
+    value: 35
+    unit: "%"
+    spoken: ["35%"]
+    sources:
+      - title: "Sweeping Forward: Developing & Flight Testing the Grumman X-29A"
+        publisher: NASA
+        url: https://www.nasa.gov/wp-content/uploads/2015/04/Sweeping_Forward.pdf
+        kind: primary
+      - title: X-29 Demonstrator
+        publisher: NASA
+        url: https://www.nasa.gov/aeronautics/nasa-aircraft/x-29-demonstrator/
+        kind: primary
+    verified: true
+
+  - id: x29_time_to_double
+    claim: Uncontrolled, the X-29's pitch divergence would double in amplitude in about 120 ms (135–140 ms in some models).
+    value: 120
+    unit: ms
+    spoken: ["120"]
+    sources:
+      - title: "Sweeping Forward: Developing & Flight Testing the Grumman X-29A"
+        publisher: NASA
+        url: https://www.nasa.gov/wp-content/uploads/2015/04/Sweeping_Forward.pdf
+        kind: primary
+      - title: NTRS 19920009932
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19920009932
+        kind: primary
+    verified: true
+
+  - id: x29_fcs_rate
+    claim: The X-29's flight-control computers issued about 40 control commands per second.
+    value: 40
+    unit: per second
+    spoken: ["40"]
+    sources:
+      - title: X-29 Demonstrator
+        publisher: NASA
+        url: https://www.nasa.gov/aeronautics/nasa-aircraft/x-29-demonstrator/
+        kind: primary
+      - title: NTRS 19920009932
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19920009932
+        kind: primary
+    verified: true
+
+  - id: x29_triplex
+    claim: The X-29 flew on three (triplex) digital flight-control computers, each backed by an analog computer.
+    sources:
+      - title: "Sweeping Forward: Developing & Flight Testing the Grumman X-29A"
+        publisher: NASA
+        url: https://www.nasa.gov/wp-content/uploads/2015/04/Sweeping_Forward.pdf
+        kind: primary
+      - title: NTRS 19920009932
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19920009932
+        kind: primary
+    verified: true
+
+  # ── Humans ──
+  - id: human_reaction
+    claim: Mean simple visual reaction time is roughly 213–231 ms; even the low end is far slower than the X-29's ~120 ms time-to-double.
+    value: 213
+    unit: ms
+    sources:
+      - title: "Woods et al., Factors influencing the latency of simple reaction time"
+        publisher: Frontiers in Human Neuroscience (2015)
+        url: https://doi.org/10.3389/fnhum.2015.00131
+        kind: primary
+    verified: true
+    notes: Counter shows the low end (213 ms) — the most generous case for the human. Narration says "faster than a human can react", not "faster than a blink".
+
+  # ── Caption-only bonus (Claude added; source not supplied) ──
+  - id: wright_flyer_doubling
+    claim: The 1903 Wright Flyer was itself unstable in pitch, doubling a disturbance in roughly half a second — barely flyable by a human.
+    sources:
+      - title: "Sweeping Forward: Developing & Flight Testing the Grumman X-29A"
+        publisher: NASA
+        url: https://www.nasa.gov/wp-content/uploads/2015/04/Sweeping_Forward.pdf
+        citation: Check whether the monograph states the ~0.5 s figure; otherwise find a primary source.
+        kind: secondary
+    verified: false
+    notes: Used only in caption.md (bonus insight). No source was supplied with the brief.
+
+media:
+  f16_photo:
+    type: photo
+    query: F-16 Fighting Falcon
+    source: wikimedia
+    file: "File:F-16_Fighting_Falcon_edit.jpg" # USAF / Cherie A. Thurlby, PD-USGov
+
+  x29_photo:
+    type: photo
+    query: Grumman X-29 in flight
+    source: wikimedia
+    file: "File:Grumman-X29-InFlight.jpg" # NASA / Larry Sammons, PD-USGov
+
+beats:
+  - id: b01-hook
+    text: "Some of the world's best fighter jets | are built *to be unstable*."
+    facts: [f16_relaxed_stability]
+    scene: { kind: custom, name: JetStabilize, props: { variant: f16, phase: chaos-lock } }
+    sfx: [subhit]
+    direction: Wireframe jet tumbling in dark space, then snaps rock-steady as telemetry vectors lock on.
+
+  - id: b02-stable
+    text: "A normal plane is stable. | Its center of gravity sits | *ahead* of its lift."
+    facts: [static_stability]
+    scene: { kind: custom, name: LiftVsGravity, props: { phase: stable } }
+    sfx: [whoosh]
+
+  - id: b03-trim
+    text: "But that costs energy. | The tail has to push down | just to keep the nose level."
+    facts: [static_stability]
+    scene: { kind: custom, name: LiftVsGravity, props: { phase: trim } }
+
+  - id: b04-yf16
+    text: "In 1974, the YF-16 flipped that, | moving its center of gravity | *behind* the lift."
+    facts: [yf16_first_flight, f16_relaxed_stability]
+    scene: { kind: custom, name: LiftVsGravity, props: { phase: relaxed } }
+    sfx: [whoosh]
+
+  - id: b05-9g
+    text: "No tail push. | Less drag. | Tighter turns, | up to *9 Gs*."
+    facts: [f16_relaxed_stability, f16_9g]
+    scene: { kind: custom, name: LiftVsGravity, props: { phase: turn } }
+    stat: { fact: f16_9g, label: Max load factor, sourceLine: "U.S. Air Force · F-16", suffix: " G" }
+
+  - id: b06-fbw
+    text: "The price? | It needs a computer | moving the controls, constantly."
+    facts: [f16_relaxed_stability]
+    scene: { kind: custom, name: JetStabilize, props: { variant: f16, phase: lock } }
+
+  - id: b07-first
+    text: "It became the first production fighter | *flown by wire*."
+    facts: [f16_fbw_first]
+    scene: { kind: primitive, name: MediaBackdrop, props: { media: f16_photo, label: "F-16 FIGHTING FALCON · USAF", zoom: [1.08, 1.18] } }
+    sfx: [whoosh]
+
+  - id: b08-twist
+    text: "Then NASA went further. | The X-29 was *35% unstable*."
+    facts: [x29_unstable]
+    twist: true
+    scene: { kind: primitive, name: MediaBackdrop, props: { media: x29_photo, label: "GRUMMAN X-29 · NASA", zoom: [1.06, 1.16], focus: [0.62, 0.5] } }
+    stat: { fact: x29_unstable, label: Statically unstable, sourceLine: "NASA · X-29", suffix: "%" }
+    sfx: [subhit, glitch]
+
+  - id: b09-double
+    text: "Left alone, | its nose would double its pitch | every *120 milliseconds*."
+    facts: [x29_time_to_double]
+    scene: { kind: custom, name: PitchDivergence, props: { phase: diverge } }
+    stat: { fact: x29_time_to_double, label: Time to double · uncontrolled, sourceLine: "NASA · X-29", suffix: " ms" }
+
+  - id: b10-human
+    text: "That's *faster than a human can react*."
+    facts: [x29_time_to_double, human_reaction]
+    scene: { kind: custom, name: PitchDivergence, props: { phase: race } }
+    stat: { fact: human_reaction, label: Human reaction · avg low end, sourceLine: "Front. Hum. Neurosci. · 2015", suffix: " ms" }
+
+  - id: b11-vote
+    text: "So three computers | corrected it | *40 times a second*."
+    facts: [x29_triplex, x29_fcs_rate]
+    scene: { kind: custom, name: PitchDivergence, props: { phase: vote } }
+    stat: { fact: x29_fcs_rate, label: Corrections per second, sourceLine: "NASA · X-29", suffix: "/s" }
+
+  - id: b12-end
+    text: "It was never stable. | It was just never left alone."
+    facts: [x29_unstable]
+    scene: { kind: custom, name: JetStabilize, props: { variant: x29, phase: lock, camera: pull-out } }
+    direction: Locked X-29 wireframe, camera pulls away into the dark. Hard cut.

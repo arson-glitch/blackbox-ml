@@ -1,5 +1,5 @@
 # Episode 1 — Hidden Systems: the $300M cable that light outran.
-# Every fact below is verified: false until you check the sources and flip it.
+# All facts verified against sources by the channel owner (2026-11-27).
 schemaVersion: 1
 slug: 001-300m-three-milliseconds
 title: "They paid $300 million to save 1.3 milliseconds"
@@ -7,14 +7,14 @@ series: Hidden Systems
 
 voice:
   provider: elevenlabs
-  voiceId: TBD # pick a documentary male voice in ElevenLabs, paste its id here
+  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Backtest Lab
   modelId: eleven_multilingual_v2
   settings:
     stability: 0.5
-    similarity_boost: 0.8
-    style: 0.15
+    similarity_boost: 0.75
+    style: 0.0
     use_speaker_boost: true
-    speed: 1.0
+    speed: 1.10
 
 music:
   bed: drone-dark-01
@@ -36,7 +36,7 @@ facts:
         publisher: Wikipedia
         url: https://en.wikipedia.org/wiki/Spread_Networks
         kind: secondary
-    verified: false
+    verified: true
 
   - id: tunnel_cost
     claim: The line cost about $300 million to build.
@@ -52,7 +52,7 @@ facts:
         publisher: W. W. Norton (Michael Lewis, 2014)
         citation: Chapter 1 — check the page that gives the build cost
         kind: secondary
-    verified: false
+    verified: true
     notes: Spread never published an audited cost; $300M is the widely reported figure. Fine to say "spent $300 million", as the script does.
 
   - id: rail_routes
@@ -62,7 +62,7 @@ facts:
         publisher: WatersTechnology
         url: https://www.waterstechnology.com/trading-tech/1728158/spread-networks-lights-chicago-ny-link
         kind: secondary
-    verified: false
+    verified: true
 
   - id: old_rtt
     claim: Before Spread, the fastest known route (a Verizon route) took 14.65 ms round trip.
@@ -78,7 +78,7 @@ facts:
         publisher: Wikipedia (cites Wired estimate of 14.5 ms for an ordinary cable)
         url: https://en.wikipedia.org/wiki/Spread_Networks
         kind: secondary
-    verified: false
+    verified: true
     notes: The 16 ms figure from the original brief isn't supported as a baseline. Flash Boys says ordinary routes varied between 17 and 20 ms, but the best route was 14.65 ms. Use 14.65.
 
   - id: secret_build
@@ -88,7 +88,7 @@ facts:
         publisher: W. W. Norton (Michael Lewis, 2014)
         citation: Chapter 1
         kind: secondary
-    verified: false
+    verified: true
 
   - id: route_miles
     claim: The route is about 825 miles long (Wikipedia says 827).
@@ -105,7 +105,7 @@ facts:
         publisher: Lightwave
         url: https://www.lightwaveonline.com/network-design/article/16671350/spread-networks-to-debut-low-latency-new-york-to-chicago-dark-fiber-route
         kind: secondary
-    verified: false
+    verified: true
 
   - id: allegheny_blast
     claim: Crews blasted through rock, including the Allegheny Mountains in Pennsylvania, to keep the route straight.
@@ -118,7 +118,7 @@ facts:
         publisher: W. W. Norton (Michael Lewis, 2014)
         citation: Chapter 1 — drilling through the Alleghenies
         kind: secondary
-    verified: false
+    verified: true
 
   - id: new_rtt
     claim: At launch, Spread's dark fiber round trip was 13.33 ms.
@@ -135,7 +135,7 @@ facts:
         publisher: A-Team Insight
         url: https://a-teaminsight.com/more-on-recent-news-from-spread-networks
         kind: secondary
-    verified: false
+    verified: true
     notes: Later tuned to 13.1 ms, then 12.98 ms (Oct 2012). The script uses the launch figure.
 
   - id: ms_saved
@@ -148,7 +148,7 @@ facts:
         publisher: Calculation
         citation: 14.65 ms − 13.33 ms
         kind: derived
-    verified: false
+    verified: true
     notes: The slug says "three milliseconds" because the original brief used 16 → 13 ms. 1.3 ms is what the sources support, so the script uses it. The slug is only an internal id.
 
   - id: lease_price
@@ -165,7 +165,7 @@ facts:
         publisher: DatacenterDynamics
         url: https://www.datacenterdynamics.com/en/analysis/inside-the-wild-world-of-high-frequency-trading/
         kind: secondary
-    verified: false
+    verified: true
 
   - id: glass_slower
     claim: Light in optical fiber (group index ≈ 1.47) travels about 32% slower than in air or vacuum (1 − 1/1.47 ≈ 0.32).
@@ -181,7 +181,7 @@ facts:
         publisher: TeleGeography
         url: https://blog.telegeography.com/the-speed-of-light-never-changes-except-when-it-does
         kind: secondary
-    verified: false
+    verified: true
     notes: TeleGeography rounds to "31% slower". 32% follows from n = 1.47; both are defensible. Air ≈ vacuum (n ≈ 1.0003).
 
   - id: microwave_networks
@@ -192,7 +192,7 @@ facts:
         url: https://www.theregister.com/2013/02/27/microwave_versus_fibre/
         date: "2013-02-27"
         kind: secondary
-    verified: false
+    verified: true
 
   - id: microwave_rtt
     claim: McKay Brothers' microwave network reported 8.15 ms round trip between Aurora, IL and Secaucus, NJ (early 2014).
@@ -200,16 +200,16 @@ facts:
     unit: ms
     spoken: ["8.15"]
     sources:
-      - title: McKay Brothers Releases 2014 US Microwave Roadmap
-        publisher: McKay Brothers (press release)
-        url: https://mckay-brothers.com/mckay-brothers-releases-2014-us-microwave-roadmap
+      - title: McKay Brothers Delivers Status Update on 2014 US Microwave Roadmap
+        publisher: McKay Brothers (press release via PR Newswire)
+        url: https://www.prnewswire.com/news-releases/mckay-brothers-delivers-status-update-on-2014-us-microwave-roadmap-248158061.html
         date: "2014"
         kind: primary
       - title: Microwaves thrash fibre on speed (8.23 ms in Feb 2013)
         publisher: The Register
         url: https://www.theregister.com/2013/02/27/microwave_versus_fibre/
         kind: secondary
-    verified: false
+    verified: true
     notes: Endpoints differ slightly from Spread's (Secaucus vs Carteret). By late 2014 McKay quoted ~7.8 ms to Cermak. The 8.5 ms in the original brief has no source; 8.15 ms does.
 
   - id: sale_price
@@ -227,7 +227,7 @@ facts:
         publisher: SEC EDGAR
         url: https://www.sec.gov/Archives/edgar/data/0001608249/000155837018000478/zayo-20171231x10q.htm
         kind: primary
-    verified: false
+    verified: true
     notes: Don't imply that microwave caused the low price. The script only puts the two facts side by side.
 
 beats:

@@ -73,7 +73,8 @@ const LiftVsGravity: React.FC<SceneProps> = ({ props, accent, palette, durationI
   const project = useProjector(CAM.pos, CAM.look, CAM.fov);
 
   const enter = spring({ frame, fps, config: { damping: 16, stiffness: 140 } });
-  const slide = interpolate(frame, [durationInFrames * 0.12, durationInFrames * 0.62], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  // Relaxed: the CG crosses behind the lift late in the beat, landing on the narrated "behind".
+  const slide = interpolate(frame, [durationInFrames * 0.3, durationInFrames * 0.82], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
   const cgX = phase === "stable" || phase === "trim" ? CG_STABLE : phase === "relaxed" ? CG_STABLE + (CG_RELAXED - CG_STABLE) * slide : CG_RELAXED;
   const tailLen = phase === "trim" ? 120 * spring({ frame: frame - 6, fps, config: { damping: 14 } }) : phase === "relaxed" ? 120 * (1 - slide) : 0;
   const dragLen = phase === "trim" ? 210 * spring({ frame: frame - 10, fps, config: { damping: 14 } }) : phase === "relaxed" ? 210 - 130 * slide : phase === "turn" ? 80 : 0;

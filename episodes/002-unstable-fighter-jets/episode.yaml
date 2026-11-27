@@ -38,8 +38,8 @@ facts:
         publisher: NASA Technical Reports Server
         url: https://ntrs.nasa.gov/citations/19760024050
         kind: primary
-    verified: false
-    notes: Added by Claude to support beats b02–b03; not in the owner's verified list. Check before approving.
+    verified: true
+    notes: Added by Claude for beats b02–b03; confirmed by the channel owner against NTRS 19760024050 and Sweeping Forward.
 
   # ── F-16 (do not mix with X-29 numbers) ──
   - id: yf16_first_flight
@@ -179,10 +179,13 @@ facts:
       - title: "Sweeping Forward: Developing & Flight Testing the Grumman X-29A"
         publisher: NASA
         url: https://www.nasa.gov/wp-content/uploads/2015/04/Sweeping_Forward.pdf
-        citation: Check whether the monograph states the ~0.5 s figure; otherwise find a primary source.
-        kind: secondary
-    verified: false
-    notes: Used only in caption.md (bonus insight). No source was supplied with the brief.
+        kind: primary
+      - title: NTRS 19760024050 (Anderson)
+        publisher: NASA Technical Reports Server
+        url: https://ntrs.nasa.gov/citations/19760024050
+        kind: primary
+    verified: true
+    notes: Used only in caption.md (bonus insight). Confirmed by the channel owner.
 
 media:
   f16_photo:
@@ -201,7 +204,7 @@ beats:
   - id: b01-hook
     text: "Some of the world's best fighter jets | are built *to be unstable*."
     facts: [f16_relaxed_stability]
-    scene: { kind: custom, name: JetStabilize, props: { variant: f16, phase: chaos-lock } }
+    scene: { kind: custom, name: JetStabilize, props: { variant: f16, phase: chaos-lock, lockAt: 0.82 } }
     sfx: [subhit]
     direction: Wireframe jet tumbling in dark space, then snaps rock-steady as telemetry vectors lock on.
 

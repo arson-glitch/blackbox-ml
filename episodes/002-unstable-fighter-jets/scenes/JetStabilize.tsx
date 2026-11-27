@@ -29,7 +29,7 @@ const Vector: React.FC<{ at: V3; len: number; color: string; opacity: number }> 
  * Episode 002: a wireframe fighter.
  *   phase "chaos-lock": tumbles with growing pitch/roll, then snaps steady as telemetry locks on.
  *   phase "lock":       already locked; small continuous corrections on every control surface.
- *   variant f16 | x29 · camera "orbit" | "pull-out"
+ *   variant f16 | x29 · camera "orbit" | "pull-out" · lockAt: fraction of the beat (default 0.55)
  */
 const JetStabilize: React.FC<SceneProps> = ({ props, accent, durationInFrames }) => {
   const frame = useCurrentFrame();
@@ -39,7 +39,8 @@ const JetStabilize: React.FC<SceneProps> = ({ props, accent, durationInFrames })
   const camMode = pick(props.camera, ["orbit", "pull-out"] as const, "orbit");
   const geo = useJet(variant);
 
-  const lockAt = phase === "chaos-lock" ? Math.round(durationInFrames * 0.55) : -1;
+  const lockFrac = typeof props.lockAt === "number" ? props.lockAt : 0.55;
+  const lockAt = phase === "chaos-lock" ? Math.round(durationInFrames * lockFrac) : -1;
   const chaosAmp = (f: number) => 0.18 + 0.75 * Math.min(1, Math.max(0, f) / Math.max(1, lockAt));
   const chaos = (f: number) => ({
     pitch: chaosAmp(f) * wobble(f, 0.21, 0.47, 0.3),

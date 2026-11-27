@@ -4,6 +4,8 @@ import { colors, gutterPx, platformUi, px, WIDTH, zones } from "../theme/tokens"
 
 export type HeroStatCounterProps = {
   value: number;
+  /** Optional starting value (e.g. 14.65 → 13.33 counts down). Defaults to 0. */
+  from?: number;
   prefix?: string;
   suffix?: string;
   decimals?: number;
@@ -34,6 +36,7 @@ const format = (n: number, decimals: number) =>
 
 export const HeroStatCounter: React.FC<HeroStatCounterProps> = ({
   value,
+  from = 0,
   prefix = "",
   suffix = "",
   decimals = 0,
@@ -53,8 +56,8 @@ export const HeroStatCounter: React.FC<HeroStatCounterProps> = ({
   const enter = spring({ frame: frame - start, fps, config: { damping: 16, stiffness: 160 } });
   const land = spring({ frame: frame - (start + countFrames * 0.6), fps, config: { damping: 9, stiffness: 260, mass: 0.6 } });
 
-  const finalText = `${prefix}${format(value, decimals)}${suffix}`;
-  const shown = t >= 0.995 ? value : value * t;
+  const finalText = [value, from].map((v) => `${prefix}${format(v, decimals)}${suffix}`).sort((a, b) => b.length - a.length)[0];
+  const shown = t >= 0.995 ? value : from + (value - from) * t;
   const text = `${prefix}${format(shown, decimals)}${suffix}`;
 
   // Keep clear of the right-hand button rail (plus room for the glow), then fit

@@ -3,3 +3,5 @@ out/
 .env
 cache/
 .DS_Store
+video/src/generated/
+video/public/episodes/

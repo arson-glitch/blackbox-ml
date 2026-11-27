@@ -270,7 +270,7 @@ beats:
   - id: b06-new-rtt
     text: "Round trip: | *13.33 milliseconds*."
     facts: [new_rtt]
-    scene: { kind: primitive, name: ComparisonSplit, props: { left: old_rtt, right: new_rtt } }
+    scene: { kind: primitive, name: ComparisonSplit, props: { left: old_rtt, leftLabel: "Old route · rail", right: new_rtt, rightLabel: "Spread · straight line" } }
     stat: { fact: new_rtt, fromFact: old_rtt, label: Round trip, sourceLine: "Spread Networks · launch", suffix: " ms", decimals: 2 }
 
   - id: b07-lease
@@ -304,7 +304,7 @@ beats:
   - id: b11-microwave-rtt
     text: "Round trip: | *8.15 milliseconds*. | Fiber lost the speed crown."
     facts: [microwave_rtt]
-    scene: { kind: primitive, name: ComparisonSplit, props: { left: new_rtt, right: microwave_rtt } }
+    scene: { kind: primitive, name: ComparisonSplit, props: { left: new_rtt, leftLabel: "Fiber · glass", right: microwave_rtt, rightLabel: "Microwave · air" } }
     stat: { fact: microwave_rtt, fromFact: new_rtt, label: Round trip · microwave, sourceLine: "McKay Brothers · 2014", suffix: " ms", decimals: 2 }
 
   - id: b12-sale

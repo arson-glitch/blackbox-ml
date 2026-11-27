@@ -3,10 +3,9 @@
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "studio": "pnpm --filter video studio",
-    "spike:render": "pnpm --filter video spike:render",
     "bb": "tsx packages/cli/src/index.ts",
-    "typecheck": "pnpm -r typecheck"
+    "studio": "pnpm bb sync && pnpm --filter video studio",
+    "typecheck": "pnpm bb sync && pnpm -r typecheck"
   },
   "devDependencies": {
     "tsx": "4.23.15"

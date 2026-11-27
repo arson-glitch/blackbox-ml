@@ -7,7 +7,9 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "lib": ["DOM", "ES2022"]
+    "resolveJsonModule": true,
+    "lib": ["DOM", "ES2022"],
+    "paths": { "@engine": ["./src/engine/index.ts"] }
   },
   "include": ["src"]
 }

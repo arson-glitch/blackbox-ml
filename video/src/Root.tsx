@@ -1,17 +1,24 @@
-import { Composition } from "remotion";
-import { FPS, HEIGHT, WIDTH } from "./theme/tokens";
-import { Spike, type SpikeProps } from "./spike/Spike";
+import { Composition, Folder } from "remotion";
+import { EpisodeComposition } from "./engine/EpisodeComposition";
+import { FPS, HEIGHT, WIDTH } from "./engine/theme/tokens";
+import { EPISODES } from "./generated/episodes";
 
-export const RemotionRoot: React.FC = () => {
-  return (
-    <Composition
-      id="Spike"
-      component={Spike}
-      durationInFrames={90}
-      fps={FPS}
-      width={WIDTH}
-      height={HEIGHT}
-      defaultProps={{ showSafeZones: false, twistFrame: 58 } satisfies SpikeProps}
-    />
-  );
-};
+export const RemotionRoot: React.FC = () => (
+  <Folder name="episodes">
+    {EPISODES.map((gen) => {
+      const { episode, timeline } = gen.data;
+      return (
+        <Composition
+          key={episode.slug}
+          id={episode.slug}
+          component={EpisodeComposition}
+          durationInFrames={Math.ceil(timeline.duration * FPS)}
+          fps={FPS}
+          width={WIDTH}
+          height={HEIGHT}
+          defaultProps={{ slug: episode.slug, showSafeZones: false }}
+        />
+      );
+    })}
+  </Folder>
+);

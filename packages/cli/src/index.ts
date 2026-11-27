@@ -4,12 +4,16 @@ import { fullScript, spokenText } from "@blackbox/schema";
 import { approvalHash, approvalState, readApproval, writeApproval } from "./approval";
 import { EpisodeError, loadEpisode } from "./load";
 import { lintEpisode, printIssues, summary } from "./lint";
+import { syncAll } from "./sync";
+import { generateVoice } from "./voice";
 
 const USAGE = `bb — @blackbox.ml engine CLI
 
   bb lint <slug>              validate episode.yaml (schema, facts, numbers, scenes)
   bb approve <slug> [--yes]   lint at approval level, show the script, record approval hash
   bb status <slug>            show approval state (approved / stale / unapproved)
+  bb voice <slug> [--force]   ElevenLabs narration + word timings (approved scripts only, cached)
+  bb sync [<slug>|--all]      write episode data + voice into the video package for Studio/render
 `;
 
 const cmdLint = (slug: string) => {
@@ -57,6 +61,10 @@ const cmdStatus = (slug: string) => {
 
 const main = async () => {
   const [cmd, slug, ...rest] = process.argv.slice(2);
+  if (cmd === "sync") {
+    syncAll();
+    return 0;
+  }
   if (!cmd || !slug || cmd === "help") {
     console.log(USAGE);
     return cmd ? 0 : 1;
@@ -68,6 +76,10 @@ const main = async () => {
       return cmdApprove(slug, rest.includes("--yes"));
     case "status":
       return cmdStatus(slug);
+    case "voice":
+      await generateVoice(loadEpisode(slug), rest.includes("--force"));
+      syncAll();
+      return 0;
     default:
       console.log(USAGE);
       return 1;
@@ -77,6 +89,6 @@ const main = async () => {
 main()
   .then((code) => process.exit(code))
   .catch((e) => {
-    console.error(e instanceof EpisodeError ? e.message : e);
+    console.error(e instanceof EpisodeError || e instanceof Error ? `✗ ${e.message}` : e);
     process.exit(1);
   });

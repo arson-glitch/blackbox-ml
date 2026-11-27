@@ -19,7 +19,9 @@ export const headlineTokens = (beat: Beat): HeadlineToken[] => {
       inEmphasis = !inEmphasis;
     } else {
       for (const word of part.split(/\s+/).filter(Boolean)) {
-        out.push({ word, emphasisGroup: inEmphasis ? group : null, chunk });
+        // Punctuation split off by markup ("*1.3 milliseconds*.") joins the previous word.
+        if (/^[.,!?;:]+$/.test(word) && out.length) out[out.length - 1].word += word;
+        else out.push({ word, emphasisGroup: inEmphasis ? group : null, chunk });
       }
     }
   }

@@ -1,5 +1,6 @@
 packages:
   - video
+  - episodes
   - packages/*
 allowBuilds:
   esbuild: true

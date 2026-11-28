@@ -62,6 +62,7 @@ jobs:
         with:
           name: site
           path: apps/lab/dist
+          include-hidden-files: true # .nojekyll
           retention-days: 7
 
   deploy:
@@ -94,8 +95,26 @@ jobs:
           cd site
           git rm -rq --ignore-unmatch .
           cp -R ../dist/. .
+          touch .nojekyll # without it, Pages' Jekyll drops the _astro/ folder
           git add -A
           if git diff --cached --quiet; then echo "Site unchanged."; exit 0; fi
           git -c user.name="blackbox-lab-deploy" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Deploy BlackBox Lab from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
           git push origin HEAD:main
+
+      - name: Smoke test the live site
+        run: |
+          set -euo pipefail
+          sha="${GITHUB_SHA::7}"
+          base=https://backtestbureau.github.io
+          for i in $(seq 1 30); do
+            # Pages rebuilds take ~30–90 s; wait until the new build is being served.
+            page=$(curl -fsS "$base/?v=$sha-$i" || true)
+            asset=$(printf '%s' "$page" | grep -o '/_astro/[^"]*\.js' | head -1 || true)
+            if [ -n "$asset" ] && curl -fsS -o /dev/null "$base$asset"; then
+              for p in $(find dist -name index.html | sed 's#^dist##; s#index.html$##'); do curl -fsS -o /dev/null "$base$p"; done
+              echo "Live: $base (assets + every page OK)"; exit 0
+            fi
+            sleep 10
+          done
+          echo "Site did not come up with working assets"; exit 1

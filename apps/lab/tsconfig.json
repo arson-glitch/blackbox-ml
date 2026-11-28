@@ -1,0 +1,14 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@lab/kit": ["./src/kit/index.ts"],
+      "@lab/facts/*": ["./src/generated/facts/*"]
+    }
+  },
+  "include": [".astro/types.d.ts", "src", "tests", "../../episodes/*/lab/**/*"],
+  "exclude": ["dist"]
+}

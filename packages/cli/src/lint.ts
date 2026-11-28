@@ -13,8 +13,8 @@ const PLACEHOLDER = /^(TBD|TODO|CHANGE_ME)?$/i;
  * Numeric tokens in narration: "$300 million", "1.3", "825", "32%", "2010".
  * Model designations ("X-29", "YF-16", "GPT-4") are names, not claims, and are skipped.
  */
-const numberTokens = (s: string) => s.match(/(?<![A-Za-z]-)(?<![A-Za-z0-9])\$?\d[\d,]*(?:\.\d+)?%?/g) ?? [];
-const norm = (s: string) => s.replace(/[$,%]/g, "").toLowerCase();
+export const numberTokens = (s: string) => s.match(/(?<![A-Za-z]-)(?<![A-Za-z0-9])\$?\d[\d,]*(?:\.\d+)?%?/g) ?? [];
+export const norm = (s: string) => s.replace(/[$,%]/g, "").toLowerCase();
 
 export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
   const { episode: ep, dir, caption } = loaded;

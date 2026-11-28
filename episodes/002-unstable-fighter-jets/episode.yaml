@@ -7,7 +7,7 @@ series: Hidden Systems
 
 voice:
   provider: elevenlabs
-  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Backtest Lab / Episode 1
+  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Episode 1
   modelId: eleven_multilingual_v2
   settings:
     stability: 0.5
@@ -24,6 +24,9 @@ music:
   fadeInSec: 0.4
 
 caption: caption.md
+
+links:
+  instagram: https://www.instagram.com/reel/DgSpE3gKmcE/
 
 facts:
   # ── General aerodynamics (added by Claude for b02–b03; please check) ──

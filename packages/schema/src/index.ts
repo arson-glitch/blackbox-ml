@@ -3,3 +3,4 @@ export * from "./media";
 export * from "./primitives";
 export * from "./script";
 export * from "./timeline";
+export * from "./lab";

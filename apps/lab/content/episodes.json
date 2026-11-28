@@ -1,0 +1,14 @@
+{
+  "episodes": [
+    {
+      "slug": "001-300m-three-milliseconds",
+      "publishedAt": "2026-11-27",
+      "cover": "episodes/001-300m-three-milliseconds/cover.jpg"
+    },
+    {
+      "slug": "002-unstable-fighter-jets",
+      "publishedAt": "2026-11-27",
+      "cover": "episodes/002-unstable-fighter-jets/cover.jpg"
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+---
+import Base from "../layouts/Base.astro";
+import { cards, channel, formatDate } from "../lib/site";
+
+const episodes = cards();
+const buttons = [
+  { name: "YouTube", href: channel.links.youtube },
+  { name: "Instagram", href: channel.links.instagram, note: channel.handle },
+  { name: "TikTok", href: channel.links.tiktok },
+].filter((b): b is { name: string; href: string; note?: string } => !!b.href);
+---
+
+<Base title="BlackBox Lab · Hidden systems, hands on" description={`${channel.tagline} Play with the system from each episode, then test yourself.`}>
+  <main class="wrap hub">
+    <header class="hub__head">
+      <div class="reticle avatar-frame">
+        <img src="/avatar.jpg" width="160" height="160" alt="The BlackBox cube" class="avatar" />
+      </div>
+      <div class="hub__id">
+        <p class="kicker">BlackBox Lab</p>
+        <h1>{channel.tagline}</h1>
+        <p class="muted">Watch an episode, then play with the system yourself and take a short quiz. No account, nothing tracked.</p>
+      </div>
+      <nav class="links" aria-label="Channels">
+        {
+          buttons.map((b) => (
+            <a class="btn btn--ghost" href={b.href} rel="me noopener" target="_blank">
+              {b.name}
+              {b.note && <span class="muted small">{b.note}</span>}
+            </a>
+          ))
+        }
+      </nav>
+      <p class="streak-chip" data-streak hidden>
+        <span aria-hidden="true">▲</span> <span data-measured data-streak-count class="num"></span> <span data-streak-unit>day streak</span>
+      </p>
+    </header>
+
+    <section aria-labelledby="eps">
+      <h2 id="eps" class="kicker">Episodes</h2>
+      <ul class="grid" role="list">
+        {
+          episodes.map((e) => (
+            <li class="ep" data-slug={e.slug}>
+              <div class="ep__media reticle reticle--dim">
+                {e.cover ? (
+                  <img src={`/${e.cover}`} width="540" height="960" loading="lazy" decoding="async" alt="" />
+                ) : (
+                  <div class="ep__placeholder" />
+                )}
+                <span class="ep__done" hidden data-done>
+                  <span aria-hidden="true">✓</span>
+                  <span class="sr-only">Lesson completed</span>
+                </span>
+              </div>
+              <p class="ep__meta num" data-meta>
+                EP {e.number} · <time datetime={e.publishedAt}>{formatDate(e.publishedAt)}</time>
+              </p>
+              <h3 class="ep__title" id={`t-${e.slug}`} data-fact={e.titleFacts.length ? e.titleFacts.join(" ") : undefined}>
+                {e.title}
+              </h3>
+              <div class="ep__actions">
+                {e.lesson ? (
+                  <a class="btn btn--primary" href={e.lesson.href} aria-describedby={`t-${e.slug}`}>
+                    Play lesson
+                  </a>
+                ) : (
+                  <span class="btn btn--ghost is-soon" aria-disabled="true">
+                    Lesson coming soon
+                  </span>
+                )}
+                {e.watch && (
+                  <a class="btn btn--ghost" href={e.watch} target="_blank" rel="noopener" aria-describedby={`t-${e.slug}`}>
+                    Watch
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <footer class="foot muted">
+      <p>
+        Every number in a lesson comes from a verified, cited fact in the same file that drives the video. <a href={channel.repo}>How it's built</a>
+      </p>
+    </footer>
+  </main>
+</Base>
+
+<script>
+  import { currentStreak, load } from "../lib/progress";
+
+  const p = load();
+  for (const li of document.querySelectorAll<HTMLElement>("[data-slug]")) {
+    if (p.completed[li.dataset.slug ?? ""]) {
+      li.classList.add("is-done");
+      li.querySelector<HTMLElement>("[data-done]")?.removeAttribute("hidden");
+    }
+  }
+  const streak = currentStreak(p);
+  const chip = document.querySelector<HTMLElement>("[data-streak]");
+  if (chip && streak > 0) {
+    chip.querySelector("[data-streak-count]")!.textContent = String(streak);
+    chip.querySelector("[data-streak-unit]")!.textContent = streak === 1 ? "day streak" : "day streak 🔥";
+    chip.hidden = false;
+  }
+</script>
+
+<style>
+  .hub {
+    padding-top: max(28px, env(safe-area-inset-top));
+    padding-bottom: 48px;
+  }
+  .hub__head {
+    display: grid;
+    gap: 18px;
+    justify-items: center;
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .avatar-frame {
+    padding: 10px;
+    --l: 18px;
+  }
+  .avatar {
+    display: block;
+    width: 112px;
+    height: 112px;
+    border-radius: 6px;
+  }
+  h1 {
+    font-size: clamp(24px, 7vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+  }
+  .hub__id p {
+    margin: 0;
+  }
+  .hub__id .kicker {
+    margin-bottom: 8px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .links .btn {
+    flex: 1 1 140px;
+    max-width: 220px;
+  }
+  .small {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .streak-chip {
+    margin: 0;
+    font: 600 13px/1 var(--mono);
+    color: var(--cool);
+    border: 1px solid rgba(63, 224, 255, 0.35);
+    border-radius: 999px;
+    padding: 8px 14px;
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .ep {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .ep__media {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    padding: 6px;
+    margin-bottom: 10px;
+  }
+  .ep__media img,
+  .ep__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .ep__done {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--cool);
+    color: #031015;
+    font-weight: 800;
+  }
+  .ep__meta {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 4px;
+  }
+  .ep__title {
+    font-size: 15px;
+    line-height: 1.3;
+    margin: 0 0 12px;
+    flex: 1;
+  }
+  .ep__actions {
+    display: grid;
+    gap: 8px;
+  }
+  .ep__actions .btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .is-soon {
+    color: var(--muted);
+    font-weight: 500;
+    cursor: default;
+    border-style: dashed;
+  }
+  .foot {
+    margin-top: 48px;
+    font-size: 13px;
+    text-align: center;
+  }
+</style>

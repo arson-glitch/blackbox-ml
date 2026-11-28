@@ -10,6 +10,7 @@ import { fetchAssets } from "./assets";
 import { findCandidates } from "./assets/providers";
 import { exportEpisode, mixAudio } from "./export";
 import { generateMusic, generateSfx, SFX_NAMES } from "./audio/elevenlabs";
+import { labAdd, labSync, lintLab } from "./lab";
 
 const USAGE = `bb — @blackbox.ml engine CLI
 
@@ -23,6 +24,9 @@ const USAGE = `bb — @blackbox.ml engine CLI
   bb export <slug>            render + master + deliver video.mp4, caption.md (+credits), cover.png to Drive
   bb music generate <name> [--force]   ElevenLabs Music → assets/music/<name>.mp3 (cached permanently)
   bb sfx generate <name|all> [--force] ElevenLabs Sound Effects → assets/sfx/<name>.mp3 (cached permanently)
+  bb lint --lab               fail if a Lab lesson/quiz shows a number that isn't a verified fact
+  bb lab sync                 verified facts → typed modules for the Lab site (run by the lab dev/build scripts)
+  bb lab add <slug> [<export dir>]  add a published episode to the Lab hub (bb export does this automatically)
   bb sync                     write episode data, voice + media into the video package for Studio/render
 `;
 
@@ -71,6 +75,26 @@ const cmdStatus = (slug: string) => {
 
 const main = async () => {
   const [cmd, slug, ...rest] = process.argv.slice(2);
+  if (cmd === "lint" && slug === "--lab") {
+    const issues = lintLab();
+    const errors = printIssues(issues);
+    if (!errors) console.log("✓ Lab fact check passed: every number in lessons and quizzes comes from a verified fact");
+    return errors ? 1 : 0;
+  }
+  if (cmd === "lab") {
+    if (slug === "sync") {
+      const s = labSync();
+      console.log(`✓ lab facts synced (${s.length} episodes, verified facts only)`);
+      return 0;
+    }
+    if (slug === "add" && rest[0]) {
+      const r = labAdd(rest[0], { exportDir: rest[1] });
+      console.log(`✓ ${rest[0]} in Lab manifest (cover: ${r.entry.cover ?? "none"}; ${r.hasLesson ? "lesson ready" : "lesson coming soon"})`);
+      return 0;
+    }
+    console.log(USAGE);
+    return 1;
+  }
   if (cmd === "sync") {
     syncAll();
     return 0;
@@ -120,6 +144,8 @@ const main = async () => {
     case "export": {
       const r = exportEpisode(loadEpisode(slug));
       console.log(`\n✓ exported ${r.dest}\n  ${r.video} + ${r.audio} · ${r.duration.toFixed(2)}s · ${r.integrated} LUFS · ${r.truePeak} dBTP`);
+      const lab = labAdd(slug, { exportDir: r.dest });
+      console.log(`✓ BlackBox Lab: ${slug} added to the hub (${lab.hasLesson ? "lesson ready" : "lesson coming soon"}) — commit + push apps/lab to publish`);
       return 0;
     }
     case "voice":

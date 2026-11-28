@@ -173,6 +173,11 @@ export const Episode = z
     cover: z.object({ frame: z.number().int().min(0) }).optional(),
     /** Long storytelling caption, relative to the episode folder. Part of the approval hash. */
     caption: z.string().default("caption.md"),
+    /** Where the published episode lives. Not part of the approval hash. Used by BlackBox Lab cards. */
+    links: z
+      .object({ instagram: z.url().optional(), youtube: z.url().optional(), tiktok: z.url().optional() })
+      .strict()
+      .optional(),
     facts: z.array(Fact).min(1),
     /** Real-world media by id; scenes reference them with `props.media`. Fetched by `bb assets`. */
     media: z.record(id, Media).default({}),

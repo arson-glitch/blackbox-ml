@@ -9,3 +9,6 @@ video/public/episodes/
 episodes/*/assets/*
 !episodes/*/assets/assets.lock.json
 !episodes/*/assets/LICENSES.md
+apps/lab/dist/
+apps/lab/.astro/
+apps/lab/src/generated/

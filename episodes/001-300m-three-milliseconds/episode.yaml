@@ -7,7 +7,7 @@ series: Hidden Systems
 
 voice:
   provider: elevenlabs
-  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Backtest Lab
+  voiceId: 9n6dGtreZHvmNb14Y1VO
   modelId: eleven_multilingual_v2
   settings:
     stability: 0.5
@@ -24,6 +24,9 @@ music:
   fadeInSec: 0.4
 
 caption: caption.md
+
+links:
+  instagram: https://www.instagram.com/reel/DgQfgYOqzzk/
 
 facts:
   - id: launch_year

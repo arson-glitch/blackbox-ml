@@ -9,7 +9,7 @@
  *  3. Budget — JS shipped to a lesson page stays under 200 KB.
  *  4. Progress — completing a lesson shows the checkmark + streak on the hub.
  *
- * Usage: tsx tests/audit.ts [--shots <dir>]
+ * Usage: tsx tests/audit.ts [--shots <dir>] [--url https://backtestbureau.github.io]  (default: serve dist/)
  */
 import { createReadStream, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -203,7 +203,8 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
 
 const main = async () => {
   if (!existsSync(join(dist, "index.html"))) throw new Error("dist/ is missing — run `pnpm --filter @blackbox/lab build` first");
-  const { url, close } = await serve();
+  const urlArg = process.argv.indexOf("--url");
+  const { url, close } = urlArg > 0 ? { url: (process.argv[urlArg + 1] ?? "").replace(/\/$/, ""), close: () => undefined } : await serve();
   try {
     await run("phone", { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, url);
     await run("desktop", { viewport: { width: 1280, height: 800 } }, url);

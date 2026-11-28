@@ -12,3 +12,7 @@ episodes/*/assets/*
 apps/lab/dist/
 apps/lab/.astro/
 apps/lab/src/generated/
+
+# ElevenLabs-generated audio is never published (regenerate with bb music/sfx generate)
+assets/music/*.mp3
+assets/sfx/*.mp3

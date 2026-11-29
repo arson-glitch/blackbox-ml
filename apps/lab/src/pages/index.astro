@@ -1,96 +1,116 @@
 ---
 import Base from "../layouts/Base.astro";
+import TopBar from "../components/TopBar.astro";
+import { Text } from "@lab/kit";
+import { lessonsAtBuild } from "../lib/lessons";
 import { cards, channel, formatDate } from "../lib/site";
 
 const episodes = cards();
-const buttons = [
-  { name: "YouTube", href: channel.links.youtube },
-  { name: "Instagram", href: channel.links.instagram, note: channel.handle },
-  { name: "TikTok", href: channel.links.tiktok },
-].filter((b): b is { name: string; href: string; note?: string } => !!b.href);
+// The newest episode that has a playable lesson leads the page. When a newer episode
+// gains a lesson (episodes/<slug>/lab/index.ts), it takes this slot on the next build.
+const featured = episodes.find((e) => e.lesson);
+const featuredLesson = featured ? lessonsAtBuild().get(featured.slug) : undefined;
 ---
 
-<Base title="BlackBox Lab · Hidden systems, hands on" description={`${channel.tagline} Play with the system from each episode, then test yourself.`}>
+<Base title="BlackBox Lab: play the systems from the episodes" description={`${channel.tagline} Each episode comes with a system you can play, then a short quiz.`}>
+  <div class="wrap">
+    <TopBar />
+  </div>
   <main class="wrap hub">
-    <header class="hub__head">
-      <div class="reticle avatar-frame">
-        <img src="/avatar.jpg" width="160" height="160" alt="The BlackBox cube" class="avatar" />
-      </div>
-      <div class="hub__id">
-        <p class="kicker">BlackBox Lab</p>
-        <h1>{channel.tagline}</h1>
-        <p class="muted">Watch an episode, then play with the system yourself and take a short quiz. No account, nothing tracked.</p>
-      </div>
-      <nav class="links" aria-label="Channels">
-        {
-          buttons.map((b) => (
-            <a class="btn btn--ghost" href={b.href} rel="me noopener" target="_blank">
-              {b.name}
-              {b.note && <span class="muted small">{b.note}</span>}
-            </a>
-          ))
-        }
-      </nav>
-      <p class="streak-chip" data-streak hidden>
-        <span aria-hidden="true">▲</span> <span data-measured data-streak-count class="num"></span> <span data-streak-unit>day streak</span>
-      </p>
-    </header>
+    {
+      featured && featuredLesson ? (
+        <section class="lead-in" aria-labelledby="lead-title">
+          <div class="lead-in__text">
+            <h1 id="lead-title">{featuredLesson.title}</h1>
+            <p class="lead-in__intro">
+              <Text t={featuredLesson.intro} />
+            </p>
+            <div class="lead-in__actions">
+              <a class="btn btn--primary" href={featured.lesson!.href}>
+                Start the lesson
+              </a>
+              {featured.watch && (
+                <a class="lead-in__watch" href={featured.watch} target="_blank" rel="noopener">
+                  Watch the episode
+                </a>
+              )}
+            </div>
+          </div>
+          {featured.cover && (
+            <div class="lead-in__cover">
+              <img src={`/${featured.cover}`} width="540" height="960" alt="" fetchpriority="high" />
+            </div>
+          )}
+        </section>
+      ) : (
+        <section class="lead-in" aria-labelledby="lead-title">
+          <div class="lead-in__text">
+            <h1 id="lead-title">{channel.tagline}</h1>
+          </div>
+        </section>
+      )
+    }
 
-    <section aria-labelledby="eps">
-      <h2 id="eps" class="kicker">Episodes</h2>
+    <section class="eps" aria-labelledby="eps">
+      <div class="eps__head">
+        <h2 id="eps">Episodes</h2>
+        <p class="muted">Each episode gets a system you can play. Some are still being built.</p>
+      </div>
       <ul class="grid" role="list">
         {
           episodes.map((e) => (
             <li class="ep" data-slug={e.slug}>
-              <div class="ep__media reticle reticle--dim">
+              <div class="ep__media">
                 {e.cover ? (
                   <img src={`/${e.cover}`} width="540" height="960" loading="lazy" decoding="async" alt="" />
                 ) : (
                   <div class="ep__placeholder" />
                 )}
                 <span class="ep__done" hidden data-done>
-                  <span aria-hidden="true">✓</span>
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" />
+                  </svg>
                   <span class="sr-only">Lesson completed</span>
                 </span>
               </div>
-              <p class="ep__meta num" data-meta>
-                EP {e.number} · <time datetime={e.publishedAt}>{formatDate(e.publishedAt)}</time>
+              <p class="ep__meta" data-meta>
+                <span class="ep__no">{e.number}</span>
+                <time datetime={e.publishedAt}>{formatDate(e.publishedAt)}</time>
               </p>
               <h3 class="ep__title" id={`t-${e.slug}`} data-fact={e.titleFacts.length ? e.titleFacts.join(" ") : undefined}>
                 {e.title}
               </h3>
-              <div class="ep__actions">
+              <p class="ep__actions">
                 {e.lesson ? (
-                  <a class="btn btn--primary" href={e.lesson.href} aria-describedby={`t-${e.slug}`}>
-                    Play lesson
+                  <a class="ep__play" href={e.lesson.href} aria-describedby={`t-${e.slug}`}>
+                    Play the lesson
                   </a>
                 ) : (
-                  <span class="btn btn--ghost is-soon" aria-disabled="true">
-                    Lesson coming soon
-                  </span>
+                  <span class="muted">Lesson in the works</span>
                 )}
                 {e.watch && (
-                  <a class="btn btn--ghost" href={e.watch} target="_blank" rel="noopener" aria-describedby={`t-${e.slug}`}>
+                  <a href={e.watch} target="_blank" rel="noopener" aria-describedby={`t-${e.slug}`}>
                     Watch
                   </a>
                 )}
-              </div>
+              </p>
             </li>
           ))
         }
       </ul>
     </section>
 
-    <footer class="foot muted">
+    <footer class="foot">
       <p>
-        Every number in a lesson comes from a verified, cited fact in the same file that drives the video. <a href={channel.repo}>How it's built</a>
+        Every number in a lesson comes from the episode's verified, sourced fact file. Progress stays in this browser; there are no accounts.{" "}
+        <a href={channel.repo}>How the Lab is built</a>
       </p>
     </footer>
   </main>
 </Base>
 
 <script>
-  import { currentStreak, load } from "../lib/progress";
+  import { load } from "../lib/progress";
 
   const p = load();
   for (const li of document.querySelectorAll<HTMLElement>("[data-slug]")) {
@@ -99,71 +119,135 @@ const buttons = [
       li.querySelector<HTMLElement>("[data-done]")?.removeAttribute("hidden");
     }
   }
-  const streak = currentStreak(p);
-  const chip = document.querySelector<HTMLElement>("[data-streak]");
-  if (chip && streak > 0) {
-    chip.querySelector("[data-streak-count]")!.textContent = String(streak);
-    chip.querySelector("[data-streak-unit]")!.textContent = streak === 1 ? "day streak" : "day streak 🔥";
-    chip.hidden = false;
-  }
 </script>
 
 <style>
   .hub {
-    padding-top: max(28px, env(safe-area-inset-top));
-    padding-bottom: 48px;
+    padding-bottom: 56px;
   }
-  .hub__head {
+
+  /* ── Lead-in: the newest playable question, set wide and heavy ── */
+  .lead-in {
     display: grid;
-    gap: 18px;
-    justify-items: center;
-    text-align: center;
-    margin-bottom: 36px;
+    gap: 32px;
+    padding: clamp(32px, 7vw, 88px) 0 clamp(40px, 7vw, 96px);
+    border-bottom: 1px solid var(--rule);
   }
-  .avatar-frame {
-    padding: 10px;
-    --l: 18px;
-  }
-  .avatar {
-    display: block;
-    width: 112px;
-    height: 112px;
-    border-radius: 6px;
+  @media (min-width: 860px) {
+    .lead-in {
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+      align-items: center;
+      gap: 56px;
+    }
   }
   h1 {
-    font-size: clamp(24px, 7vw, 34px);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    margin: 0 0 8px;
+    font-size: clamp(40px, 7vw, 88px);
+    font-weight: 800;
+    font-stretch: var(--wide);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    margin: 0 0 24px;
+    max-width: 12ch;
   }
-  .hub__id p {
-    margin: 0;
+  .lead-in__intro {
+    font-size: clamp(18px, 2vw, 21px);
+    line-height: 1.5;
+    color: var(--haze);
+    max-width: 44ch;
+    margin: 0 0 32px;
   }
-  .hub__id .kicker {
-    margin-bottom: 8px;
-  }
-  .links {
+  .lead-in__actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
+    align-items: center;
+    gap: 16px 28px;
   }
-  .links .btn {
-    flex: 1 1 140px;
-    max-width: 220px;
+  .lead-in__actions .btn {
+    min-width: 220px;
   }
-  .small {
-    font-size: 12px;
-    font-weight: 500;
+  @media (max-width: 520px) {
+    .lead-in__actions .btn {
+      width: 100%;
+    }
   }
-  .streak-chip {
+  .lead-in__watch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .lead-in__cover {
+    display: none;
+  }
+  @media (min-width: 860px) {
+    .lead-in__cover {
+      display: block;
+      position: relative;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      border-radius: var(--r-frame);
+      background: var(--graphite);
+    }
+    .lead-in__cover img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: reveal 0.9s var(--ease-out) 0.15s backwards;
+    }
+    /* The one orchestrated moment: a single scan line runs down the cover and leaves it lit. */
+    .lead-in__cover::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 48px;
+      margin-top: -48px;
+      /* a hard leading edge with a short fading trail above it */
+      background: linear-gradient(to bottom, rgba(63, 224, 255, 0), rgba(63, 224, 255, 0.18) 90%, var(--cool) 96%);
+      opacity: 0;
+      animation: scan 0.9s var(--ease-out) 0.15s;
+    }
+  }
+  @keyframes reveal {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+  @keyframes scan {
+    0% {
+      opacity: 1;
+      top: 0;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      top: 100%;
+    }
+  }
+
+  /* ── Episodes ── */
+  .eps {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
+  .eps__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 24px;
+    margin-bottom: 28px;
+  }
+  .eps__head h2 {
+    font-size: clamp(26px, 3.4vw, 34px);
+    font-stretch: var(--wide);
+    letter-spacing: -0.015em;
     margin: 0;
-    font: 600 13px/1 var(--mono);
-    color: var(--cool);
-    border: 1px solid rgba(63, 224, 255, 0.35);
-    border-radius: 999px;
-    padding: 8px 14px;
+  }
+  .eps__head p {
+    margin: 0;
+    font-size: 16px;
   }
   .grid {
     list-style: none;
@@ -171,11 +255,17 @@ const buttons = [
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px 14px;
+    gap: 36px 16px;
   }
-  @media (min-width: 640px) {
+  @media (min-width: 700px) {
     .grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 44px 24px;
+    }
+  }
+  @media (min-width: 1040px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   .ep {
@@ -186,8 +276,10 @@ const buttons = [
   .ep__media {
     position: relative;
     aspect-ratio: 9 / 16;
-    padding: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
+    border-radius: var(--r-frame);
+    overflow: hidden;
+    background: var(--graphite);
   }
   .ep__media img,
   .ep__placeholder {
@@ -195,52 +287,73 @@ const buttons = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 4px;
-    background: var(--surface);
   }
   .ep__done {
     position: absolute;
-    top: 14px;
-    right: 14px;
+    top: 10px;
+    right: 10px;
     width: 30px;
     height: 30px;
-    border-radius: 50%;
+    border-radius: var(--r-control);
     display: grid;
     place-items: center;
     background: var(--cool);
     color: #031015;
-    font-weight: 800;
   }
   .ep__meta {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    margin: 0 0 4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 6px;
+    color: var(--haze);
+    font-size: 14px;
+  }
+  .ep__no {
+    color: var(--signal);
+    font-size: 20px;
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.01em;
   }
   .ep__title {
-    font-size: 15px;
+    font-size: 18px;
+    font-weight: 600;
     line-height: 1.3;
-    margin: 0 0 12px;
+    margin: 0 0 10px;
     flex: 1;
   }
   .ep__actions {
-    display: grid;
-    gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+    font-size: 16px;
   }
-  .ep__actions .btn {
+  .ep__actions a,
+  .ep__actions span {
+    display: inline-flex;
+    align-items: center;
     min-height: 44px;
-    padding: 10px 12px;
-    font-size: 14px;
   }
-  .is-soon {
-    color: var(--muted);
-    font-weight: 500;
-    cursor: default;
-    border-style: dashed;
+  .ep__play {
+    font-weight: 700;
+    text-decoration-color: var(--cool);
   }
+
   .foot {
-    margin-top: 48px;
-    font-size: 13px;
-    text-align: center;
+    margin-top: clamp(56px, 8vw, 96px);
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    color: var(--haze);
+    font-size: 15px;
+  }
+  .foot p {
+    margin: 0;
+    max-width: var(--measure);
+  }
+  .foot a {
+    color: var(--signal);
+    white-space: nowrap;
   }
 </style>

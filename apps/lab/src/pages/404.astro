@@ -1,11 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
+import TopBar from "../components/TopBar.astro";
 ---
 
-<Base title="Not found · BlackBox Lab" description="This page doesn't exist.">
-  <main class="wrap" style="padding-top:64px;text-align:center">
-    <p class="kicker">Signal lost</p>
-    <h1 style="margin:0 0 16px">Nothing here.</h1>
-    <a class="btn btn--primary" href="/">Back to BlackBox Lab</a>
+<Base title="Page not found | BlackBox Lab" description="This page doesn't exist.">
+  <div class="wrap">
+    <TopBar />
+  </div>
+  <main class="wrap" style="padding-top:clamp(48px,10vw,120px)">
+    <h1 style="font-size:clamp(36px,6vw,72px);font-weight:800;font-stretch:118%;line-height:1;letter-spacing:-0.025em;margin:0 0 16px">No page here.</h1>
+    <p class="muted" style="margin:0 0 28px">The link may be old, or the lesson may have moved.</p>
+    <a class="btn btn--primary" href="/">See all episodes</a>
   </main>
 </Base>

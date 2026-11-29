@@ -48,9 +48,17 @@ type FlightProps = {
   /** Called with each HUD refresh (~12 Hz). */
   onHud?: (h: Snapshot) => void;
   children?: (h: Snapshot) => preact.ComponentChildren;
+  /** Draw the jet level and wait: no sim, no input. Shown before and between flights. */
+  idle?: boolean;
 };
 
-const Flight = ({ mode, seed, onEnd, onHud, children }: FlightProps) => {
+const Chevron = ({ up }: { up: boolean }) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d={up ? "M3 10.5l5-5 5 5" : "M3 5.5l5 5 5-5"} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+  </svg>
+);
+
+const Flight = ({ mode, seed, onEnd, onHud, children, idle = false }: FlightProps) => {
   const reduced = usePrefersReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<PitchSim | null>(null);
@@ -81,6 +89,17 @@ const Flight = ({ mode, seed, onEnd, onHud, children }: FlightProps) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
+    if (idle) {
+      // Level jet, no gust yet: redraw only when the view changes size.
+      const still = () => {
+        resize();
+        if (w > 0) drawScene(ctx, w, h, sim, { reduced: true, tumble: 0, flash: 0 });
+      };
+      still();
+      const ro = new ResizeObserver(still);
+      ro.observe(canvas);
+      return () => ro.disconnect();
+    }
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
@@ -170,17 +189,21 @@ const Flight = ({ mode, seed, onEnd, onHud, children }: FlightProps) => {
   const hot = hud.phase === "crashed" || danger > 0.6;
 
   return (
-    <div class="flight">
-      <Reticle tone={hot ? "hot" : "cool"} class="flight__view">
+    <div class={`flight ${idle ? "is-idle" : ""}`}>
+      <Reticle tone={hot ? "hot" : idle ? "dim" : "cool"} class="flight__view">
         <canvas
           ref={canvasRef}
           class="flight__canvas"
           role="img"
-          aria-label="Side view of the jet. Hold the up or down arrow keys, or drag up and down, to push the nose back to level."
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          aria-label={
+            idle
+              ? "Side view of the X-29, flying level and waiting for the next flight."
+              : "Side view of the jet. Hold the up or down arrow keys, or drag up and down, to push the nose back to level."
+          }
+          onPointerDown={idle ? undefined : onPointerDown}
+          onPointerMove={idle ? undefined : onPointerMove}
+          onPointerUp={idle ? undefined : onPointerUp}
+          onPointerCancel={idle ? undefined : onPointerUp}
         />
         <div class="flight__hud" aria-hidden="true">
           <div>
@@ -199,15 +222,19 @@ const Flight = ({ mode, seed, onEnd, onHud, children }: FlightProps) => {
         </div>
       </Reticle>
       {children?.(hud)}
-      <div class="flight__buttons">
-        <button type="button" class="btn btn--ghost hold" {...hold(1)} aria-label="Nose up (hold)">
-          ↑ Nose up
-        </button>
-        <button type="button" class="btn btn--ghost hold" {...hold(-1)} aria-label="Nose down (hold)">
-          ↓ Nose down
-        </button>
-      </div>
-      <p class="hint">Keyboard: hold ↑ / ↓ (or W / S). Touch: drag up or down on the jet.</p>
+      {!idle && (
+        <>
+          <div class="flight__buttons">
+            <button type="button" class="btn btn--ghost hold" {...hold(1)} aria-label="Nose up (hold)">
+              <Chevron up /> Nose up
+            </button>
+            <button type="button" class="btn btn--ghost hold" {...hold(-1)} aria-label="Nose down (hold)">
+              <Chevron up={false} /> Nose down
+            </button>
+          </div>
+          <p class="hint">Hold the up or down arrow key (or W and S), or drag up and down on the jet.</p>
+        </>
+      )}
     </div>
   );
 };
@@ -224,7 +251,8 @@ export const FlyTheX29 = ({ onDone }: { onDone: (r: PlayResult) => void }) => {
   const [canFinish, setCanFinish] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => headingRef.current?.focus(), [stage]);
+  // Move focus to the new round's heading without scrolling the instrument away.
+  useEffect(() => headingRef.current?.focus({ preventScroll: true }), [stage]);
 
   // Space / Enter starts a flight from the intro screens.
   useEffect(() => {
@@ -273,144 +301,156 @@ export const FlyTheX29 = ({ onDone }: { onDone: (r: PlayResult) => void }) => {
     });
   };
 
+  const instrument =
+    stage === "manual" ? (
+      <Flight key={`m${attempt}`} mode="manual" seed={attempt * 7919 + Date.now()} onEnd={endManual}>
+        {(h) => (
+          <p class={`callout ${h.phase === "flying" ? "is-hot" : ""}`} aria-hidden="true">
+            {h.phase === "waiting" ? "Hands off. Wait for the gust." : h.phase === "flying" ? (h.reaction === null ? "Gust! Push it back!" : "Keep it level!") : "Lost it."}
+          </p>
+        )}
+      </Flight>
+    ) : stage === "fbw" ? (
+      <Flight key="fbw" mode="fbw" seed={Date.now()} onEnd={() => undefined} onHud={(h) => setFbwStats({ corrections: h.corrections, faults: h.faults })}>
+        {(h) => (
+          <div class="voting">
+            <div class="channels" role="group" aria-label="Flight computer channels">
+              {(["A", "B", "C"] as const).map((name, i) => {
+                const bad = h.faulty === i;
+                return (
+                  <div key={name} class={`channel ${bad ? "is-bad" : ""}`} aria-label={`Channel ${name} ${bad ? "failed, outvoted" : "agrees"}`}>
+                    <span class="light" />
+                    <span class="name">{name}</span>
+                    <span class="state">{bad ? "outvoted" : "agree"}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div class="counter">
+              <span class="label">Corrections</span>
+              <Measured value={h.corrections} />
+            </div>
+          </div>
+        )}
+      </Flight>
+    ) : (
+      <Flight key="idle" idle mode="manual" seed={0} onEnd={() => undefined} />
+    );
+
   return (
     <section class="play" aria-labelledby="play-heading">
       <p class="sr-only" role="status" aria-live="polite">
         {status}
       </p>
 
-      {stage === "intro" && (
-        <div class="card">
-          <h2 id="play-heading" ref={headingRef} tabIndex={-1} class="kicker">
-            Round one · computer <span class="hot">OFF</span>
-          </h2>
-          <p class="lead">
-            The X-29 was <Fact of={F.ref("x29_unstable")} /> unstable. With its computers off, any twitch of the nose doubles every{" "}
-            <Fact of={F.ref("x29_time_to_double")} />.
-          </p>
-          <p>A gust will knock the nose. Push it back toward level and keep it out of the red lines for as long as you can.</p>
-          <button type="button" class="btn btn--primary" onClick={startManual}>
-            Start, computer OFF
-          </button>
-        </div>
-      )}
-
-      {stage === "manual" && (
-        <>
-          <h2 id="play-heading" ref={headingRef} tabIndex={-1} class="kicker">
-            Computer <span class="hot">OFF</span> · doubles every <Fact of={F.ref("x29_time_to_double")} />
-          </h2>
-          <Flight key={`m${attempt}`} mode="manual" seed={attempt * 7919 + Date.now()} onEnd={endManual}>
-            {(h) => (
-              <p class={`callout ${h.phase === "flying" ? "is-hot" : ""}`} aria-hidden="true">
-                {h.phase === "waiting" ? "Hands off… wait for the gust." : h.phase === "flying" ? (h.reaction === null ? "Gust! Push it back!" : "Keep it level!") : "Lost it."}
+      <div class={`play__grid ${stage === "manual-result" ? "is-result" : ""}`}>
+        <div class="play__instrument">{instrument}</div>
+        <div class="play__side">
+          {stage === "intro" && (
+            <div class="card">
+              <h2 id="play-heading" ref={headingRef} tabIndex={-1}>
+                Round one: computer <span class="hot">off</span>
+              </h2>
+              <p class="lead">
+                The X-29 was <Fact of={F.ref("x29_unstable")} /> unstable. With its computers off, any twitch of the nose doubles every{" "}
+                <Fact of={F.ref("x29_time_to_double")} />.
               </p>
-            )}
-          </Flight>
-        </>
-      )}
-
-      {stage === "manual-result" && last && (
-        <div class="card">
-          <h2 id="play-heading" ref={headingRef} tabIndex={-1} class="kicker">
-            {last.won ? "You held it" : "You lasted"}
-          </h2>
-          <p class="big hot">
-            <Measured value={last.flown} decimals={1} unit="s" />
-          </p>
-          <dl class="compare">
-            <div>
-              <dt>Your reaction</dt>
-              <dd>{last.reaction === null ? "no input" : <Measured value={last.reaction * 1000} unit="ms" />}</dd>
+              <p>A gust will knock the nose. Push it back toward level and keep it out of the red lines for as long as you can.</p>
+              <button type="button" class="btn btn--primary" onClick={startManual}>
+                Start, computer off
+              </button>
             </div>
-            <div>
-              <dt>Typical human reaction</dt>
-              <dd>
-                <Fact of={F.ref("human_reaction")} />
-              </dd>
-            </div>
-            <div class="is-hot">
-              <dt>X-29 error doubles every</dt>
-              <dd>
-                <Fact of={F.ref("x29_time_to_double")} />
-              </dd>
-            </div>
-          </dl>
-          {last.reaction !== null && (
-            <p>
-              Before you even moved, the error had already doubled <Measured value={last.reaction / PARAMS.doubleTimeSec} decimals={1} /> times.
-              No human can keep up with that, which is why the real jet was never flown this way.
-            </p>
           )}
-          {best > last.flown && (
-            <p class="muted">
-              Your best: <Measured value={best} decimals={1} unit="s" />
-            </p>
+
+          {stage === "manual" && (
+            <div class="card">
+              <h2 id="play-heading" ref={headingRef} tabIndex={-1}>
+                Computer <span class="hot">off</span>. The error doubles every <Fact of={F.ref("x29_time_to_double")} />.
+              </h2>
+            </div>
           )}
-          <div class="row">
-            <button type="button" class="btn btn--ghost" onClick={startManual}>
-              Try again
-            </button>
-            <button type="button" class="btn btn--primary" onClick={() => setStage("fbw-intro")}>
-              Turn the computer ON →
-            </button>
-          </div>
-        </div>
-      )}
 
-      {stage === "fbw-intro" && (
-        <div class="card">
-          <h2 id="play-heading" ref={headingRef} tabIndex={-1} class="kicker">
-            Round two · computer <span class="cool">ON</span>
-          </h2>
-          <p class="lead">
-            Now the flight computer corrects the nose <Fact of={F.ref("x29_fcs_rate")} />, far faster than you can.
-          </p>
-          <p>
-            The real X-29 flew on three digital flight computers, each backed by an analog one. Here, channels A, B and C each compute a
-            correction and vote, so when one fails, the other two outvote it.
-          </p>
-          <p>Try to crash it: shake the controls as hard as you like.</p>
-          <button type="button" class="btn btn--primary" onClick={() => setStage("fbw")}>
-            Start, computer ON
-          </button>
-        </div>
-      )}
-
-      {stage === "fbw" && (
-        <>
-          <h2 id="play-heading" ref={headingRef} tabIndex={-1} class="kicker">
-            Computer <span class="cool">ON</span> · <Fact of={F.ref("x29_fcs_rate")} />
-          </h2>
-          <Flight mode="fbw" seed={Date.now()} onEnd={() => undefined} onHud={(h) => setFbwStats({ corrections: h.corrections, faults: h.faults })}>
-            {(h) => (
-                <div class="voting">
-                  <div class="channels" role="group" aria-label="Flight computer channels">
-                    {(["A", "B", "C"] as const).map((name, i) => {
-                      const bad = h.faulty === i;
-                      return (
-                        <div key={name} class={`channel ${bad ? "is-bad" : ""}`} aria-label={`Channel ${name} ${bad ? "failed, outvoted" : "agrees"}`}>
-                          <span class="light" />
-                          <span class="name">{name}</span>
-                          <span class="state">{bad ? "outvoted" : "agree"}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div class="counter">
-                    <span class="label">Corrections</span>
-                    <Measured value={h.corrections} />
-                  </div>
+          {stage === "manual-result" && last && (
+            <div class="card">
+              <h2 id="play-heading" ref={headingRef} tabIndex={-1}>
+                {last.won ? "You held it" : "You lasted"}
+              </h2>
+              <p class="big hot">
+                <Measured value={last.flown} decimals={1} unit="s" />
+              </p>
+              <dl class="compare">
+                <div>
+                  <dt>Your reaction</dt>
+                  <dd>{last.reaction === null ? "no input" : <Measured value={last.reaction * 1000} unit="ms" />}</dd>
                 </div>
-            )}
-          </Flight>
-          <div class="row">
-            <button type="button" class="btn btn--primary" disabled={!canFinish} onClick={finish}>
-              {canFinish ? "Continue to the quiz →" : "Keep shaking…"}
-            </button>
-          </div>
-        </>
-      )}
+                <div>
+                  <dt>Typical human reaction</dt>
+                  <dd>
+                    <Fact of={F.ref("human_reaction")} />
+                  </dd>
+                </div>
+                <div class="is-hot">
+                  <dt>X-29 error doubles every</dt>
+                  <dd>
+                    <Fact of={F.ref("x29_time_to_double")} />
+                  </dd>
+                </div>
+              </dl>
+              {last.reaction !== null && (
+                <p>
+                  Before you even moved, the error had already doubled <Measured value={last.reaction / PARAMS.doubleTimeSec} decimals={1} /> times.
+                  No human can keep up with that, which is why the real jet was never flown this way.
+                </p>
+              )}
+              {best > last.flown && (
+                <p class="muted">
+                  Your best: <Measured value={best} decimals={1} unit="s" />
+                </p>
+              )}
+              <div class="row">
+                <button type="button" class="btn btn--primary" onClick={() => setStage("fbw-intro")}>
+                  Turn the computer on
+                </button>
+                <button type="button" class="btn btn--ghost" onClick={startManual}>
+                  Try again
+                </button>
+              </div>
+            </div>
+          )}
+
+          {stage === "fbw-intro" && (
+            <div class="card">
+              <h2 id="play-heading" ref={headingRef} tabIndex={-1}>
+                Round two: computer <span class="cool">on</span>
+              </h2>
+              <p class="lead">
+                Now the flight computer corrects the nose <Fact of={F.ref("x29_fcs_rate")} />, far faster than you can.
+              </p>
+              <p>
+                The real X-29 flew on three digital flight computers, each backed by an analog one. Here, channels A, B and C each compute a
+                correction and vote, so when one fails, the other two outvote it.
+              </p>
+              <p>Try to crash it: shake the controls as hard as you like.</p>
+              <button type="button" class="btn btn--primary" onClick={() => setStage("fbw")}>
+                Start, computer on
+              </button>
+            </div>
+          )}
+
+          {stage === "fbw" && (
+            <div class="card">
+              <h2 id="play-heading" ref={headingRef} tabIndex={-1}>
+                Computer <span class="cool">on</span>, correcting <Fact of={F.ref("x29_fcs_rate")} />.
+              </h2>
+              <div class="row">
+                <button type="button" class="btn btn--primary" disabled={!canFinish} onClick={finish}>
+                  {canFinish ? "Continue to the quiz" : "Keep shaking…"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 };

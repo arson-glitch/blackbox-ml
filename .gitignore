@@ -16,3 +16,7 @@ apps/lab/src/generated/
 # ElevenLabs-generated audio is never published (regenerate with bb music/sfx generate)
 assets/music/*.mp3
 assets/sfx/*.mp3
+
+# Local Claude Code tooling: Impeccable skills, agents and hook settings (installed per machine)
+.claude/
+.impeccable/hook.cache.json

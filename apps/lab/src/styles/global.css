@@ -1,18 +1,32 @@
-/* BlackBox Lab — same visual language as the videos: #07080C, cyan → crimson, corner brackets, tabular numbers. */
+/*
+ * BlackBox Lab: "the instrument, not the brochure".
+ * One family (Archivo, width axis for display), the videos' obsidian ground, cyan = under control,
+ * crimson = failure. HUD language (brackets, mono readouts) lives only inside the lesson instrument
+ * and on the episode covers; the page around them stays quiet.
+ */
 :root {
-  --base: #07080c;
-  --surface: #0d0f15;
-  --surface-2: #131620;
-  --line: rgba(156, 235, 255, 0.12);
-  --text: #f2f4f8;
-  --muted: #9a9aa6; /* 7.1:1 on --base */
+  --obsidian: #07080c;
+  --graphite: #12151c;
+  --signal: #eceff4;
+  --haze: #8d95a3; /* 6.6:1 on obsidian */
   --cool: #3fe0ff;
-  --cool-soft: #9cebff;
   --hot: #ff2e4d;
-  --hot-text: #ff5c74; /* 5.6:1 on --base, for small crimson text */
-  --radius: 10px;
-  --font: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hot-text: #ff5c74; /* 5.6:1 on obsidian, for small crimson text */
+
+  --rule: rgba(236, 239, 244, 0.1);
+  --rule-strong: rgba(236, 239, 244, 0.22);
+  --cool-soft: #9cebff;
+
+  --r-control: 2px;
+  --r-frame: 4px;
+
+  --font: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --wide: 118%;
+  --measure: 58ch; /* Archivo's narrow "0": about 70 characters a line */
+  --page: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
 
@@ -24,48 +38,56 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  background: var(--base);
+  background: var(--obsidian);
+  scrollbar-color: var(--rule-strong) var(--obsidian);
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--base);
-  color: var(--text);
-  font: 16px/1.55 var(--font);
+  background: var(--obsidian);
+  color: var(--signal);
+  font: 400 17px/1.55 var(--font);
+  font-stretch: 100%;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--cool);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-/* Grain + vignette: static layers (nothing animates, so nothing to reduce). */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 50;
+::selection {
+  background: rgba(63, 224, 255, 0.28);
+  color: var(--signal);
 }
-body::before {
-  background: radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  font-weight: 700;
 }
-body::after {
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+p,
+li {
+  text-wrap: pretty;
 }
 
 a {
-  color: var(--cool-soft);
-  text-underline-offset: 3px;
+  color: var(--signal);
+  text-decoration-line: underline;
+  text-decoration-color: rgba(63, 224, 255, 0.55);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
 }
 a:hover {
-  color: var(--cool);
+  text-decoration-color: var(--cool);
 }
 
 :focus-visible {
   outline: 2px solid var(--cool);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: var(--r-control);
 }
 
 [hidden] {
@@ -83,16 +105,15 @@ a:hover {
 
 .wrap {
   width: 100%;
-  max-width: 720px;
+  max-width: calc(var(--page) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 var(--gutter);
 }
 
+/* ── Numbers ── */
 .num,
 .num * {
-  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
 }
 .fact {
   color: var(--cool-soft);
@@ -113,21 +134,139 @@ a:hover {
   color: var(--cool);
 }
 .muted {
-  color: var(--muted);
+  color: var(--haze);
 }
 
-.kicker {
-  font: 600 12px/1.4 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 10px;
+/* ── Top bar (shared by every page) ── */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: max(16px, env(safe-area-inset-top)) 0 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
 }
-.kicker:focus {
-  outline: none;
+.bar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--signal);
+  font-weight: 700;
+  font-stretch: var(--wide);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.bar__brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-control);
+}
+.bar__line {
+  color: var(--haze);
+  margin: 0;
+}
+.bar__links {
+  display: flex;
+  gap: 4px 20px;
+  margin-left: auto;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.bar__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.bar__links a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--cool);
+}
+.bar__streak {
+  margin: 0;
+  color: var(--haze);
+}
+.bar__streak .measured {
+  color: var(--cool);
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .bar__line,
+  .bar__links .muted {
+    display: none;
+  }
+  .bar {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+  .bar__links {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
 }
 
-/* ── Corner-bracket reticle ── */
+/* ── Buttons: one primary, one quiet; square-shouldered like the cube ── */
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  color: var(--signal);
+  font: 600 16px/1.2 var(--font);
+  font-stretch: 108%;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    transform 0.08s;
+}
+.btn:hover {
+  border-color: var(--cool);
+  color: var(--signal);
+}
+.btn:active:not([disabled]) {
+  transform: translateY(1px);
+}
+.btn--primary {
+  background: var(--cool);
+  border-color: var(--cool);
+  color: #031015;
+}
+.btn--primary:hover {
+  background: var(--cool-soft);
+  border-color: var(--cool-soft);
+  color: #031015;
+}
+.btn--ghost {
+  background: transparent;
+}
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.row > .btn {
+  flex: 1 1 180px;
+}
+
+/* ── Corner-bracket reticle: the instrument frame only (never page chrome) ── */
 .reticle {
   --c: var(--cool);
   --l: 14px;
@@ -142,7 +281,6 @@ a:hover {
     linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l) no-repeat,
     linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w) no-repeat,
     linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l) no-repeat;
-  transition: --c 0.2s;
 }
 .reticle--hot {
   --c: var(--hot);
@@ -151,72 +289,23 @@ a:hover {
   --c: rgba(156, 235, 255, 0.35);
 }
 
-/* ── Buttons ── */
-.btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 12px 20px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--text);
-  font: 600 15px/1.2 var(--font);
-  text-decoration: none;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.btn:hover {
-  border-color: rgba(156, 235, 255, 0.35);
-  color: var(--text);
-}
-.btn--primary {
-  background: var(--cool);
-  border-color: var(--cool);
-  color: #031015;
-}
-.btn--primary:hover {
-  background: var(--cool-soft);
-  color: #031015;
-}
-.btn--ghost {
-  background: transparent;
-}
-.btn[disabled] {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
-.row > .btn {
-  flex: 1 1 160px;
-}
-
+/* ── Stage panels (lesson rounds, quiz, result): a ruled sheet, not a floating card ── */
 .card {
-  background: linear-gradient(180deg, var(--surface), rgba(13, 15, 21, 0.6));
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 20px;
+  border-top: 1px solid var(--rule-strong);
+  padding: 20px 0 0;
 }
 .card p {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
+  max-width: var(--measure);
 }
 .lead {
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.5;
 }
 .big {
   font-size: 56px;
-  font-weight: 700;
+  font-weight: 800;
+  font-stretch: var(--wide);
   line-height: 1;
   margin: 4px 0 16px !important;
 }

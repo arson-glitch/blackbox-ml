@@ -75,7 +75,7 @@ function Quiz({ lesson, onDone }: { lesson: LessonModule; onDone: (score: number
 
   return (
     <section class="quiz card" aria-labelledby="quiz-q">
-      <p class="kicker">
+      <p class="quiz__count">
         Question <Measured value={i + 1} /> of <Measured value={lesson.quiz.length} />
       </p>
       <h2 id="quiz-q" ref={heading} tabIndex={-1} class="quiz__prompt">
@@ -119,7 +119,7 @@ function Quiz({ lesson, onDone }: { lesson: LessonModule; onDone: (score: number
               }
             }}
           >
-            {last ? "See your result →" : "Next question →"}
+            {last ? "See your result" : "Next question"}
           </button>
         </div>
       )}
@@ -140,19 +140,19 @@ function EndScreen({ lesson, result, score }: { lesson: LessonModule; result: Pl
   const shareText = `${result.shareLine} Quiz: ${score}/${total}. Can you beat it?`;
 
   return (
-    <section class="end card reticle" aria-labelledby="end-h">
-      <h2 id="end-h" ref={heading} tabIndex={-1} class="kicker">
+    <section class="end card" aria-labelledby="end-h">
+      <h2 id="end-h" ref={heading} tabIndex={-1}>
         Lesson complete
       </h2>
       <div class="end__grid">
         <div>
-          <p class="label">{h.label}</p>
+          <p class="end__label">{h.label}</p>
           <p class="big hot">
             <Measured value={h.value} decimals={h.decimals ?? 0} unit={h.unit} />
           </p>
         </div>
         <div>
-          <p class="label">Quiz</p>
+          <p class="end__label">Quiz</p>
           <p class="big cool">
             <Measured value={score} />
             <span class="muted small">
@@ -171,8 +171,7 @@ function EndScreen({ lesson, result, score }: { lesson: LessonModule; result: Pl
         ))}
       </ul>
       <p class="streak">
-        <span aria-hidden="true">▲</span> Streak: <Measured value={streak} /> {streak === 1 ? "day" : "days"}
-        <span class="muted"> · come back tomorrow to keep it going</span>
+        Streak: <Measured value={streak} /> {streak === 1 ? "day" : "days"}. <span class="muted">Come back tomorrow to keep it going.</span>
       </p>
       <div class="row">
         <button
@@ -183,7 +182,7 @@ function EndScreen({ lesson, result, score }: { lesson: LessonModule; result: Pl
           Share your result
         </button>
         <a class="btn btn--ghost" href="/">
-          More episodes
+          All episodes
         </a>
       </div>
       <p class="share-state" role="status">

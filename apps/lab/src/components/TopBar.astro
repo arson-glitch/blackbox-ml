@@ -1,0 +1,42 @@
+---
+import { channel } from "../lib/site";
+
+/** Logo, the channel line, channel links and the visitor's streak (filled from localStorage). */
+const links = [
+  { name: "YouTube", href: channel.links.youtube },
+  { name: "Instagram", href: channel.links.instagram, note: channel.handle },
+  { name: "TikTok", href: channel.links.tiktok },
+].filter((b): b is { name: string; href: string; note?: string } => !!b.href);
+---
+
+<header class="bar">
+  <a class="bar__brand" href="/">
+    <img src="/avatar.jpg" width="32" height="32" alt="" />
+    BlackBox Lab
+  </a>
+  <p class="bar__line">{channel.tagline}</p>
+  <nav class="bar__links" aria-label="BlackBox channels">
+    {
+      links.map((l) => (
+        <a href={l.href} rel="me noopener" target="_blank">
+          {l.name}
+          {l.note && <span class="muted">&nbsp;{l.note}</span>}
+        </a>
+      ))
+    }
+    <p class="bar__streak" data-streak hidden>
+      <span data-measured data-streak-count class="num"></span>-day streak
+    </p>
+  </nav>
+</header>
+
+<script>
+  import { currentStreak, load } from "../lib/progress";
+
+  const streak = currentStreak(load());
+  const chip = document.querySelector<HTMLElement>("[data-streak]");
+  if (chip && streak > 0) {
+    chip.querySelector("[data-streak-count]")!.textContent = String(streak);
+    chip.hidden = false;
+  }
+</script>

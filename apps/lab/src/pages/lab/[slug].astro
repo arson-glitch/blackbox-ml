@@ -1,9 +1,10 @@
 ---
 import Base from "../../layouts/Base.astro";
 import LessonRunner from "../../components/LessonRunner";
+import TopBar from "../../components/TopBar.astro";
 import { Text, plain, sourcesOf, type FactData } from "@lab/kit";
 import { lessonsAtBuild } from "../../lib/lessons";
-import { cards, formatDate } from "../../lib/site";
+import { cards } from "../../lib/site";
 import { EPISODES } from "../../generated/facts/index";
 
 export const getStaticPaths = () => [...lessonsAtBuild().keys()].map((slug) => ({ params: { slug } }));
@@ -21,116 +22,180 @@ const cited = lesson.cites.map((id) => {
 const sources = sourcesOf(cited);
 ---
 
-<Base title={`${lesson.title} · BlackBox Lab`} description={plain(lesson.intro)} image={card?.cover ?? undefined} path={`lab/${slug}/`}>
+<Base title={`${lesson.title} | BlackBox Lab`} description={plain(lesson.intro)} image={card?.cover ?? undefined} path={`lab/${slug}/`}>
+  <div class="wrap">
+    <TopBar />
+  </div>
   <main class="wrap lesson">
-    <nav class="crumbs">
-      <a href="/">← BlackBox Lab</a>
-    </nav>
     <header class="lesson__head">
-      <p class="kicker num" data-meta>
-        EP {slug.slice(0, 3)}{card && <> · {formatDate(card.publishedAt)}</>}
-      </p>
+      <nav class="lesson__nav" aria-label="Episode">
+        <a href="/" class="lesson__back">← All episodes</a>
+        <span class="lesson__ep" data-meta>Episode {slug.slice(0, 3)}</span>
+        {card?.watch && (
+          <a href={card.watch} target="_blank" rel="noopener">
+            Watch the episode
+          </a>
+        )}
+      </nav>
       <h1>{lesson.title}</h1>
-      <p class="lead muted"><Text t={lesson.intro} /></p>
-      {card?.watch && <a href={card.watch} target="_blank" rel="noopener" class="watch">Watch the episode ↗</a>}
+      <p class="lesson__intro"><Text t={lesson.intro} /></p>
     </header>
 
     <LessonRunner client:load slug={slug} />
 
-    <aside class="note" aria-labelledby="model-h">
-      <h2 id="model-h" class="kicker">Simplified model</h2>
-      <p><Text t={lesson.modelNote} /> <a href="#sources">Sources ↓</a></p>
-    </aside>
+    <div class="lesson__notes">
+      <aside class="note" aria-labelledby="model-h">
+        <h2 id="model-h">What this model leaves out</h2>
+        <p><Text t={lesson.modelNote} /> <a href="#sources">See the sources</a></p>
+      </aside>
 
-    <section id="sources" class="sources" aria-labelledby="src-h">
-      <h2 id="src-h" class="kicker">Sources</h2>
-      <p class="muted">Each number in this lesson is a verified fact from the episode's fact file:</p>
-      <ul class="claims">
-        {cited.map((f) => <li data-source>{f.claim}</li>)}
-      </ul>
-      <ol class="refs" data-source>
-        {
-          sources.map((s) => (
-            <li>
-              {s.url ? <a href={s.url} target="_blank" rel="noopener">{s.title}</a> : s.title}
-              <span class="muted"> · {s.publisher}{s.citation && ` · ${s.citation}`}</span>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+      <section id="sources" class="sources" aria-labelledby="src-h">
+        <h2 id="src-h">Sources</h2>
+        <p class="muted">Every number on this page traces to one of these claims.</p>
+        <ul class="claims">
+          {cited.map((f) => <li data-source>{f.claim}</li>)}
+        </ul>
+        <ol class="refs" data-source>
+          {
+            sources.map((s) => (
+              <li>
+                {s.url ? <a href={s.url} target="_blank" rel="noopener">{s.title}</a> : s.title}
+                <span class="muted">, {s.publisher}{s.citation && `, ${s.citation}`}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
   </main>
 </Base>
 
 <style is:global>
   .lesson {
-    padding-top: max(16px, env(safe-area-inset-top));
-    padding-bottom: 56px;
+    padding-bottom: 64px;
   }
-  .crumbs {
-    margin: 4px 0 20px;
-    font-size: 14px;
+
+  /* ── Head: compact, so the instrument is in the first screen on a phone ── */
+  .lesson__head {
+    padding: 20px 0 24px;
   }
-  .crumbs a {
+  .lesson__nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 20px;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .lesson__nav a,
+  .lesson__ep {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .lesson__back {
     text-decoration: none;
   }
+  .lesson__back:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--cool);
+  }
+  .lesson__ep {
+    color: var(--haze);
+  }
   .lesson__head h1 {
-    font-size: clamp(28px, 8.5vw, 40px);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    margin: 0 0 10px;
+    font-size: clamp(30px, 5.2vw, 60px);
+    font-weight: 800;
+    font-stretch: var(--wide);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    margin: 0 0 12px;
   }
-  .lesson__head .lead {
-    margin: 0 0 10px;
-  }
-  .watch {
-    font-size: 14px;
-  }
-  .lesson__head {
-    margin-bottom: 22px;
+  .lesson__intro {
+    margin: 0;
+    max-width: 56ch;
+    color: var(--haze);
+    font-size: 18px;
   }
   .loading {
     min-height: 320px;
     display: grid;
     place-items: center;
-    color: var(--muted);
+    color: var(--haze);
   }
 
+  /* ── Progress: three words on one rule ── */
   .steps {
     display: flex;
     gap: 6px;
     list-style: none;
     padding: 0;
-    margin: 0 0 14px;
-    font: 600 11px/1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    margin: 0 0 18px;
+    font-size: 14px;
+    font-weight: 600;
   }
   .steps li {
     flex: 1;
+    max-width: 180px;
     padding-top: 8px;
-    border-top: 2px solid var(--line);
-    color: var(--muted);
+    border-top: 2px solid var(--rule);
+    color: var(--haze);
   }
   .steps .is-current {
     border-color: var(--cool);
-    color: var(--cool);
+    color: var(--signal);
   }
   .steps .is-done {
     border-color: rgba(63, 224, 255, 0.45);
   }
 
-  /* ── Flight ── */
+  /* ── Play: instrument left, the round's words right (stacked on a phone) ── */
+  .play__grid {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 900px) {
+    .play__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+      align-items: start;
+      gap: 40px;
+    }
+  }
+  @media (max-width: 899px) {
+    .play__grid.is-result .play__side {
+      order: -1;
+    }
+  }
+  .play__side h2 {
+    font-size: 22px;
+    font-stretch: 108%;
+    line-height: 1.2;
+    margin: 0 0 12px;
+  }
+  .play__side h2:focus {
+    outline: none;
+  }
+  .play__side .btn {
+    width: 100%;
+  }
+  .play__side .row > .btn {
+    flex-basis: 100%;
+  }
+
+  /* ── Flight instrument (HUD language lives here) ── */
   .flight__view {
     padding: 8px;
   }
   .flight__canvas {
     display: block;
     width: 100%;
-    height: clamp(240px, 62vw, 360px);
+    height: clamp(240px, 56vw, 440px);
     touch-action: none;
     cursor: ns-resize;
-    border-radius: 4px;
+    border-radius: var(--r-control);
+  }
+  .is-idle .flight__canvas {
+    cursor: default;
   }
   .flight__hud {
     position: absolute;
@@ -143,16 +208,15 @@ const sources = sourcesOf(cited);
     text-align: right;
   }
   .label {
-    font: 600 10px/1.3 var(--mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font: 500 11px/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    color: var(--haze);
     margin: 0;
   }
   .readout {
     font: 700 24px/1.1 var(--mono);
     font-variant-numeric: tabular-nums;
-    color: var(--text);
+    color: var(--signal);
   }
   .readout.is-hot {
     color: var(--hot-text);
@@ -160,7 +224,6 @@ const sources = sourcesOf(cited);
   .callout {
     margin: 12px 0 0;
     font-weight: 700;
-    text-align: center;
     min-height: 1.5em;
   }
   .callout.is-hot {
@@ -181,36 +244,36 @@ const sources = sourcesOf(cited);
     background: rgba(63, 224, 255, 0.12);
     border-color: var(--cool);
   }
+  .hold svg {
+    flex: none;
+  }
   .hint {
-    font-size: 13px;
-    color: var(--muted);
-    text-align: center;
+    font-size: 14px;
+    color: var(--haze);
     margin: 10px 0 0;
   }
   .compare {
     display: grid;
-    gap: 8px;
-    margin: 0 0 14px;
+    margin: 0 0 16px;
   }
   .compare > div {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
   }
   .compare > .is-hot {
-    border-color: rgba(255, 46, 77, 0.5);
     color: var(--hot-text);
   }
   .compare dt {
-    font-size: 14px;
+    font-size: 15px;
   }
   .compare dd {
     margin: 0;
-    font: 700 18px/1 var(--mono);
+    font-weight: 700;
+    font-size: 18px;
   }
 
   .voting {
@@ -230,8 +293,8 @@ const sources = sourcesOf(cited);
     gap: 4px;
     width: 64px;
     padding: 8px 4px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-control);
   }
   .channel .light {
     width: 12px;
@@ -244,10 +307,8 @@ const sources = sourcesOf(cited);
     font: 700 16px/1 var(--mono);
   }
   .channel .state {
-    font: 500 10px/1 var(--mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
+    font: 500 11px/1 var(--mono);
+    color: var(--haze);
   }
   .channel.is-bad {
     border-color: var(--hot);
@@ -270,10 +331,18 @@ const sources = sourcesOf(cited);
   }
 
   /* ── Quiz ── */
+  .quiz {
+    max-width: 760px;
+  }
+  .quiz__count {
+    color: var(--haze);
+    font-size: 15px;
+  }
   .quiz__prompt {
-    font-size: 20px;
-    line-height: 1.35;
-    margin: 0 0 16px;
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-stretch: 108%;
+    line-height: 1.25;
+    margin: 0 0 20px;
   }
   .quiz__prompt:focus {
     outline: none;
@@ -285,12 +354,12 @@ const sources = sourcesOf(cited);
   .choice {
     appearance: none;
     text-align: left;
-    min-height: 54px;
-    padding: 14px 16px;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: var(--surface-2);
-    color: var(--text);
+    min-height: 56px;
+    padding: 14px 18px;
+    border-radius: var(--r-control);
+    border: 1px solid var(--rule-strong);
+    background: transparent;
+    color: var(--signal);
     font: 600 17px/1.3 var(--font);
     cursor: pointer;
   }
@@ -302,11 +371,11 @@ const sources = sourcesOf(cited);
   }
   .choice.is-right {
     border-color: var(--cool);
-    background: rgba(63, 224, 255, 0.12);
+    background: rgba(63, 224, 255, 0.1);
   }
   .choice.is-wrong {
     border-color: var(--hot);
-    background: rgba(255, 46, 77, 0.12);
+    background: rgba(255, 46, 77, 0.1);
   }
   .choice.is-dim {
     opacity: 0.5;
@@ -315,23 +384,36 @@ const sources = sourcesOf(cited);
     cursor: default;
   }
   .quiz__explain {
-    margin-top: 16px;
+    margin-top: 20px;
   }
   .quiz__explain p:first-child {
     font-weight: 700;
   }
 
-  /* ── End ── */
+  /* ── Result ── */
   .end {
-    padding: 24px 20px;
+    max-width: 760px;
+  }
+  .end h2 {
+    font-size: clamp(26px, 3vw, 34px);
+    font-stretch: var(--wide);
+    margin: 0 0 16px;
+  }
+  .end h2:focus {
+    outline: none;
   }
   .end__grid {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 16px;
   }
+  .end__label {
+    margin: 0;
+    color: var(--haze);
+    font-size: 15px;
+  }
   .end__grid .big {
-    font-size: clamp(40px, 12vw, 56px);
+    font-size: clamp(44px, 12vw, 64px);
   }
   .end .small {
     font-size: 0.5em;
@@ -341,52 +423,119 @@ const sources = sourcesOf(cited);
     padding: 0;
     margin: 0 0 16px;
     display: grid;
-    gap: 6px;
   }
   .end__stats li {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    border-bottom: 1px solid var(--line);
-    padding: 6px 0;
-    font-size: 14px;
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 0;
+    font-size: 15px;
   }
   .streak {
+    color: var(--signal);
+  }
+  .streak .measured {
     color: var(--cool);
-    font-weight: 600;
+    font-weight: 700;
   }
   .share-state {
     min-height: 1.5em;
-    font-size: 14px;
-    color: var(--muted);
+    font-size: 15px;
+    color: var(--haze);
     word-break: break-word;
   }
 
-  /* ── Notes + sources ── */
+  /* ── Notes + sources: reading measure, quiet ── */
+  .lesson__notes {
+    margin-top: clamp(48px, 7vw, 88px);
+    display: grid;
+    gap: 40px;
+    max-width: var(--measure);
+    font-size: 16px;
+  }
+  .lesson__notes h2 {
+    font-size: 22px;
+    font-stretch: 108%;
+    margin: 0 0 10px;
+  }
   .note {
-    margin-top: 28px;
-    padding: 16px;
-    border-left: 2px solid var(--cool);
-    background: var(--surface);
-    font-size: 14px;
-    color: var(--muted);
+    padding-top: 20px;
+    border-top: 1px solid var(--rule-strong);
+    color: var(--haze);
   }
   .note p {
     margin: 0;
   }
   .sources {
-    margin-top: 28px;
-    font-size: 14px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  .sources > p {
+    margin: 0 0 12px;
   }
   .claims {
     padding-left: 18px;
-    color: var(--muted);
+    color: var(--haze);
   }
   .claims li,
   .refs li {
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .refs {
     padding-left: 22px;
+  }
+</style>
+
+<style is:global>
+  /* Phones: tighter rhythm so the instrument and "Start" both land in the first screen (390×844). */
+  @media (max-width: 520px) {
+    .lesson .bar,
+    .bar {
+      padding-top: max(8px, env(safe-area-inset-top));
+      padding-bottom: 8px;
+    }
+    .lesson__head {
+      padding: 6px 0 14px;
+    }
+    .lesson__nav {
+      margin-bottom: 2px;
+    }
+    .lesson__head h1 {
+      margin-bottom: 8px;
+    }
+    .lesson__intro {
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .steps {
+      margin-bottom: 10px;
+    }
+    .flight__view {
+      padding: 6px;
+    }
+    .flight__canvas {
+      height: 196px;
+    }
+    .flight__hud {
+      inset: 12px 14px auto;
+    }
+    .play__grid {
+      gap: 14px;
+    }
+    .play__side .card {
+      padding-top: 14px;
+    }
+    .play__side h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    .play__side .lead {
+      font-size: 17px;
+      line-height: 1.45;
+    }
+    .play__side .card p {
+      margin-bottom: 10px;
+    }
   }
 </style>

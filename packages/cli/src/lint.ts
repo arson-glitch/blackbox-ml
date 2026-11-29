@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { fullScript, sceneMediaRefs, spokenText, WORDS_PER_SECOND, wordCount, type Episode } from "@blackbox/schema";
+import { fullScript, sceneMediaRefs, spokenText, stripNames, WORDS_PER_SECOND, wordCount, type Episode } from "@blackbox/schema";
 import { readLock } from "./assets";
 import type { Loaded } from "./load";
 
@@ -11,9 +11,9 @@ const PLACEHOLDER = /^(TBD|TODO|CHANGE_ME)?$/i;
 
 /**
  * Numeric tokens in narration: "$300 million", "1.3", "825", "32%", "2010".
- * Model designations ("X-29", "YF-16", "GPT-4") are names, not claims, and are skipped.
+ * Names with digits ("X-29", "YF-16", "GPT-4", "Taipei 101") are not claims and are skipped.
  */
-export const numberTokens = (s: string) => s.match(/(?<![A-Za-z]-)(?<![A-Za-z0-9])\$?\d[\d,]*(?:\.\d+)?%?/g) ?? [];
+export const numberTokens = (s: string) => stripNames(s).match(/(?<![A-Za-z]-)(?<![A-Za-z0-9])\$?\d[\d,]*(?:\.\d+)?%?/g) ?? [];
 export const norm = (s: string) => s.replace(/[$,%]/g, "").toLowerCase();
 
 export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
@@ -60,7 +60,9 @@ export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
     for (const ref of sceneMediaRefs(b.scene.props)) {
       const m = typeof ref === "string" ? ep.media[ref] : undefined;
       if (!m) err(`${where}.scene.props`, `unknown media "${String(ref)}"`);
-      else {
+      else if (m.type !== "map" && !m.scope.includes("video")) {
+        err(`${where}.scene.props`, `media "${String(ref)}" is scoped to ${m.scope.join(", ")} only and may not be used in the video`);
+      } else {
         usedMedia.add(ref as string);
         const wantsMap = b.scene.name === "GeoMap";
         if (b.scene.kind === "primitive" && wantsMap !== (m.type === "map"))
@@ -82,7 +84,8 @@ export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
     else if (!f.verified) gate(`facts.${f.id}`, "fact not verified yet (set verified: true after checking sources)");
   }
 
-  for (const id of Object.keys(ep.media)) if (!usedMedia.has(id)) warn(`media.${id}`, "media is never used by a beat");
+  for (const [id, m] of Object.entries(ep.media))
+    if (!usedMedia.has(id) && (m.type === "map" || m.scope.includes("video"))) warn(`media.${id}`, "media is never used by a beat");
   if (Object.keys(ep.media).length) {
     const lock = readLock(loaded);
     for (const id of Object.keys(ep.media))

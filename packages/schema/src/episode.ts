@@ -32,7 +32,14 @@ export const Fact = z.object({
   sources: z.array(Source).min(1),
   /** Flipped to true by a human after checking the sources. Required for approval. */
   verified: z.boolean().default(false),
+  /**
+   * "year": a calendar year. Shown as written (2004, never "2,004" or "2,000"):
+   * no grouping, no rounding, no unit.
+   */
+  kind: z.literal("year").optional(),
   notes: z.string().optional(),
+}).refine((f) => f.kind !== "year" || (f.value !== undefined && Number.isInteger(f.value) && f.value >= 1000 && f.value <= 2999 && f.unit === undefined), {
+  message: 'kind "year" needs an integer value 1000-2999 and no unit',
 });
 
 /** Reference to a scene component: a shared engine primitive or a per-episode custom scene. */
@@ -78,6 +85,11 @@ export const Beat = z.object({
   stat: StatRef.optional(),
   hud: z.boolean().default(false),
   sfx: z.array(z.enum(SFX)).default([]),
+  /**
+   * Silence inserted before this beat's first word, in seconds (timing only: the
+   * narration text, and so the approval, is unchanged). Lets a line breathe.
+   */
+  pauseBefore: z.number().min(0).max(1.5).default(0),
   /** Free-text direction for the visual, for humans. */
   direction: z.string().optional(),
 });
@@ -117,6 +129,14 @@ export const PhotoMedia = z.object({
    * Accepted only if DVIDS marks it PUBLIC DOMAIN and credits a U.S. military photographer.
    */
   dvids: z.number().int().positive().optional(),
+  /**
+   * Where the asset may appear. "lab" = BlackBox Lab pages (shown unmodified, resized only).
+   * A beat may only use media scoped to "video" (bb lint enforces it), which keeps
+   * share-alike images out of edited video frames.
+   */
+  scope: z.array(z.enum(["video", "lab"])).min(1).default(["video"]),
+  /** Exact credit line to show with the image on the Lab (overrides the generated one there). */
+  credit: z.string().optional(),
 });
 
 /** Real video clip (muted b-roll). */
@@ -166,6 +186,8 @@ export const Episode = z
         width: z.literal(1080).default(1080),
         height: z.literal(1920).default(1920),
         targetSeconds: z.tuple([z.number(), z.number()]).default([35, 55]),
+        /** Hold after the last word before the hard cut, in seconds (visual timing only). */
+        outroSec: z.number().min(0).max(6).default(0.7),
       })
       .prefault({}),
     palette: z

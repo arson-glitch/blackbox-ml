@@ -2,8 +2,10 @@
 import Base from "../../layouts/Base.astro";
 import LessonRunner from "../../components/LessonRunner";
 import TopBar from "../../components/TopBar.astro";
+import Article from "../../components/Article.astro";
+import type { LabImage } from "@blackbox/schema";
 import { Text, plain, sourcesOf, type FactData } from "@lab/kit";
-import { lessonsAtBuild } from "../../lib/lessons";
+import { drawingsAtBuild, lessonsAtBuild } from "../../lib/lessons";
 import { cards } from "../../lib/site";
 import { EPISODES } from "../../generated/facts/index";
 
@@ -20,6 +22,7 @@ const cited = lesson.cites.map((id) => {
   return f;
 });
 const sources = sourcesOf(cited);
+const images = ("IMAGES" in ep ? ep.IMAGES : {}) as Record<string, LabImage>;
 ---
 
 <Base title={`${lesson.title} | BlackBox Lab`} description={plain(lesson.intro)} image={card?.cover ?? undefined} path={`lab/${slug}/`}>
@@ -36,12 +39,17 @@ const sources = sourcesOf(cited);
             Watch the episode
           </a>
         )}
+        {lesson.article && <a href="#story">Read the story ↓</a>}
       </nav>
       <h1>{lesson.title}</h1>
       <p class="lesson__intro"><Text t={lesson.intro} /></p>
     </header>
 
-    <LessonRunner client:load slug={slug} />
+    <div id="play-top" class="lesson__play">
+      <LessonRunner client:load slug={slug} />
+    </div>
+
+    {lesson.article && <Article article={lesson.article} images={images} drawings={drawingsAtBuild(slug)} />}
 
     <div class="lesson__notes">
       <aside class="note" aria-labelledby="model-h">
@@ -668,6 +676,198 @@ const sources = sourcesOf(cited);
     }
     .field__view.is-marking .field__canvas {
       height: 300px;
+    }
+  }
+</style>
+
+<style is:global>
+  /* ── Episode 4: tuned mass damper instrument ── */
+  .lesson__play {
+    scroll-margin-top: 12px;
+  }
+  .tmd__view {
+    padding: 8px;
+  }
+  .tmd__canvas {
+    display: block;
+    width: 100%;
+    height: clamp(230px, 40vw, 400px);
+    border-radius: var(--r-control);
+  }
+  .tmd__tags {
+    position: absolute;
+    inset: 14px 16px auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font: 500 11px/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--haze);
+    pointer-events: none;
+  }
+  .tmd__tags span:last-child {
+    padding-left: 10px;
+  }
+  .tmd__traceTag {
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+    font: 500 10px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .tmd__readouts {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .tmd__readouts .label {
+    font-size: 10px;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+  .tmd__nums {
+    margin: 2px 0 0;
+    font: 700 15px/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .tmd__nums .fact {
+    font-weight: 500;
+  }
+  .tmd__bar {
+    height: 6px;
+    margin-top: 6px;
+    background: var(--graphite);
+    border-right: 2px solid var(--rule-strong);
+    border-radius: var(--r-control);
+    overflow: hidden;
+  }
+  .tmd__bar span {
+    display: block;
+    height: 100%;
+    background: var(--signal);
+  }
+  .tmd__bar--cool span {
+    background: var(--cool);
+  }
+  .tmd__gauge.is-hot .tmd__bar {
+    border-right-color: var(--hot);
+  }
+  .tmd__gauge.is-hot .tmd__bar span {
+    background: var(--hot);
+  }
+  .tmd__phase {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .tmd-dial {
+    flex: none;
+  }
+  .tmd__controls h2 .small {
+    font-size: 0.7em;
+    font-weight: 500;
+  }
+  .tmd__seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tmd__seg .btn,
+  .tmd__presets .btn {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+  .tmd .btn[aria-pressed="true"] {
+    border-color: var(--cool);
+    background: rgba(63, 224, 255, 0.12);
+  }
+  .tmd-slider {
+    margin: 4px 0 6px;
+  }
+  .tmd-slider label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .tmd-slider__val {
+    font: 700 15px/1.4 var(--mono);
+    color: var(--cool);
+  }
+  .tmd-slider input[type="range"] {
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    accent-color: var(--cool);
+    touch-action: pan-y;
+  }
+  .tmd__more {
+    margin: 6px 0 4px;
+    border-top: 1px solid var(--rule);
+    padding-top: 6px;
+  }
+  .tmd__more summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tmd__textbook {
+    font-size: 14px;
+  }
+  .tmd__presets {
+    display: grid;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .tmd__presets .btn {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .tmd__note {
+    font-size: 13px;
+    line-height: 1.45;
+    margin-top: 10px !important;
+  }
+  .tmd__specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 24px;
+    margin: 20px 0 0;
+    font-size: 15px;
+  }
+  .tmd__specs > div {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tmd__specs dt {
+    color: var(--haze);
+    min-width: 92px;
+  }
+  .tmd__specs dd {
+    margin: 0;
+  }
+  @media (max-width: 520px) {
+    .tmd__view {
+      padding: 6px;
+    }
+    .tmd__canvas {
+      height: 220px;
+    }
+    .tmd__readouts {
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tmd__nums {
+      font-size: 14px;
     }
   }
 </style>

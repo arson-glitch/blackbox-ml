@@ -18,9 +18,10 @@ export const readLock = (l: Loaded): Lock => (existsSync(lockFile(l)) ? JSON.par
 /** Bump when map projection/styling output changes, so cached maps rebuild. */
 const MAP_BUILDER_VERSION = 3;
 
+/** Only what changes the fetched file: scope and credit are display rules, so editing them never re-downloads. */
 const specHash = (m: Media) =>
   createHash("sha256")
-    .update(JSON.stringify(m.type === "map" ? { m, v: MAP_BUILDER_VERSION } : m))
+    .update(JSON.stringify(m.type === "map" ? { m, v: MAP_BUILDER_VERSION } : (({ scope: _s, credit: _c, ...rest }) => rest)(m)))
     .digest("hex")
     .slice(0, 16);
 

@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { buildTimeline, type EpisodeData, type ResolvedMedia } from "@blackbox/schema";
+import { buildTimeline, voiceSegments, type EpisodeData, type ResolvedMedia } from "@blackbox/schema";
 import { assetsDir, readLock, readMap } from "./assets";
 import { loadEpisode, type Loaded } from "./load";
 import { episodesDir, repoRoot } from "./paths";
@@ -51,7 +51,7 @@ const syncOne = (l: Loaded): { slug: string; scenes: string[]; source: string } 
     }
   }
 
-  const data: EpisodeData = { episode: l.episode, timeline, audio, media };
+  const data: EpisodeData = { episode: l.episode, timeline, audio, media, ...(words ? { voiceSegments: voiceSegments(l.episode, words) } : {}) };
   mkdirSync(generatedDir, { recursive: true });
   writeFileSync(join(generatedDir, `${l.slug}.json`), JSON.stringify(data, null, 1));
 

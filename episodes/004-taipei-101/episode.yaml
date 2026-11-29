@@ -1,0 +1,462 @@
+# Episode 4 — Hidden Systems: Taipei 101's tuned mass damper.
+# Facts from BlackBox Writer's package (package.md §1; every source fetched 2026-11-29, quotes verbatim),
+# approved by the channel owner. §0 corrections applied:
+#   "about 5.5 m" · 660 METRIC tons only (never TT's 730 / PTE's 728 short tons) · 92 cables (operator) ·
+#   credit "the designers", not C.Y. Lee personally, for showing the damper · "swings out of step", not "mirror opposite".
+# Dropped on purpose: Lee personally exposing the damper (unverified); Skyscraper Museum "eight cables",
+# "13.8 inches", "40 percent" (conflict / no primary source); the "tallest" superlative.
+# Years are kind: year, so the Lab shows "2004", never "2,004".
+schemaVersion: 1
+slug: 004-taipei-101
+title: "This skyscraper is designed to sway"
+series: Hidden Systems
+
+format:
+  # The take is 34.1 s of speech. Beats breathe via pauseBefore (2.5 s in total); the outro carries the
+  # rest to 40 s: the ball keeps swinging under the credits card while the music plays out.
+  outroSec: 3.7
+
+voice:
+  provider: elevenlabs
+  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Episodes 1–3
+  modelId: eleven_multilingual_v2
+  settings:
+    stability: 0.5
+    similarity_boost: 0.75
+    style: 0.0
+    use_speaker_boost: true
+    speed: 1.10
+
+music:
+  bed: dark-pulse-01
+  gainDb: -13
+  startOffsetSec: 15.62 # same entry as EP3: pulse attack lands as the fade-in ends
+  enterAtBeat: b02-reveal # hook is voice + sub-hit only
+  fadeInSec: 0.4
+
+caption: caption.md
+
+facts:
+  # ── The tower ──
+  - id: t101_architect
+    claim: Taipei 101 was designed by the architects C.Y. Lee & Partners.
+    sources:
+      - title: Taipei 101
+        publisher: Thornton Tomasetti
+        url: https://www.thorntontomasetti.com/project/taipei-101
+        kind: primary
+        quote: "We provided structural design concept and preliminary designs to C.Y. Lee Architects"
+      - title: Ten Tops — Taipei 101
+        publisher: The Skyscraper Museum
+        url: https://old.skyscraper.org/EXHIBITIONS/TEN_TOPS/taipei101.php
+        kind: secondary
+        quote: "Designed by architect C. Y. Lee, the tower resonates with Chinese culture."
+    verified: true
+
+  - id: t101_completed
+    claim: Taipei 101 was completed in 2004 (the office tower opened in December 2004).
+    value: 2004
+    kind: year
+    sources:
+      - title: Taipei 101
+        publisher: C.Y. Lee & Partners
+        url: https://www.cylee.com/project/Taipei-101
+        kind: primary
+        quote: "Completion 2004"
+      - title: Taipei 101 (masterpiece)
+        publisher: Evergreen Consulting Engineering
+        url: https://www.egc.com.tw/masterpiece.php?lang=en-us&post=1
+        kind: primary
+        quote: "2004.12 Office Tower Opened"
+    verified: true
+    notes: The Skyscraper Museum says "completed 2003"; use the architect's date.
+
+  - id: t101_height
+    claim: Taipei 101 is 508 meters tall.
+    value: 508
+    unit: m
+    sources:
+      - title: Taipei 101
+        publisher: Thornton Tomasetti
+        url: https://www.thorntontomasetti.com/project/taipei-101
+        kind: primary
+        quote: "Taipei 101 is a 508-meter, 101-story tower"
+    verified: true
+
+  - id: t101_floors
+    claim: Taipei 101 has 101 floors above ground (plus 5 basement levels).
+    value: 101
+    unit: floors
+    sources:
+      - title: Taipei 101
+        publisher: C.Y. Lee & Partners
+        url: https://www.cylee.com/project/Taipei-101
+        kind: primary
+        quote: "Stories B5 - 101F"
+    verified: true
+
+  - id: t101_peaks
+    claim: Taipei 101 is stacked from eight-floor "peaks".
+    sources:
+      - title: Taipei 101
+        publisher: C.Y. Lee & Partners
+        url: https://www.cylee.com/project/Taipei-101
+        kind: primary
+        quote: "With eight floors as a peak and structural entity, Taipei 101 marches upward by stacking peak on peak."
+    verified: true
+
+  - id: t101_bamboo
+    claim: According to the Skyscraper Museum, the architect says the bamboo-like sections give the tower "an ever-growing, resistant and flexible appearance."
+    sources:
+      - title: Ten Tops — Taipei 101
+        publisher: The Skyscraper Museum
+        url: https://old.skyscraper.org/EXHIBITIONS/TEN_TOPS/taipei101.php
+        kind: secondary
+        quote: "the stacked sections begin to resemble bamboo, which the architect explains, gives the tower “an ever-growing, resistant and flexible appearance.”"
+    verified: true
+
+  - id: t101_wind_form
+    claim: Thornton Tomasetti's engineers worked with the architect and wind engineer to refine the exterior form against wind forces.
+    sources:
+      - title: Taipei 101
+        publisher: Thornton Tomasetti
+        url: https://www.thorntontomasetti.com/project/taipei-101
+        kind: primary
+        quote: "Our engineers worked with the architect and wind engineer to refine the building’s exterior form to reduce the strain from wind forces – an important consideration in an area subject to typhoons."
+    verified: true
+
+  # ── The damper ──
+  - id: tmd_purpose
+    claim: The damper's main purpose is to reduce swaying from strong winds, for comfort.
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "Its main purpose is to reduce swaying by strong winds to make working in such a tall tower comfortable."
+    verified: true
+
+  - id: tmd_passive
+    claim: The tuned mass damper is a passive system, with nothing driving it.
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "A TMD is a passive system tailored to the needs of the building."
+    verified: true
+
+  - id: tmd_on_show
+    claim: Unlike concealed damping systems, Taipei 101's damper is both functional and on show.
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "Traditional concealed damping systems are out of sight, but the TAIPEI 101 TMD is both functional and an aesthetic attraction."
+    verified: true
+
+  - id: tmd_shaft_open
+    claim: Power Transmission Engineering reports that the designers purposely left the damper's shaft open to view.
+    sources:
+      - title: The World's Most Famous Mass Damper
+        publisher: Power Transmission Engineering
+        url: https://www.powertransmission.com/the-worlds-most-famous-mass-damper
+        date: "2018-10"
+        kind: secondary
+        quote: "But the designers purposely left the shaft the main mass damper hangs down open, making the mass damper freely visible from all five of the floors it dangles past."
+    verified: true
+    notes: Credit "the designers", never C.Y. Lee personally.
+
+  - id: tmd_floor
+    claim: The damper hangs from the 92nd floor.
+    value: 92
+    unit: floor
+    spoken: ["92"]
+    sources:
+      - title: Taipei 101
+        publisher: Thornton Tomasetti
+        url: https://www.thorntontomasetti.com/project/taipei-101
+        kind: primary
+        quote: "A 730-ton tuned mass damper that hangs from the 92nd floor reduces building movement caused by strong winds and earthquakes and increases occupant comfort."
+      - title: Taipei 101 (masterpiece)
+        publisher: Evergreen Consulting Engineering
+        url: https://www.egc.com.tw/masterpiece.php?lang=en-us&post=1
+        kind: primary
+        quote: "suspended by cables as simple pendulum from the 92nd floor"
+    verified: true
+    notes: TT's "730-ton" is US short tons. Never display it; mass is 660 metric tons (tmd_mass).
+
+  - id: tmd_diameter
+    claim: The damper sphere is approximately 5.5 meters in diameter.
+    value: 5.5
+    unit: m
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "Approximately 5.5 meters in diameter, the damper consists of 41 layers of 12.5 cm solid steel plating welded into a gold sphere mass, weighing 660 metric tons."
+    verified: true
+    notes: Always "about 5.5 m". Spoken as words ("about five and a half meters").
+
+  - id: tmd_layers
+    claim: The sphere is built from 41 layers of solid steel plate.
+    value: 41
+    unit: layers
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "Approximately 5.5 meters in diameter, the damper consists of 41 layers of 12.5 cm solid steel plating welded into a gold sphere mass, weighing 660 metric tons."
+    verified: true
+    notes: Spoken as words ("forty-one").
+
+  - id: tmd_plate
+    claim: Each steel plate layer is 12.5 cm thick.
+    value: 12.5
+    unit: cm
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "Approximately 5.5 meters in diameter, the damper consists of 41 layers of 12.5 cm solid steel plating welded into a gold sphere mass, weighing 660 metric tons."
+    verified: true
+
+  - id: tmd_mass
+    claim: The damper sphere weighs 660 metric tons.
+    value: 660
+    unit: metric tons
+    spoken: ["660"]
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "Approximately 5.5 meters in diameter, the damper consists of 41 layers of 12.5 cm solid steel plating welded into a gold sphere mass, weighing 660 metric tons."
+      - title: Taipei 101
+        publisher: Motioneering
+        url: https://www.motioneering.ca/our-work/taipei-101
+        kind: primary
+        quote: "Deliverable: 660 tonne tuned mass damper plus two 4.5 tonne dampers in spire"
+    verified: true
+    notes: Metric only. Do not mix with 730 / 728 (US short tons) from Thornton Tomasetti / Power Transmission Engineering.
+
+  - id: tmd_cables
+    claim: The damper ball is suspended by 92 steel cables.
+    value: 92
+    unit: cables
+    spoken: ["92"]
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "The damper ball is suspended by 92 steel cables with a diameter of 8.9 cm and a length of 42 meters each."
+    verified: true
+    notes: The Skyscraper Museum's "eight cables" conflicts with the operator; not used.
+
+  - id: tmd_cable_length
+    claim: Each cable is 42 meters long.
+    value: 42
+    unit: m
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "The damper ball is suspended by 92 steel cables with a diameter of 8.9 cm and a length of 42 meters each."
+    verified: true
+
+  - id: tmd_safety_factor
+    claim: The cables have a safety factor of 4; a quarter of the cable would be enough to hold the ball.
+    value: 4
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "a design that has a safety factor of 4, meaning that even just a quarter of the steel cable we employ is enough to support the entire weight of the damping ball."
+    verified: true
+    notes: Caption bonus only.
+
+  - id: tmd_hydraulic
+    claim: Eight large hydraulic viscous dampers sit under the ball and absorb sway.
+    value: 8
+    unit: hydraulic dampers
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "Eight (8) large hydraulic viscous wind dampers (Primary Hydraulic Viscous Dampers) under the ball. The hydraulic dampers absorb sway to add further stability."
+    verified: true
+    notes: Spoken as the word "Eight".
+
+  - id: tmd_swing_limit
+    claim: A bumper ring limits the ball's swing to 150 cm during rare typhoons or large earthquakes.
+    value: 150
+    unit: cm
+    spoken: ["150"]
+    sources:
+      - title: Wind Damping Ball
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "The ball has a Bumper Ring that limits the swing of the ball mass, connected horizontally to the eight hydraulic dampers, designed to limit the damper ball swing to 150 cm during rare typhoons or large earthquakes."
+    verified: true
+
+  - id: tmd_builder
+    claim: Motioneering designed, built and implemented the damper.
+    sources:
+      - title: Taipei 101
+        publisher: Motioneering
+        url: https://www.motioneering.ca/our-work/taipei-101
+        kind: primary
+        quote: "Service: Damper design, build and implementation"
+    verified: true
+
+  - id: tmd_spire
+    claim: Motioneering also supplied two 4.5-tonne dampers in the spire.
+    value: 4.5
+    unit: tonnes
+    sources:
+      - title: Taipei 101
+        publisher: Motioneering
+        url: https://www.motioneering.ca/our-work/taipei-101
+        kind: primary
+        quote: "Deliverable: 660 tonne tuned mass damper plus two 4.5 tonne dampers in spire"
+    verified: true
+
+  - id: tmd_why_pendulum
+    claim: The engineers chose a simple passive pendulum because it is more reliable, needs minimal maintenance and is usually more economical than an active system.
+    sources:
+      - title: Taipei 101 (masterpiece)
+        publisher: Evergreen Consulting Engineering
+        url: https://www.egc.com.tw/masterpiece.php?lang=en-us&post=1
+        kind: primary
+        quote: "The TMD system is to employ a mass consisted of built-up steel plates, suspended by cables as simple pendulum from the 92nd floor to give the Damper appropriate natural period of vibration. This simple passive system (TMD) is more reliable, requires minimum maintenance and is usually more economical, than an active TMD system."
+    verified: true
+
+  # ── Secondary (hedged, attributed) ──
+  - id: tmd_soudelor_swing
+    claim: Power Transmission Engineering reported that Typhoon Soudelor moved the damper about 1 m from its resting position.
+    value: 1
+    unit: m
+    sources:
+      - title: The World's Most Famous Mass Damper
+        publisher: Power Transmission Engineering
+        url: https://www.powertransmission.com/the-worlds-most-famous-mass-damper
+        date: "2018-10"
+        kind: secondary
+        quote: "Typhoon Soudelor, which moved the damper an entire meter from its resting position, the farthest it’s ever been pushed."
+    verified: true
+    notes: Secondary. Always "about", always attributed to Power Transmission Engineering. The official site posts the video but gives no distance.
+
+  - id: tmd_soudelor_year
+    claim: Taipei 101 filmed the damper swinging during Typhoon Soudelor on August 8, 2015.
+    value: 2015
+    kind: year
+    sources:
+      - title: Wind Damping Ball (video "August 8, 2015 Typhoon Soudelor --- Damper Swinging")
+        publisher: Taipei 101
+        url: https://www.taipei-101.com.tw/en/observatory/feature/damper
+        kind: primary
+        quote: "August 8, 2015 Typhoon Soudelor --- Damper Swinging"
+    verified: true
+
+  - id: damper_baby
+    claim: The damper has a mascot, Damper Baby, developed by Sanrio.
+    sources:
+      - title: The World's Most Famous Mass Damper
+        publisher: Power Transmission Engineering
+        url: https://www.powertransmission.com/the-worlds-most-famous-mass-damper
+        date: "2018-10"
+        kind: secondary
+        quote: "The little mascot was developed by Sanrio"
+    verified: true
+
+media:
+  exterior:
+    type: photo
+    query: Taipei 101 exterior low angle
+    file: "File:Taipei 101, August 2017.jpg" # Jason Zhang, CC0
+    scope: [video, lab]
+    credit: "“Taipei 101, August 2017” by Jason Zhang, CC0 1.0 (public domain dedication)."
+
+  damper:
+    type: photo
+    query: Taipei 101 tuned mass damper
+    file: "File:Taipei 101 Tuned Mass Damper 2010.jpg" # Armand du Plessis, CC BY 3.0 — the MAIN damper photo
+    scope: [video, lab]
+    credit: "“Taipei 101 Tuned Mass Damper 2010” by Armand du Plessis, licensed CC BY 3.0."
+
+  damper_visitors:
+    type: photo
+    query: Taipei 101 mass damper visitors
+    file: "File:Mass damper of Taipei 101 201911.jpg" # Wpcpey, CC BY 4.0 (license page checked 2026-11-29); b06 only
+    scope: [video]
+
+  # Lab only and shown UNMODIFIED (resized only). CC BY-SA 4.0: never crop, grade or overlay it, never use it in the video.
+  damper_julle:
+    type: photo
+    query: Taipei 101 tuned mass damper
+    file: "File:Taipei 101 tuned mass damper 08.jpg" # Johan Jönsson (Julle), CC BY-SA 4.0
+    scope: [lab]
+    credit: "“Taipei 101 tuned mass damper 08” by Johan Jönsson (Julle), licensed CC BY-SA 4.0."
+
+beats:
+  - id: b01-hook
+    text: "This skyscraper is designed to *move*. | And inside, a giant ball | *moves against it*."
+    facts: [tmd_purpose]
+    scene: { kind: custom, name: TowerSway, props: { media: exterior } }
+    sfx: [subhit]
+    direction: Jason Zhang's CC0 low-angle exterior, exaggerated slow sway about the base; "BUILT TO SWAY" tag; a gold dot near the top swinging out of step. No music yet.
+
+  - id: b02-reveal
+    text: "This is *Taipei 101*. | Hanging from the *92nd floor*:"
+    facts: [tmd_floor]
+    cut: true
+    pauseBefore: 0.4
+    scene: { kind: custom, name: DamperPhoto, props: { media: damper, phase: reveal } }
+    sfx: [whoosh]
+    direction: Hard cut to du Plessis's photo (CC BY 3.0), slow push-in on the sphere, gold kept. dark-pulse-01 enters.
+
+  - id: b03-specs
+    text: "a steel sphere weighing *660 metric tons*, | about *five and a half meters* across, | built from *forty-one layers* of steel plate | and hung on *92 cables*."
+    facts: [tmd_mass, tmd_diameter, tmd_layers, tmd_cables]
+    scene: { kind: custom, name: DamperPhoto, props: { media: damper, phase: specs } }
+    direction: Labels pop on each emphasis — 660 t, ≈5.5 m, 41 steel layers, 92 cables — with leader lines to the sphere, the layers and the cables.
+
+  - id: b04-out-of-step
+    text: "When *typhoon winds* push the tower, | the ball swings *out of step* with it, | *pulling against the sway*."
+    facts: [tmd_purpose]
+    twist: true
+    pauseBefore: 0.6
+    scene: { kind: custom, name: TmdDiagram }
+    sfx: [whoosh]
+    direction: Own animated diagram (labelled ILLUSTRATION), driven by the lab's two-mass model. Tower leans right, the ball lags, then pulls back.
+
+  - id: b05-dampers
+    text: "*Eight hydraulic dampers* soak up the motion. | A bumper ring stops it at *150 centimeters*."
+    facts: [tmd_hydraulic, tmd_swing_limit]
+    pauseBefore: 0.4
+    scene: { kind: custom, name: DamperPhoto, props: { media: damper, phase: dampers } }
+    stat: { fact: tmd_swing_limit, label: Bumper ring · swing limit, sourceLine: "Taipei 101", suffix: " cm" }
+    sfx: [subhit]
+    direction: Tight on the pistons under the ball (du Plessis), piston highlights pulse, then the bumper ring outline flashes.
+
+  - id: b06-show
+    text: "Most buildings *hide* this. | Here, it's *on show*, | so visitors can watch it work."
+    facts: [tmd_on_show]
+    pauseBefore: 0.5
+    scene: { kind: custom, name: DamperShow, props: { media: damper_visitors } }
+    direction: Wpcpey's portrait photo (CC BY 4.0), slow push from the ball up to the visitors at the railing.
+
+  - id: b07-end
+    text: "It doesn't fight the wind. | It *answers* it."
+    pauseBefore: 0.6
+    scene: { kind: custom, name: DamperPhoto, props: { media: damper, phase: end } }
+    direction: The sphere sways gently, fades to the BlackBox mark and the credits card (photos actually used, with licences), music under it.

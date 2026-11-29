@@ -5,6 +5,8 @@ import { LabChannel, LabManifest } from "@blackbox/schema";
 import { EPISODES } from "../generated/facts/index";
 import { lessonsAtBuild } from "./lessons";
 
+export { featuredCard } from "./featured";
+
 export const channel = LabChannel.parse(channelJson);
 
 export type Card = {

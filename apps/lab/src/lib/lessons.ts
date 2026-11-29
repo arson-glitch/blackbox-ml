@@ -3,7 +3,7 @@
  * is a lesson; nothing in the site shell changes when Episode N gets one.
  * (The browser-side lazy loader lives in lessons.client.ts so it never pulls these in eagerly.)
  */
-import type { LessonModule } from "@lab/kit";
+import type { Drawings, LessonModule } from "@lab/kit";
 
 export const slugOf = (path: string) => path.match(/episodes\/([^/]+)\/lab\/index\.ts$/)?.[1] ?? "";
 
@@ -16,4 +16,11 @@ export const lessonsAtBuild = (): Map<string, LessonModule> => {
     out.set(slug, mod.lesson);
   }
   return out;
+};
+
+/** Build-time only: an episode's article drawings (episodes/<slug>/lab/drawings.ts), rendered to inline SVG by the page. */
+export const drawingsAtBuild = (slug: string): Drawings => {
+  const mods = import.meta.glob<{ drawings: Drawings }>("../../../../episodes/*/lab/drawings.ts", { eager: true });
+  const entry = Object.entries(mods).find(([p]) => p.includes(`/episodes/${slug}/lab/`));
+  return entry?.[1].drawings ?? {};
 };

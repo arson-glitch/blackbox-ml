@@ -70,6 +70,7 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
           durationInFrames: endF - from,
           speechFrame: toF(beatWords[0].start) - from,
           emphasisFrame: toF(firstEmph.start) - from,
+          words: beatWords.map((w) => ({ text: w.text, frame: toF(w.start) - from, emphasis: w.emphasis })),
           facts,
           media: gen.data.media ?? {},
           palette,
@@ -110,7 +111,13 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
       <Vignette />
       <KineticHeadline words={words} accent={accent} />
       <Grain opacity={0.08} />
-      {audio ? <Audio src={staticFile(audio)} /> : null}
+      {audio
+        ? (gen.data.voiceSegments ?? [{ from: 0, to: null, at: 0 }]).map((sg, k) => (
+            <Sequence key={k} from={toF(sg.at)} layout="none" name={`voice-${k}`}>
+              <Audio src={staticFile(audio)} trimBefore={toF(sg.from) || undefined} trimAfter={sg.to === null ? undefined : toF(sg.to)} />
+            </Sequence>
+          ))
+        : null}
       {showSafeZones ? <SafeZones /> : null}
     </AbsoluteFill>
   );

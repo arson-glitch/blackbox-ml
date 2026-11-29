@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildTimeline, sceneMediaRefs } from "@blackbox/schema";
+import { buildTimeline, sceneMediaRefs, voiceSegments } from "@blackbox/schema";
 import { requireApproval } from "./approval";
 import { readLock } from "./assets";
 import { ffmpeg, hasEncoder, measure, run } from "./audio/ffmpeg";
@@ -24,7 +24,7 @@ export const mixAudio = (l: Loaded) => {
   const dir = workDir(l.slug);
   mkdirSync(dir, { recursive: true });
   const file = join(dir, "mix.wav");
-  return { file, timeline, ...mixEpisode(l, timeline, join(voiceCacheDir(l), "voice.mp3"), file) };
+  return { file, timeline, ...mixEpisode(l, timeline, join(voiceCacheDir(l), "voice.mp3"), file, voiceSegments(l.episode, words)) };
 };
 
 const remotion = (args: string[]) => {

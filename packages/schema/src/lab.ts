@@ -13,7 +13,24 @@ export type LabFact = {
   claim: string;
   value?: number;
   unit?: string;
+  kind?: "year";
   sources: { title: string; publisher: string; url?: string; citation?: string }[];
+};
+
+/** A Lab-scoped photo/illustration as shipped to the site (credit + web derivatives). */
+export type LabImage = {
+  id: string;
+  /** Site paths, small → large. */
+  srcset: { src: string; width: number }[];
+  width: number;
+  height: number;
+  title: string;
+  author: string;
+  license: string;
+  licenseUrl?: string;
+  sourceUrl: string;
+  /** The exact credit line shown under the image and in the credits block. */
+  credit: string;
 };
 
 /** One published episode in the Lab manifest (apps/lab/content/episodes.json), written by `bb export`. */

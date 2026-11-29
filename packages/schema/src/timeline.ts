@@ -27,12 +27,13 @@ export type EpisodeData = {
   timeline: Timeline;
   /** Path under video/public (for staticFile), or null when not voiced yet. */
   audio: string | null;
+  /** Where pieces of the narration file sit on the timeline (beat pauses); absent = one piece at 0. */
+  voiceSegments?: VoiceSegment[];
   /** Media by id; null when declared but not fetched yet (`bb assets`). */
   media: Record<string, ResolvedMedia | null>;
 };
 
 const LEAD_IN = 0.12; // a beat's visuals start slightly before its first word
-const TAIL = 0.7; // hold after the last word, then hard cut
 const BEAT_PAUSE = 0.3; // estimated pause between beats when there is no audio
 
 /**
@@ -68,15 +69,18 @@ export const buildTimeline = (ep: Episode, aligned: AlignedWord[] | null): Timel
     }
   }
 
+  // Per-beat pauses: every word from a pausing beat on moves later by the pauses so far.
   const words: TimelineWord[] = [];
   let i = 0;
+  let shift = 0;
   for (const p of perBeat) {
+    if (p !== perBeat[0]) shift += p.beat.pauseBefore ?? 0;
     for (const tok of p.tokens) {
       const w = times[i++];
       words.push({
         text: tok.word,
-        start: w.start,
-        end: w.end,
+        start: w.start + shift,
+        end: w.end + shift,
         beat: p.beat.id,
         chunk: tok.chunk,
         emphasis: tok.emphasisGroup === null ? null : `${p.beat.id}:${tok.emphasisGroup}`,
@@ -91,9 +95,36 @@ export const buildTimeline = (ep: Episode, aligned: AlignedWord[] | null): Timel
     start: k === 0 ? 0 : Math.max(0, firstWord(b.id).start - LEAD_IN),
     end: 0,
   }));
-  beats.forEach((b, k) => (b.end = k < beats.length - 1 ? beats[k + 1].start : lastEnd + TAIL));
+  const tail = ep.format.outroSec ?? 0.7;
+  beats.forEach((b, k) => (b.end = k < beats.length - 1 ? beats[k + 1].start : lastEnd + tail));
 
-  return { source: aligned ? "voice" : "estimated", duration: lastEnd + TAIL, beats, words };
+  return { source: aligned ? "voice" : "estimated", duration: lastEnd + tail, beats, words };
+};
+
+/** A piece of the narration file placed on the episode timeline (seconds). */
+export type VoiceSegment = { from: number; to: number | null; at: number };
+
+/**
+ * How to lay the single TTS take onto the timeline when beats have `pauseBefore`:
+ * the take is cut halfway through the natural gap before each pausing beat, and each
+ * piece starts later by the pauses so far. With no pauses this is one segment at 0.
+ */
+export const voiceSegments = (ep: Episode, aligned: AlignedWord[]): VoiceSegment[] => {
+  const segs: VoiceSegment[] = [{ from: 0, to: null, at: 0 }];
+  let i = 0;
+  let shift = 0;
+  for (const b of ep.beats) {
+    const n = headlineTokens(b).length;
+    const pause = b.pauseBefore ?? 0;
+    if (pause > 0 && i > 0) {
+      const cut = (aligned[i - 1].end + aligned[i].start) / 2;
+      shift += pause;
+      segs[segs.length - 1].to = cut;
+      segs.push({ from: cut, to: null, at: cut + shift });
+    }
+    i += n;
+  }
+  return segs;
 };
 
 /** Groups ElevenLabs character alignment into whitespace-separated words. */

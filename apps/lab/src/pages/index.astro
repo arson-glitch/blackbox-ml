@@ -3,12 +3,12 @@ import Base from "../layouts/Base.astro";
 import TopBar from "../components/TopBar.astro";
 import { Text } from "@lab/kit";
 import { lessonsAtBuild } from "../lib/lessons";
-import { cards, channel, formatDate } from "../lib/site";
+import { cards, channel, featuredCard, formatDate } from "../lib/site";
 
 const episodes = cards();
 // The newest episode that has a playable lesson leads the page. When a newer episode
 // gains a lesson (episodes/<slug>/lab/index.ts), it takes this slot on the next build.
-const featured = episodes.find((e) => e.lesson);
+const featured = featuredCard(episodes);
 const featuredLesson = featured ? lessonsAtBuild().get(featured.slug) : undefined;
 ---
 

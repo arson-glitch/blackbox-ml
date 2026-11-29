@@ -12,6 +12,8 @@ export type FactData = {
   readonly claim: string;
   readonly value?: number;
   readonly unit?: string;
+  /** "year": shown as written, e.g. 2004 (no grouping, no rounding, no unit). */
+  readonly kind?: "year";
   readonly sources: readonly { readonly title: string; readonly publisher: string; readonly url?: string; readonly citation?: string }[];
 };
 
@@ -35,7 +37,10 @@ export const createFacts = <T extends Record<string, FactData>>(all: T) => ({
    * A wrong answer for a quiz, derived from a verified fact by an explicit factor
    * (so the audit can trace every number on screen back to a source).
    */
-  wrong: <K extends NumericIds<T>>(id: K, factor: number, opts: { unit?: string } = {}): FactRef => ({ kind: "fact", id, fact: all[id] as FactData, factor, ...opts }),
+  wrong: <K extends NumericIds<T>>(id: K, factor: number, opts: { unit?: string } = {}): FactRef => {
+    if ((all[id] as FactData).kind === "year") throw new Error(`fact "${id}" is a year; a year can't be scaled into a distractor`);
+    return { kind: "fact", id, fact: all[id] as FactData, factor, ...opts };
+  },
   /** The raw value, for simulation maths only (never rendered directly). */
   value: <K extends NumericIds<T>>(id: K): number => (all[id] as FactData).value as number,
 });
@@ -47,6 +52,12 @@ const trim = (v: number) => Number(v.toPrecision(3));
 export const factValue = (r: FactRef) => trim((r.fact.value ?? NaN) * (r.factor ?? 1));
 
 export const formatFact = (r: FactRef): string => {
+  // Years are labels, not quantities: 2004 must never become "2,004" (grouping) or "2,000" (rounding).
+  if (r.fact.kind === "year") {
+    const y = r.fact.value;
+    if (y === undefined || !Number.isInteger(y)) throw new Error(`fact "${r.id}" is a year without an integer value`);
+    return String(y);
+  }
   const v = factValue(r);
   if (!Number.isFinite(v)) throw new Error(`fact "${r.id}" has no numeric value`);
   const unit = r.unit ?? r.fact.unit ?? "";

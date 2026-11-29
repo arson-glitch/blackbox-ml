@@ -22,6 +22,33 @@ export type QuizQuestion = {
 };
 
 /**
+ * A block of a lesson's article (the written story under the interactive).
+ * Rendered at build time as static HTML: no JS on the page for the article.
+ */
+export type ArticleBlock =
+  | { kind: "heading"; text: string }
+  | { kind: "p"; text: RichText }
+  /** A credited image by media id (scope "lab" in episode.yaml); shown unmodified, credit underneath. */
+  | { kind: "figure"; image: string; alt: string; label?: string }
+  /**
+   * The lesson's own illustration, rendered at build time to inline SVG (no JS, no image file).
+   * `id` names a renderer exported from the episode's lab/drawings.ts, which only the build
+   * loads (never the browser). `labels` sit above its left and right halves.
+   */
+  | { kind: "drawing"; id: string; alt: string; caption: string; credit: string; labels?: readonly [string, string] }
+  /** A link back up to the interactive, e.g. after the "How it works" section. */
+  | { kind: "try"; text: string };
+
+export type Article = {
+  /** The article's heading (sentence case). */
+  title: string;
+  blocks: ArticleBlock[];
+};
+
+/** What an episode's optional `lab/drawings.ts` exports as `drawings`: build-time SVG renderers by id. */
+export type Drawings = Record<string, (alt: string) => string>;
+
+/**
  * What an episode's `lab/index.ts` exports as `lesson`.
  * Adding a lesson = adding one folder; the site discovers it by glob.
  */
@@ -40,4 +67,6 @@ export type LessonModule = {
   modelNote: RichText;
   /** Fact ids whose sources are listed under the lesson. */
   cites: readonly string[];
+  /** Optional written story shown on the same page, below the lesson. */
+  article?: Article;
 };

@@ -1,0 +1,62 @@
+{
+  "exterior": {
+    "specHash": "b16230c44dee00bf",
+    "file": "exterior.jpg",
+    "fetchedAt": "2026-11-29T16:22:58.016Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 3200,
+    "title": "Taipei 101, August 2017",
+    "author": "Jason Zhang",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taipei_101,_August_2017.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Jason Zhang \u00b7 CC0"
+  },
+  "damper": {
+    "specHash": "b9297204b317e123",
+    "file": "damper.jpg",
+    "fetchedAt": "2026-11-29T16:22:59.056Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 1594,
+    "title": "Taipei 101 Tuned Mass Damper 2010",
+    "author": "Armand du Plessis",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taipei_101_Tuned_Mass_Damper_2010.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Armand du Plessis \u00b7 CC BY 3.0"
+  },
+  "damper_visitors": {
+    "specHash": "8499db5e10d16400",
+    "file": "damper_visitors.jpg",
+    "fetchedAt": "2026-11-29T16:22:59.805Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 3200,
+    "title": "Mass damper of Taipei 101 201911",
+    "author": "Wpcpey",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mass_damper_of_Taipei_101_201911.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Wpcpey \u00b7 CC BY 4.0"
+  },
+  "damper_julle": {
+    "specHash": "89c7d96fd72b3239",
+    "file": "damper_julle.jpg",
+    "fetchedAt": "2026-11-29T16:23:00.862Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 1600,
+    "title": "Taipei 101 tuned mass damper 08",
+    "author": "Johan J\u00f6nsson (Julle)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taipei_101_tuned_mass_damper_08.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Johan J\u00f6nsson (Julle) \u00b7 CC BY-SA 4.0"
+  }
+}

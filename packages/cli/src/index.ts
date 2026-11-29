@@ -10,7 +10,7 @@ import { fetchAssets } from "./assets";
 import { findCandidates } from "./assets/providers";
 import { exportEpisode, mixAudio } from "./export";
 import { generateMusic, generateSfx, SFX_NAMES } from "./audio/elevenlabs";
-import { labAdd, labSync, lintLab } from "./lab";
+import { labAdd, labImages, labSync, lintLab } from "./lab";
 
 const USAGE = `bb — @blackbox.ml engine CLI
 
@@ -26,6 +26,7 @@ const USAGE = `bb — @blackbox.ml engine CLI
   bb sfx generate <name|all> [--force] ElevenLabs Sound Effects → assets/sfx/<name>.mp3 (cached permanently)
   bb lint --lab               fail if a Lab lesson/quiz shows a number that isn't a verified fact
   bb lab sync                 verified facts → typed modules for the Lab site (run by the lab dev/build scripts)
+  bb lab images <slug>        web copies of the episode's lab-scoped images → apps/lab/public (resized only)
   bb lab add <slug> [<export dir>]  add a published episode to the Lab hub (bb export does this automatically)
   bb sync                     write episode data, voice + media into the video package for Studio/render
 `;
@@ -85,6 +86,11 @@ const main = async () => {
     if (slug === "sync") {
       const s = labSync();
       console.log(`✓ lab facts synced (${s.length} episodes, verified facts only)`);
+      return 0;
+    }
+    if (slug === "images" && rest[0]) {
+      const files = labImages(rest[0]);
+      console.log(`✓ ${files.length} web image(s) for ${rest[0]}:\n  ${files.join("\n  ")}`);
       return 0;
     }
     if (slug === "add" && rest[0]) {

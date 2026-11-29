@@ -11,37 +11,16 @@
  *
  * Usage: tsx tests/audit.ts [--shots <dir>] [--url https://backtestbureau.github.io]  (default: serve dist/)
  */
-import { createReadStream, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { chromium, type BrowserContextOptions, type Page } from "playwright";
+import { NAMED_NUMBERS_SOURCE } from "@blackbox/schema";
 import { PLAYBOOKS } from "./playbooks/index";
-
-const dist = fileURLToPath(new URL("../dist", import.meta.url));
+import { dist, serve } from "./serve";
 const shotsArg = process.argv.indexOf("--shots");
 const shots = shotsArg > 0 ? process.argv[shotsArg + 1] : undefined;
 if (shots) mkdirSync(shots, { recursive: true });
 const JS_BUDGET = 200 * 1024;
-
-const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json" };
-
-const serve = () =>
-  new Promise<{ url: string; close: () => void }>((resolve) => {
-    const server = createServer((req, res) => {
-      let p = join(dist, decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/"));
-      if (existsSync(p) && statSync(p).isDirectory()) p = join(p, "index.html");
-      if (!existsSync(p)) {
-        res.writeHead(404, { "content-type": "text/html" });
-        return createReadStream(join(dist, "404.html")).pipe(res);
-      }
-      res.writeHead(200, { "content-type": TYPES[extname(p)] ?? "application/octet-stream" });
-      createReadStream(p).pipe(res);
-    }).listen(0, "127.0.0.1", () => {
-      const addr = server.address();
-      resolve({ url: `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`, close: () => server.close() });
-    });
-  });
 
 const failures: string[] = [];
 const fail = (msg: string) => {
@@ -50,12 +29,13 @@ const fail = (msg: string) => {
 };
 const ok = (msg: string) => console.log(`  ✓ ${msg}`);
 
-/** Every visible digit must be accounted for. Model designations (X-29) are names. */
+/** Every visible digit must be accounted for. Names with digits (X-29, Taipei 101) are names. */
 const auditDigits = async (page: Page, where: string) => {
   // Plain JS in a string: tsx's keepNames helpers (__name) don't exist inside the page.
   const bad = await page.evaluate<string[]>(String.raw`(() => {
     const ALLOWED = "[data-fact],[data-measured],[data-meta],[data-source]";
-    const strip = (s) => s.replace(/\b[A-Z]{1,3}-\d+[A-Z]?\b/g, "");
+    const NAMES = new RegExp(${JSON.stringify(NAMED_NUMBERS_SOURCE)}, "g");
+    const strip = (s) => s.replace(NAMES, " ");
     const out = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -85,6 +65,55 @@ const shot = async (page: Page, name: string) => {
   if (shots) await page.screenshot({ path: join(shots, `${name}.png`), fullPage: false });
 };
 
+/** Article pages: credited, lazy, responsive photos with alt text; captioned, credited drawings; credits and sources present. */
+const auditArticle = async (page: Page, slug: string) => {
+  const imgs = await page.locator(".story img").evaluateAll((els) =>
+    els.map((el) => {
+      const i = el as HTMLImageElement;
+      const fig = i.closest("figure");
+      return {
+        src: i.getAttribute("src") ?? "",
+        alt: i.getAttribute("alt") ?? "",
+        lazy: i.getAttribute("loading") === "lazy",
+        sized: !!i.getAttribute("width") && !!i.getAttribute("height"),
+        responsive: !!i.getAttribute("srcset") || !!i.closest("picture"),
+        credit: !!fig?.querySelector("figcaption[data-source] a[href]"),
+        fit: getComputedStyle(i).objectFit,
+      };
+    }),
+  );
+  if (!imgs.length) fail(`${slug}: article has no images`);
+  for (const im of imgs) {
+    const name = im.src.split("/").pop();
+    if (!im.alt.trim()) fail(`${slug}: article image ${name} has no alt text`);
+    if (!im.lazy) fail(`${slug}: article image ${name} is not lazy-loaded`);
+    if (!im.sized) fail(`${slug}: article image ${name} has no width/height`);
+    if (!im.responsive) fail(`${slug}: article image ${name} has no srcset`);
+    if (!im.credit) fail(`${slug}: article image ${name} has no credit with a link under it`);
+    if (im.fit === "cover") fail(`${slug}: article image ${name} is cropped (object-fit: cover)`);
+  }
+  // Drawings: the lesson's own illustration, inline SVG with an accessible name, a caption, no text inside.
+  const drawings = await page.locator(".story__drawing").evaluateAll((els) =>
+    els.map((el) => {
+      const svg = el.querySelector("svg");
+      return { svg: !!svg, label: svg?.getAttribute("aria-label") ?? "", texts: svg?.querySelectorAll("text").length ?? 0, caption: el.querySelector("figcaption")?.textContent?.trim() ?? "" };
+    }),
+  );
+  for (const d of drawings) {
+    if (!d.svg || !d.label.trim()) fail(`${slug}: article drawing has no labelled SVG`);
+    if (d.texts) fail(`${slug}: article drawing paints text (numbers belong in the DOM)`);
+    /^Illustration: BlackBox\b/.test(d.caption) ? ok(`${slug}: drawing captioned "${d.caption}"`) : fail(`${slug}: drawing caption unexpected: "${d.caption}"`);
+  }
+  const creditItems = await page.locator(".story__credits li").allTextContents();
+  const credits = creditItems.length;
+  const refs = await page.locator("#sources .refs a[href]").count();
+  credits >= imgs.length + drawings.length
+    ? ok(`${slug}: article has ${imgs.length} credited photos, ${drawings.length} drawing(s), and a credits block of ${credits}`)
+    : fail(`${slug}: credits block lists ${credits} of ${imgs.length + drawings.length} images`);
+  if (drawings.length && !creditItems.some((c) => /^Diagram: BlackBox illustration$/.test(c.trim()))) fail(`${slug}: credits block doesn't credit the BlackBox diagram`);
+  refs > 0 ? ok(`${slug}: sources list has ${refs} links`) : fail(`${slug}: no linked sources`);
+};
+
 const lessonSlugs = () => readdirSync(join(dist, "lab")).filter((d) => existsSync(join(dist, "lab", d, "index.html")));
 
 const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) => {
@@ -101,6 +130,7 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
   await noHorizontalScroll(page, "hub");
   await auditDigits(page, "hub");
   const cards = await page.locator("[data-slug]").count();
+  const hubSlugs = await page.locator("[data-slug]").evaluateAll((els) => els.map((e) => e.getAttribute("data-slug") ?? ""));
   cards > 0 ? ok(`hub lists ${cards} episodes`) : fail("hub has no episode cards");
   await shot(page, `${label}-hub`);
   const premature = await page.locator("[data-done]:visible").count();
@@ -125,6 +155,10 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
     jsBytes < JS_BUDGET ? ok(`${slug}: ${(jsBytes / 1024).toFixed(1)} KB of JS (budget ${JS_BUDGET / 1024} KB)`) : fail(`${slug}: ${jsBytes} B of JS exceeds budget`);
     await noHorizontalScroll(page, `${slug} intro`);
     await auditDigits(page, `${slug} intro`);
+    // Years are never number-formatted: no "2,004" / "1,945" anywhere on the page.
+    const yearish = (await page.content()).match(/\b(?:1,9|2,0)\d\d\b/g);
+    yearish ? fail(`${slug}: year-like number with a thousands separator: ${yearish.join(", ")}`) : ok(`${slug}: no grouped years in the page`);
+    if (await page.locator(".story").count()) await auditArticle(page, slug);
     // Phones: the instrument and the first Start button are on the first screen, no scrolling.
     if (ctxOpts.hasTouch) {
       const vh = page.viewportSize()?.height ?? 0;
@@ -174,6 +208,16 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
     await shot(page, `${label}-${slug}-7-end`);
 
     // Back on the hub: every lesson finished so far is checked, nothing else is; streak shows.
+    // A lesson whose episode has no hub card yet (not exported, so not in content/episodes.json)
+    // can't show a checkmark: check its stored completion instead, and say so.
+    if (!hubSlugs.includes(slug)) {
+      const stored = await page.evaluate((s) => JSON.parse(localStorage.getItem("blackbox-lab:v1") ?? "{}")?.completed?.[s] ?? null, slug);
+      stored ? ok(`${slug}: completion stored; hub checkmark check skipped (no hub card until bb export)`) : fail(`${slug}: completion was not stored`);
+      await page.goto(base + "/");
+      if (await page.locator(`[data-slug="${slug}"]`).count()) fail(`hub unexpectedly lists ${slug}`);
+      await auditDigits(page, "hub after completion");
+      continue;
+    }
     completed.push(slug);
     await page.goto(base + "/");
     for (const s of completed) if (!(await page.locator(`[data-slug="${s}"] [data-done]`).isVisible())) fail(`hub does not show ${s} as completed`);
@@ -192,13 +236,13 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
 const main = async () => {
   if (!existsSync(join(dist, "index.html"))) throw new Error("dist/ is missing — run `pnpm --filter @blackbox/lab build` first");
   const urlArg = process.argv.indexOf("--url");
-  const { url, close } = urlArg > 0 ? { url: (process.argv[urlArg + 1] ?? "").replace(/\/$/, ""), close: () => undefined } : await serve();
+  const { url, close } = urlArg > 0 ? { url: (process.argv[urlArg + 1] ?? "").replace(/\/$/, ""), close: async () => undefined } : await serve();
   try {
     await run("phone", { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, url);
     await run("desktop", { viewport: { width: 1280, height: 800 } }, url);
     await run("reduced-motion", { viewport: { width: 390, height: 844 }, reducedMotion: "reduce", isMobile: true, hasTouch: true }, url);
   } finally {
-    close();
+    await close();
   }
   if (failures.length) {
     console.log(`\n✗ ${failures.length} audit failure(s)`);

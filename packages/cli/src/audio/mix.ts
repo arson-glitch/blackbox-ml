@@ -1,4 +1,4 @@
-import type { Timeline } from "@blackbox/schema";
+import type { Timeline, VoiceSegment } from "@blackbox/schema";
 import type { Loaded } from "../load";
 import { existsSync } from "node:fs";
 import { musicFile, sfxFile } from "./elevenlabs";
@@ -23,13 +23,31 @@ const SFX_PEAK_DB = -6;
  * Voice + ducked drone bed + beat SFX → mastered WAV at −14 LUFS / −1 dBTP.
  * Every input is padded to the full duration so amix never re-scales mid-mix.
  */
-export const mixEpisode = (l: Loaded, timeline: Timeline, voiceFile: string, outWav: string) => {
+export const mixEpisode = (l: Loaded, timeline: Timeline, voiceFile: string, outWav: string, segments: VoiceSegment[] = [{ from: 0, to: null, at: 0 }]) => {
   const D = timeline.duration.toFixed(3);
   const inputs: string[] = ["-i", voiceFile];
-  const graph: string[] = [
-    // Narration: gentle broadcast compression (−20 dBFS, 3:1) tames peaks so the master limiter barely works.
-    `[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,acompressor=threshold=0.1:ratio=3:attack=8:release=160:knee=4,apad,atrim=0:${D},asplit=2[voice][key]`,
-  ];
+  const FMT = "aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo";
+  const graph: string[] = [];
+  // Beat pauses: cut the take at each pause and splice in silence (see voiceSegments).
+  let voiceIn = "[0:a]";
+  if (segments.length > 1) {
+    const parts: string[] = [];
+    graph.push(`[0:a]${FMT},asplit=${segments.length}${segments.map((_, k) => `[vs${k}]`).join("")}`);
+    segments.forEach((sg, k) => {
+      if (k > 0) {
+        const prev = segments[k - 1];
+        const gap = sg.at - prev.at - ((prev.to ?? 0) - prev.from);
+        graph.push(`aevalsrc=0|0:c=stereo:s=48000:d=${gap.toFixed(3)},aformat=sample_fmts=fltp:channel_layouts=stereo[gap${k}]`);
+        parts.push(`[gap${k}]`);
+      }
+      graph.push(`[vs${k}]atrim=start=${sg.from.toFixed(3)}${sg.to !== null ? `:end=${sg.to.toFixed(3)}` : ""},asetpts=PTS-STARTPTS[vp${k}]`);
+      parts.push(`[vp${k}]`);
+    });
+    graph.push(`${parts.join("")}concat=n=${parts.length}:v=0:a=1[vjoined]`);
+    voiceIn = "[vjoined]";
+  }
+  // Narration: gentle broadcast compression (−20 dBFS, 3:1) tames peaks so the master limiter barely works.
+  graph.push(`${voiceIn}${FMT},acompressor=threshold=0.1:ratio=3:attack=8:release=160:knee=4,apad,atrim=0:${D},asplit=2[voice][key]`);
   const mixIn = ["[voice]"];
   const voicePeak = peakDb(voiceFile);
   let n = 1;

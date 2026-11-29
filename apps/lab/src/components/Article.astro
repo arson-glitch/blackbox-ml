@@ -1,0 +1,214 @@
+---
+/**
+ * A lesson's written story, rendered at build time (no JS). Numbers arrive as fact
+ * references (<Text>), photos as credited, lab-scoped media from episode.yaml:
+ * shown at their own aspect ratio, never cropped, with the exact credit line underneath
+ * and again in the credits block at the end. A "drawing" is the lesson's own
+ * illustration, inlined as SVG.
+ */
+import type { LabImage } from "@blackbox/schema";
+import { Text, type Article, type Drawings } from "@lab/kit";
+
+type Props = { article: Article; images: Record<string, LabImage>; drawings: Drawings };
+const { article, images, drawings } = Astro.props;
+
+const used = article.blocks.flatMap((b) => (b.kind === "figure" ? [b.image] : []));
+for (const id of used) if (!images[id]) throw new Error(`article image "${id}" is not a lab-scoped, fetched media item (scope: [lab] + bb lab images)`);
+const credits = [...new Set(used)].map((id) => images[id]!);
+for (const b of article.blocks) if (b.kind === "drawing" && !drawings[b.id]) throw new Error(`article drawing "${b.id}" is not exported from lab/drawings.ts`);
+const drawingCredits = [...new Set(article.blocks.flatMap((b) => (b.kind === "drawing" ? [b.credit] : [])))];
+const licenseLabel = (img: LabImage) => (img.licenseUrl ? `${img.license} license` : null);
+---
+
+<article class="story" id="story" aria-labelledby="story-h">
+  <h2 id="story-h" class="story__title">{article.title}</h2>
+  {
+    article.blocks.map((b) => {
+      if (b.kind === "heading") return <h3 class="story__h">{b.text}</h3>;
+      if (b.kind === "p")
+        return (
+          <p>
+            <Text t={b.text} />
+          </p>
+        );
+      if (b.kind === "try")
+        return (
+          <p class="story__try">
+            <a href="#play-top">↑ {b.text}</a>
+          </p>
+        );
+      if (b.kind === "drawing")
+        return (
+          <figure class="story__fig story__drawing">
+            <div class="story__frame">
+              {b.labels && (
+                <div class="story__tags" aria-hidden="true">
+                  <span>{b.labels[0]}</span>
+                  <span class="cool">{b.labels[1]}</span>
+                </div>
+              )}
+              <Fragment set:html={drawings[b.id]!(b.alt)} />
+            </div>
+            <figcaption>{b.caption}</figcaption>
+          </figure>
+        );
+      const img = images[b.image]!;
+      return (
+        <figure class="story__fig">
+          {b.label && <p class="story__label">{b.label}</p>}
+          <img
+            src={img.srcset[0]!.src}
+            srcset={img.srcset.map((s) => `${s.src} ${s.width}w`).join(", ")}
+            sizes="(min-width: 760px) 680px, calc(100vw - 32px)"
+            width={img.width}
+            height={img.height}
+            alt={b.alt}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption data-source>
+            {img.credit}{" "}
+            {licenseLabel(img) && (
+              <>
+                <a href={img.licenseUrl} target="_blank" rel="noopener license">
+                  {licenseLabel(img)}
+                </a>
+                {" · "}
+              </>
+            )}
+            <a href={img.sourceUrl} target="_blank" rel="noopener">
+              Source: Wikimedia Commons
+            </a>
+          </figcaption>
+        </figure>
+      );
+    })
+  }
+
+  <section class="story__credits" aria-labelledby="credits-h" data-source>
+    <h3 id="credits-h" class="story__h">Image credits</h3>
+    <ol>
+      {
+        credits.map((img) => (
+          <li>
+            {img.credit} {img.licenseUrl && <a href={img.licenseUrl} target="_blank" rel="noopener license">{img.licenseUrl.replace(/^https?:\/\//, "")}</a>}
+            {img.licenseUrl && " · "}
+            <a href={img.sourceUrl} target="_blank" rel="noopener">
+              {img.sourceUrl.replace(/^https?:\/\//, "")}
+            </a>
+          </li>
+        ))
+      }
+      {drawingCredits.map((c) => <li>{c}</li>)}
+    </ol>
+    <p class="muted">Photos are shown unmodified (resized only).</p>
+  </section>
+</article>
+
+<style>
+  .story {
+    margin-top: clamp(48px, 7vw, 88px);
+    padding-top: 24px;
+    border-top: 1px solid var(--rule-strong);
+    max-width: 68ch;
+    font-size: 18px;
+    line-height: 1.6;
+    scroll-margin-top: 16px;
+  }
+  .story__title {
+    font-size: clamp(28px, 4.4vw, 44px);
+    font-weight: 800;
+    font-stretch: var(--wide);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+  }
+  .story__h {
+    font-size: 22px;
+    font-stretch: 108%;
+    line-height: 1.25;
+    margin: 36px 0 10px;
+  }
+  .story p {
+    margin: 0 0 16px;
+  }
+  .story__fig {
+    margin: 28px 0;
+  }
+  .story__fig img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-frame);
+    background: var(--graphite);
+  }
+  .story__frame {
+    position: relative;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-frame);
+    overflow: hidden;
+    background: var(--obsidian);
+  }
+  .story__frame :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .story__tags {
+    display: grid;
+    padding: 10px 12px 0;
+    grid-template-columns: 1fr 1fr;
+    font: 500 11px/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--haze);
+    pointer-events: none;
+  }
+  .story__tags span:last-child {
+    padding-left: 10px;
+  }
+  .story__drawing figcaption {
+    color: var(--haze);
+  }
+  .story__label {
+    display: inline-block;
+    margin: 0 0 8px !important;
+    padding: 2px 8px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-control);
+    font: 600 13px/1.5 var(--mono);
+    letter-spacing: 0.04em;
+    color: var(--haze);
+  }
+  .story__fig figcaption {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--haze);
+  }
+  .story__fig figcaption a,
+  .story__credits a {
+    color: var(--haze);
+    word-break: break-word;
+  }
+  .story__try a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  .story__credits {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
+    color: var(--haze);
+  }
+  .story__credits ol {
+    padding-left: 20px;
+    margin: 0 0 12px;
+  }
+  .story__credits li {
+    margin-bottom: 8px;
+  }
+</style>

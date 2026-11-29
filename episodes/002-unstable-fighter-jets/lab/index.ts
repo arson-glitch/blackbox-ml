@@ -13,6 +13,7 @@ export const lesson: LessonModule = {
   slug: "002-unstable-fighter-jets",
   title: "Can you fly an unstable jet?",
   intro: q`The X-29 was built to be unstable. Fly it without its flight computer, then with it.`,
+  playLabel: "Fly",
   Play: FlyTheX29,
   quiz,
   modelNote: q`The pitch error grows exponentially, doubling every ${F.ref("x29_time_to_double")} as in the X-29's verified time-to-double; real pitch dynamics change with speed, altitude and configuration, and the real control laws were far more complex than this single-gain controller. The A/B/C vote illustrates redundancy in general, not the X-29's exact redundancy-management logic, and the red limit lines are a game rule. Your reaction time includes your screen's and keyboard's own delay.`,

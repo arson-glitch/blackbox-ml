@@ -35,7 +35,7 @@ export default function LessonRunner({ slug }: { slug: string }) {
       <ol class="steps" aria-label="Lesson progress">
         {(["play", "quiz", "end"] as const).map((p, i) => (
           <li key={p} class={phase === p ? "is-current" : (["play", "quiz", "end"] as const).indexOf(phase) > i ? "is-done" : ""} aria-current={phase === p ? "step" : undefined}>
-            {p === "play" ? "Fly" : p === "quiz" ? "Quiz" : "Result"}
+            {p === "play" ? (lesson.playLabel ?? "Play") : p === "quiz" ? "Quiz" : "Result"}
           </li>
         ))}
       </ol>

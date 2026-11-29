@@ -201,9 +201,20 @@ a:hover {
     flex-wrap: nowrap;
     gap: 16px;
   }
+  .bar__brand {
+    white-space: nowrap;
+  }
   .bar__links {
-    flex-wrap: nowrap;
-    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 16px;
+  }
+  /* A returning visitor's streak takes its own short line instead of squeezing the links. */
+  .bar__streak {
+    flex-basis: 100%;
+    text-align: right;
+    font-size: 14px;
+    margin-top: -6px;
   }
 }
 

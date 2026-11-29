@@ -16,6 +16,7 @@ import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type BrowserContextOptions, type Page } from "playwright";
+import { PLAYBOOKS } from "./playbooks/index";
 
 const dist = fileURLToPath(new URL("../dist", import.meta.url));
 const shotsArg = process.argv.indexOf("--shots");
@@ -105,59 +106,45 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
   const premature = await page.locator("[data-done]:visible").count();
   premature ? fail(`hub shows ${premature} checkmark(s) before any lesson was completed`) : ok("hub starts with no checkmarks");
 
+  const completed: string[] = [];
   for (const slug of lessonSlugs()) {
+    const book = PLAYBOOKS[slug];
+    if (!book) {
+      fail(`no audit playbook for ${slug} (add one in tests/playbooks/)`);
+      continue;
+    }
     let jsBytes = 0;
     const onResp = async (r: import("playwright").Response) => {
       if (r.url().endsWith(".js")) jsBytes += (await r.body().catch(() => Buffer.alloc(0))).length;
     };
     page.on("response", onResp);
     await page.goto(`${base}/lab/${slug}/`);
-    await page.getByRole("button", { name: /start, computer off/i }).waitFor();
+    const start = page.getByRole("button", { name: book.start });
+    await start.waitFor();
     page.off("response", onResp);
     jsBytes < JS_BUDGET ? ok(`${slug}: ${(jsBytes / 1024).toFixed(1)} KB of JS (budget ${JS_BUDGET / 1024} KB)`) : fail(`${slug}: ${jsBytes} B of JS exceeds budget`);
     await noHorizontalScroll(page, `${slug} intro`);
     await auditDigits(page, `${slug} intro`);
-    await shot(page, `${label}-1-intro`);
-
-    // Round one: computer off. Let the gust hit, then fight it a little (drag on touch, keys on desktop).
-    await page.getByRole("button", { name: /start, computer off/i }).click();
-    await page.waitForTimeout(1900);
-    const canvas = page.locator("canvas");
-    const box = await canvas.boundingBox();
-    if (ctxOpts.hasTouch && box) {
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 30, { steps: 4 });
-      await shot(page, `${label}-2-flying`);
-      await page.mouse.up();
-    } else {
-      await page.keyboard.down("ArrowUp");
-      await shot(page, `${label}-2-flying`);
-      await page.waitForTimeout(150);
-      await page.keyboard.up("ArrowUp");
+    // Phones: the instrument and the first Start button are on the first screen, no scrolling.
+    if (ctxOpts.hasTouch) {
+      const vh = page.viewportSize()?.height ?? 0;
+      const [b, c] = [await start.boundingBox(), await page.locator("canvas").first().boundingBox()];
+      b && c && b.y + b.height <= vh && c.y < vh ? ok(`${slug}: instrument and Start are on the first screen`) : fail(`${slug}: Start is below the first screen (${b ? Math.round(b.y + b.height) : "?"} > ${vh})`);
     }
-    await auditDigits(page, `${slug} flying (computer off)`);
-    await page.getByText(/you lasted|you held it/i).waitFor({ timeout: 15000 });
-    await auditDigits(page, `${slug} round-one result`);
-    await noHorizontalScroll(page, `${slug} result`);
-    await shot(page, `${label}-3-result`);
+    await shot(page, `${label}-${slug}-1-intro`);
 
-    // Round two: computer on, shake the stick, it must not crash.
-    await page.getByRole("button", { name: /computer on/i }).click();
-    await page.getByRole("button", { name: /start, computer on/i }).click();
-    for (let i = 0; i < 18; i++) {
-      const key = i % 2 ? "ArrowUp" : "ArrowDown";
-      await page.keyboard.down(key);
-      await page.waitForTimeout(120);
-      await page.keyboard.up(key);
-      if (i === 12) await shot(page, `${label}-4-fbw`);
-    }
-    await auditDigits(page, `${slug} flying (computer on)`);
-    if (await page.getByText("Lost it.").count()) fail(`${slug}: jet crashed with the computer on`);
-    else ok(`${slug}: computer held the jet while the stick was shaken`);
-    const cont = page.getByRole("button", { name: /continue to the quiz/i });
-    await cont.waitFor({ timeout: 8000 });
-    await cont.click();
+    await book.play({
+      page,
+      slug,
+      label: `${label}-${slug}`,
+      touch: !!ctxOpts.hasTouch,
+      reducedMotion: ctxOpts.reducedMotion === "reduce",
+      audit: (where) => auditDigits(page, where),
+      noScroll: (where) => noHorizontalScroll(page, where),
+      shot: (name) => shot(page, name),
+      ok,
+      fail,
+    });
 
     // Quiz: answer each question, auditing the explanation text too.
     for (let q = 0; ; q++) {
@@ -165,7 +152,7 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
       await auditDigits(page, `${slug} quiz q${q + 1}`);
       await page.locator(".choice").nth(q % 2).click();
       await auditDigits(page, `${slug} quiz q${q + 1} answered`);
-      if (q === 0) await shot(page, `${label}-5-quiz`);
+      if (q === 0) await shot(page, `${label}-${slug}-6-quiz`);
       const next = page.getByRole("button", { name: /next question|see your result/i });
       const isLast = /see your result/i.test((await next.textContent()) ?? "");
       await next.click();
@@ -183,18 +170,19 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
     await page.getByRole("button", { name: /share your result/i }).click();
     await page.getByText(/link copied/i).waitFor();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    /I survived \d+\.\d s flying the X-29 without a computer\. Quiz: \d\/\d\./.test(copied) ? ok(`share text: "${copied}"`) : fail(`unexpected share text: ${copied}`);
-    await shot(page, `${label}-6-end`);
+    book.share.test(copied) ? ok(`share text: "${copied}"`) : fail(`unexpected share text: ${copied}`);
+    await shot(page, `${label}-${slug}-7-end`);
 
-    // Back on the hub: checkmark + streak.
+    // Back on the hub: every lesson finished so far is checked, nothing else is; streak shows.
+    completed.push(slug);
     await page.goto(base + "/");
-    const done = await page.locator(`[data-slug="${slug}"] [data-done]`).isVisible();
-    const others = await page.locator(`[data-slug]:not([data-slug="${slug}"]) [data-done]:visible`).count();
-    if (others) fail(`hub marks ${others} other episode(s) as completed`);
+    for (const s of completed) if (!(await page.locator(`[data-slug="${s}"] [data-done]`).isVisible())) fail(`hub does not show ${s} as completed`);
+    const others = await page.locator(completed.map((s) => `[data-slug]:not([data-slug="${s}"])`).join("") + " [data-done]:visible").count();
+    if (others) fail(`hub marks ${others} unfinished episode(s) as completed`);
     const streak = await page.locator("[data-streak]").isVisible();
-    done && streak ? ok("hub shows the completed checkmark and a streak") : fail(`hub progress not shown (done=${done}, streak=${streak})`);
+    streak ? ok(`hub shows ${completed.length} completed checkmark(s) and a streak`) : fail("hub streak not shown");
     await auditDigits(page, "hub after completion");
-    await shot(page, `${label}-7-hub-done`);
+    await shot(page, `${label}-${slug}-8-hub-done`);
   }
 
   errors.length ? errors.forEach((e) => fail(`browser error: ${e}`)) : ok("no console errors");

@@ -31,6 +31,8 @@ export type LessonModule = {
   title: string;
   /** One-line hook under the title. */
   intro: RichText;
+  /** Name of the play step in the progress row (default "Play"), e.g. "Fly" or "Rounds". */
+  playLabel?: string;
   /** The interactive part. Calls onDone once the player has finished playing. */
   Play: ComponentType<{ onDone: (r: PlayResult) => void }>;
   quiz: QuizQuestion[];

@@ -9,6 +9,23 @@ export { featuredCard } from "./featured";
 
 export const channel = LabChannel.parse(channelJson);
 
+const BUTTONDOWN_EMBED = "https://buttondown.com/api/emails/embed-subscribe/";
+let warnedNewsletter = false;
+
+/**
+ * Where the signup form posts, or null while content/channel.json has no Buttondown username
+ * (TODO: set the Buttondown username). Warns once per build when it's unset.
+ */
+export const newsletterAction = (): string | null => {
+  const user = channel.newsletter.buttondownUsername.trim();
+  if (user) return BUTTONDOWN_EMBED + encodeURIComponent(user);
+  if (!warnedNewsletter) {
+    warnedNewsletter = true;
+    console.warn("[lab] newsletter: content/channel.json newsletter.buttondownUsername is empty; the signup box renders with a disabled button.");
+  }
+  return null;
+};
+
 export type Card = {
   slug: string;
   number: string;

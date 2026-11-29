@@ -52,5 +52,11 @@ export const LabChannel = z.object({
   /** Public source repository, linked from the hub footer. */
   repo: z.url(),
   links: z.object({ youtube: z.url().nullable(), instagram: z.url().nullable(), tiktok: z.url().nullable() }),
+  /**
+   * Newsletter signup (Buttondown embed form, no JS). An empty username still renders the box,
+   * with a disabled "Signup opens soon" button, and the build logs a warning.
+   * TODO: set the Buttondown username.
+   */
+  newsletter: z.object({ buttondownUsername: z.string().regex(/^[A-Za-z0-9_-]*$/, "a Buttondown username: letters, digits, _ or -") }),
 });
 export type LabChannel = z.infer<typeof LabChannel>;

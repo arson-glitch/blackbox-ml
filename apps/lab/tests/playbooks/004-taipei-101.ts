@@ -1,3 +1,4 @@
+import { traceBand } from "../../../../episodes/004-taipei-101/lab/draw";
 import type { Playbook } from "./types";
 
 /** "Can you calm a skyscraper?": start the wind, flip the damper, try the presets, drive the ball into the bumper ring. */
@@ -16,6 +17,15 @@ export const taipei101: Playbook = {
     await audit(`${slug} wind on`);
     await noScroll(`${slug} wind on`);
     await shot(`${label}-2-wind`);
+
+    // The "Sway trace" label sits in the strip under the plot that the lines never enter.
+    const [cv, tag] = [await page.locator(".tmd__canvas").boundingBox(), await page.locator(".tmd__traceTag").boundingBox()];
+    if (cv && tag) {
+      const { labelTop } = traceBand(cv.height);
+      tag.y >= cv.y + labelTop - 0.5 && tag.y + tag.height <= cv.y + cv.height + 0.5
+        ? ok(`${slug}: sway-trace label sits in its own strip, clear of the lines`)
+        : fail(`${slug}: sway-trace label overlaps the plot (label ${Math.round(tag.y - cv.y)}..${Math.round(tag.y + tag.height - cv.y)}, plot ends ${labelTop})`);
+    } else fail(`${slug}: sway-trace label or canvas not found`);
 
     // Off and on again: the two towers must behave the same with the damper off.
     await page.getByRole("button", { name: /damper on/i }).click();

@@ -3,6 +3,7 @@ import Base from "../../layouts/Base.astro";
 import LessonRunner from "../../components/LessonRunner";
 import TopBar from "../../components/TopBar.astro";
 import Article from "../../components/Article.astro";
+import Signup from "../../components/Signup.astro";
 import type { LabImage } from "@blackbox/schema";
 import { Text, plain, sourcesOf, type FactData } from "@lab/kit";
 import { drawingsAtBuild, lessonsAtBuild } from "../../lib/lessons";
@@ -75,6 +76,8 @@ const images = ("IMAGES" in ep ? ep.IMAGES : {}) as Record<string, LabImage>;
         </ol>
       </section>
     </div>
+
+    <Signup />
   </main>
 </Base>
 
@@ -708,6 +711,8 @@ const images = ("IMAGES" in ep ? ep.IMAGES : {}) as Record<string, LabImage>;
   .tmd__tags span:last-child {
     padding-left: 10px;
   }
+  /* Sits in the strip draw.ts reserves under the trace (TRACE_LABEL_H, 18px): the view's
+     padding + 4px from the canvas bottom, 10px tall, so no line ever runs behind it. */
   .tmd__traceTag {
     position: absolute;
     left: 16px;
@@ -858,6 +863,10 @@ const images = ("IMAGES" in ep ? ep.IMAGES : {}) as Record<string, LabImage>;
   @media (max-width: 520px) {
     .tmd__view {
       padding: 6px;
+    }
+    .tmd__traceTag {
+      left: 14px;
+      bottom: 10px;
     }
     .tmd__canvas {
       height: 220px;

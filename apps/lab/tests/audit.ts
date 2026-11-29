@@ -8,6 +8,8 @@
  *  2. Phone + desktop — 390×844 touch and 1280×800, no horizontal scroll.
  *  3. Budget — JS shipped to a lesson page stays under 200 KB.
  *  4. Progress — completing a lesson shows the checkmark + streak on the hub.
+ *  5. Newsletter — the hub and every lesson page carry exactly one signup form: a labelled
+ *     type=email input posting to Buttondown, or a disabled button while no username is set.
  *
  * Usage: tsx tests/audit.ts [--shots <dir>] [--url https://backtestbureau.github.io]  (default: serve dist/)
  */
@@ -15,6 +17,7 @@ import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type BrowserContextOptions, type Page } from "playwright";
 import { NAMED_NUMBERS_SOURCE } from "@blackbox/schema";
+import channelJson from "../content/channel.json";
 import { PLAYBOOKS } from "./playbooks/index";
 import { dist, serve } from "./serve";
 const shotsArg = process.argv.indexOf("--shots");
@@ -59,6 +62,53 @@ const auditDigits = async (page: Page, where: string) => {
 const noHorizontalScroll = async (page: Page, where: string) => {
   const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   if (sw > cw) fail(`${where}: horizontal scroll (${sw} > ${cw})`);
+};
+
+const BUTTONDOWN = /^https:\/\/buttondown\.com\/api\/emails\/embed-subscribe\/[A-Za-z0-9_-]+$/;
+const newsletterUser = channelJson.newsletter.buttondownUsername.trim();
+
+/** One signup form per page; a labelled email field; Buttondown action when configured, a disabled button when not. */
+const auditSignup = async (page: Page, where: string) => {
+  const forms = await page.locator("form[data-signup]").evaluateAll((els) =>
+    els.map((el) => {
+      const f = el as HTMLFormElement;
+      const input = f.querySelector<HTMLInputElement>('input[name="email"]');
+      const label = input?.id ? f.querySelector(`label[for="${input.id}"]`)?.textContent?.trim() ?? "" : "";
+      const btn = f.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const embed = f.querySelector<HTMLInputElement>('input[type="hidden"][name="embed"]')?.value ?? "";
+      const r = btn?.getBoundingClientRect();
+      const ir = input?.getBoundingClientRect();
+      return {
+        action: f.getAttribute("action"),
+        method: f.method,
+        type: input?.type ?? "",
+        required: !!input?.required,
+        autocomplete: input?.getAttribute("autocomplete") ?? "",
+        label,
+        embed,
+        disabled: !!btn?.disabled,
+        ariaDisabled: btn?.getAttribute("aria-disabled") === "true",
+        btnText: btn?.textContent?.trim() ?? "",
+        tall: !!r && !!ir && r.height >= 44 && ir.height >= 44,
+      };
+    }),
+  );
+  const allForms = await page.locator("form").count();
+  if (forms.length !== 1 || allForms !== 1) return fail(`${where}: expected exactly one signup form, found ${forms.length} (of ${allForms} forms)`);
+  const f = forms[0]!;
+  if (f.type !== "email" || !f.required || f.autocomplete !== "email") fail(`${where}: signup input is not a required type=email field with autocomplete=email`);
+  if (!f.label) fail(`${where}: signup email input has no label`);
+  if (f.embed !== "1") fail(`${where}: signup form is missing the Buttondown embed field`);
+  if (!f.tall) fail(`${where}: signup input or button is under 44 px tall`);
+  if (newsletterUser) {
+    if (f.method !== "post" || !BUTTONDOWN.test(f.action ?? "") || !f.action?.endsWith("/" + newsletterUser)) fail(`${where}: signup form posts to ${f.action ?? "nowhere"}, not Buttondown's embed endpoint for "${newsletterUser}"`);
+    else if (f.disabled || f.ariaDisabled) fail(`${where}: signup button is disabled although a username is set`);
+    else ok(`${where}: signup form posts to Buttondown ("${f.btnText}")`);
+  } else {
+    if (f.action !== null) fail(`${where}: signup form has an action (${f.action}) but no username is set`);
+    else if (!f.disabled || !f.ariaDisabled) fail(`${where}: signup button is enabled with no Buttondown username set`);
+    else ok(`${where}: signup box renders with a disabled "${f.btnText}" (no Buttondown username yet)`);
+  }
 };
 
 const shot = async (page: Page, name: string) => {
@@ -129,6 +179,7 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
   await page.goto(base + "/");
   await noHorizontalScroll(page, "hub");
   await auditDigits(page, "hub");
+  await auditSignup(page, "hub");
   const cards = await page.locator("[data-slug]").count();
   const hubSlugs = await page.locator("[data-slug]").evaluateAll((els) => els.map((e) => e.getAttribute("data-slug") ?? ""));
   cards > 0 ? ok(`hub lists ${cards} episodes`) : fail("hub has no episode cards");
@@ -158,6 +209,7 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
     // Years are never number-formatted: no "2,004" / "1,945" anywhere on the page.
     const yearish = (await page.content()).match(/\b(?:1,9|2,0)\d\d\b/g);
     yearish ? fail(`${slug}: year-like number with a thousands separator: ${yearish.join(", ")}`) : ok(`${slug}: no grouped years in the page`);
+    await auditSignup(page, slug);
     if (await page.locator(".story").count()) await auditArticle(page, slug);
     // Phones: the instrument and the first Start button are on the first screen, no scrolling.
     if (ctxOpts.hasTouch) {

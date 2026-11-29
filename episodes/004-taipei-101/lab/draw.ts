@@ -72,10 +72,21 @@ export const fitTraceScale = (peak: number, prev?: number) => {
   return prev + (target - prev) * TRACE_RELAX;
 };
 
-/** The trace band's place in a canvas of height H. */
+/**
+ * Strip at the bottom of the trace band reserved for the DOM "Sway trace" label
+ * (.tmd__traceTag). The plot never enters it, so the lines can't run behind the label.
+ */
+export const TRACE_LABEL_H = 18;
+
+/**
+ * The trace band's place in a canvas of height H: the whole band (top, height), and inside
+ * it the plot area the lines are fitted to (plotTop, plotHeight), above the label strip.
+ */
 export const traceBand = (H: number) => {
-  const traceH = Math.max(44, Math.round(H * 0.2));
-  return { top: H - traceH, height: traceH };
+  const plotHeight = Math.max(44, Math.round(H * 0.2));
+  const height = plotHeight + TRACE_LABEL_H;
+  const top = H - height;
+  return { top, height, plotTop: top, plotHeight, labelTop: top + plotHeight };
 };
 
 /** Canvas y of displacement v in the band (clamped to the band as a last guard). */
@@ -140,7 +151,7 @@ export const drawScene = (ctx: CanvasRenderingContext2D, W: number, H: number, f
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
 
-  const { top: sceneH, height: traceH } = traceBand(H);
+  const { top: sceneH, height: traceH, plotTop, plotHeight, labelTop } = traceBand(H);
   const base = sceneH - 10;
   const towerH = sceneH - 40;
   const colW = W / 2;
@@ -274,8 +285,11 @@ export const drawScene = (ctx: CanvasRenderingContext2D, W: number, H: number, f
   ctx.fillRect(0, ty, W, traceH);
   ctx.strokeStyle = C.rule;
   ctx.beginPath();
-  ctx.moveTo(0, ty + traceH / 2 + 0.5);
-  ctx.lineTo(W, ty + traceH / 2 + 0.5);
+  // centre line of the plot, and the hairline above the label strip
+  ctx.moveTo(0, plotTop + plotHeight / 2 + 0.5);
+  ctx.lineTo(W, plotTop + plotHeight / 2 + 0.5);
+  ctx.moveTo(0, labelTop + 0.5);
+  ctx.lineTo(W, labelTop + 0.5);
   ctx.stroke();
   const scale = f.traceScale ?? fitTraceScale(tracePeak(f.traceBare, f.traceDamped, f.traceLen));
   const plot = (buf: Float32Array, color: string, width: number) => {
@@ -285,7 +299,7 @@ export const drawScene = (ctx: CanvasRenderingContext2D, W: number, H: number, f
     ctx.beginPath();
     for (let i = 0; i < f.traceLen; i++) {
       const x = (i / (buf.length - 1)) * W;
-      const y = traceY(buf[i]!, scale, ty, traceH);
+      const y = traceY(buf[i]!, scale, plotTop, plotHeight);
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }

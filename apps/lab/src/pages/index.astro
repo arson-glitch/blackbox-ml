@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import TopBar from "../components/TopBar.astro";
+import Signup from "../components/Signup.astro";
 import { Text } from "@lab/kit";
 import { lessonsAtBuild } from "../lib/lessons";
 import { cards, channel, featuredCard, formatDate } from "../lib/site";
@@ -99,6 +100,8 @@ const featuredLesson = featured ? lessonsAtBuild().get(featured.slug) : undefine
         }
       </ul>
     </section>
+
+    <Signup />
 
     <footer class="foot">
       <p>

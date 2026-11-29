@@ -9,6 +9,11 @@
       "slug": "002-unstable-fighter-jets",
       "publishedAt": "2026-11-27",
       "cover": "episodes/002-unstable-fighter-jets/cover.jpg"
+    },
+    {
+      "slug": "003-ghost-army",
+      "publishedAt": "2026-11-29",
+      "cover": "episodes/003-ghost-army/cover.jpg"
     }
   ]
 }

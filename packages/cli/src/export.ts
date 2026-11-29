@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildTimeline } from "@blackbox/schema";
+import { buildTimeline, sceneMediaRefs } from "@blackbox/schema";
 import { requireApproval } from "./approval";
 import { readLock } from "./assets";
 import { ffmpeg, hasEncoder, measure, run } from "./audio/ffmpeg";
@@ -35,14 +35,14 @@ const remotion = (args: string[]) => {
 /** Approved caption + automatic credits for every real-world asset the episode uses. */
 export const captionWithCredits = (l: Loaded) => {
   const lock = readLock(l);
-  const used = new Set(l.episode.beats.map((b) => b.scene.props.media).filter((m): m is string => typeof m === "string"));
+  const used = new Set(l.episode.beats.flatMap((b) => sceneMediaRefs(b.scene.props)).filter((m): m is string => typeof m === "string"));
   const credits = [...used]
     .map((id) => lock[id])
     .filter(Boolean)
     .map((e) =>
       e.type === "map"
         ? `• ${e.credit}`
-        : `• ${e.type === "photo" ? "Photo" : "Footage"}: “${e.title}” by ${e.author} — ${e.license}${e.provider === "wikimedia" ? ", via Wikimedia Commons" : ` via ${e.provider}`}`,
+        : `• ${e.type === "photo" ? "Photo" : "Footage"}: “${e.title}” by ${e.author} — ${e.license}${e.provider === "wikimedia" ? ", via Wikimedia Commons" : e.provider === "dvids" ? ", via DVIDS" : ` via ${e.provider}`}`,
     );
   const uniq = [...new Set(credits)];
   return `${(l.caption ?? "").trimEnd()}\n${uniq.length ? `\nImage credits:\n${uniq.join("\n")}\n` : ""}`;

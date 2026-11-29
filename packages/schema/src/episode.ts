@@ -56,6 +56,8 @@ export const StatRef = z.object({
   decimals: z.number().int().min(0).max(3).default(0),
   /** Optional "from" value for counters like 14.65 → 13.33. */
   fromFact: id.optional(),
+  /** Display size multiplier for the counter digits (visual only; not in the approval hash). */
+  scale: z.number().min(0.5).max(2).default(1),
 });
 
 export const Beat = z.object({
@@ -70,6 +72,8 @@ export const Beat = z.object({
   facts: z.array(id).default([]),
   /** Marks the twist: accent escalates cool → hot from here on. */
   twist: z.boolean().default(false),
+  /** Hard cut into this beat (no crossfade from the previous one). Visual only. */
+  cut: z.boolean().default(false),
   scene: SceneRef,
   stat: StatRef.optional(),
   hud: z.boolean().default(false),
@@ -108,6 +112,11 @@ export const PhotoMedia = z.object({
   pick: z.number().int().min(0).default(0),
   /** Pin an exact Wikimedia Commons file, e.g. "File:Foo.jpg". Overrides query. */
   file: z.string().optional(),
+  /**
+   * Manual import: a DVIDS image id (dvidshub.net/image/<id>). Overrides query/source.
+   * Accepted only if DVIDS marks it PUBLIC DOMAIN and credits a U.S. military photographer.
+   */
+  dvids: z.number().int().positive().optional(),
 });
 
 /** Real video clip (muted b-roll). */
@@ -117,6 +126,12 @@ export const FootageMedia = PhotoMedia.extend({
   fallback: z.array(Provider).default(["wikimedia"]),
   minWidth: z.number().int().default(1080),
 });
+
+/** Media ids a beat's scene uses: `props.media` plus any `props.photos` list. */
+export const sceneMediaRefs = (props: Record<string, unknown>): unknown[] => [
+  ...(props.media !== undefined ? [props.media] : []),
+  ...(Array.isArray(props.photos) ? props.photos : props.photos !== undefined ? [props.photos] : []),
+];
 
 export const Media = z.discriminatedUnion("type", [MapMedia, PhotoMedia, FootageMedia]);
 export type Media = z.infer<typeof Media>;

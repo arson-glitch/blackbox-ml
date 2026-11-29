@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { fullScript, spokenText, WORDS_PER_SECOND, wordCount, type Episode } from "@blackbox/schema";
+import { fullScript, sceneMediaRefs, spokenText, WORDS_PER_SECOND, wordCount, type Episode } from "@blackbox/schema";
 import { readLock } from "./assets";
 import type { Loaded } from "./load";
 
@@ -57,16 +57,17 @@ export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
     }
 
     const mediaRef = b.scene.props.media;
-    if (mediaRef !== undefined) {
-      const m = typeof mediaRef === "string" ? ep.media[mediaRef] : undefined;
-      if (!m) err(`${where}.scene.props.media`, `unknown media "${String(mediaRef)}"`);
+    for (const ref of sceneMediaRefs(b.scene.props)) {
+      const m = typeof ref === "string" ? ep.media[ref] : undefined;
+      if (!m) err(`${where}.scene.props`, `unknown media "${String(ref)}"`);
       else {
-        usedMedia.add(mediaRef as string);
+        usedMedia.add(ref as string);
         const wantsMap = b.scene.name === "GeoMap";
         if (b.scene.kind === "primitive" && wantsMap !== (m.type === "map"))
           err(where, `${b.scene.name} needs ${wantsMap ? "a map" : "a photo/footage"} media item, got ${m.type}`);
       }
-    } else if (b.scene.kind === "primitive" && (b.scene.name === "GeoMap" || b.scene.name === "MediaBackdrop")) {
+    }
+    if (mediaRef === undefined && b.scene.kind === "primitive" && (b.scene.name === "GeoMap" || b.scene.name === "MediaBackdrop")) {
       err(where, `${b.scene.name} needs props.media`);
     }
 

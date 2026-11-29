@@ -1,0 +1,340 @@
+# Episode 3 — Hidden Systems: the Ghost Army (23rd Headquarters Special Troops).
+# Facts supplied and checked by the channel owner against the source pages (2026-11-28).
+# Dropped on purpose: lives-saved estimates, headcount impersonated, "600+ inflatables" (conflicting / secondary).
+# Never use NARA NAID 292565 / "Dummy-tank.gif" — postwar M47 Project LOIS dummy, not WWII Ghost Army.
+schemaVersion: 1
+slug: 003-ghost-army
+title: "1,100 soldiers faked two entire Army divisions"
+series: Hidden Systems
+
+voice:
+  provider: elevenlabs
+  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Episodes 1–2
+  modelId: eleven_multilingual_v2
+  settings:
+    stability: 0.5
+    similarity_boost: 0.75
+    style: 0.0
+    use_speaker_boost: true
+    speed: 1.10
+
+music:
+  bed: dark-pulse-01
+  gainDb: -13
+  startOffsetSec: 15.62 # skip the quiet swell; pulse attack lands as the fade-in ends
+  enterAtBeat: b02-rubber # hook is voice + sub-hit only
+  fadeInSec: 0.4
+
+caption: caption.md
+
+facts:
+  - id: ga_unit_size
+    claim: The Ghost Army (23rd Headquarters Special Troops) was a covert unit of about 1,100 service members.
+    value: 1100
+    unit: soldiers
+    spoken: ["1,100"]
+    sources:
+      - title: Fort Leonard Wood examines WWII Ghost Army deception tactics
+        publisher: U.S. Army
+        url: https://www.army.mil/article/247350/fort_leonard_wood_examines_wwii_ghost_army_deception_tactics
+        kind: primary
+        quote: "this covert unit of 1,100 service members"
+      - title: Official History of the 23rd Headquarters Special Troops — Organization
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/23rd-organization/
+        kind: primary
+        quote: "82 officers + 1,023 enlisted men (1,105) once in France"
+    verified: true
+    notes: Say "1,100", never an exact roster number.
+
+  - id: ga_divisions_faked
+    claim: The Ghost Army impersonated two complete divisions of American forces.
+    value: 2
+    unit: divisions
+    sources:
+      - title: Ghost Army Congressional Gold Medal Act (Public Law 117-85), Sec. 2, finding 20
+        publisher: U.S. Congress (govinfo)
+        url: https://www.govinfo.gov/content/pkg/PLAW-117publ85/html/PLAW-117publ85.htm
+        kind: primary
+        quote: "impersonated 2 complete divisions of American forces"
+    verified: true
+    notes: Spoken as the word "two", so no spoken form is needed.
+
+  - id: ga_dummy_weight
+    claim: The Ghost Army's rubber M-4 tank dummies weighed 93 pounds fully inflated.
+    value: 93
+    unit: lb
+    spoken: ["93"]
+    sources:
+      - title: Official History of the 23rd Headquarters Special Troops (Capt. Fred Fox, Sept 1945; declassified; National Archives II, RG 407)
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/23rd-organization/
+        kind: primary
+        quote: "a battalion of rubber M-4s, 93 pounds fully inflated"
+      - title: Freddy Fox goes to war
+        publisher: Princeton Alumni Weekly
+        url: https://paw.princeton.edu/article/freddy-fox-goes-war
+        kind: secondary
+    verified: true
+
+  - id: ga_real_tank_weight
+    claim: Officers in the unit had once commanded 32-ton tanks.
+    value: 32
+    unit: tons
+    spoken: ["32"]
+    sources:
+      - title: Official History of the 23rd Headquarters Special Troops (Capt. Fred Fox, Sept 1945)
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/23rd-organization/
+        kind: primary
+        quote: "Officers who had once commanded 32-ton tanks"
+    verified: true
+    notes: Say "real tanks weighed 32 tons", NOT "a Sherman weighed 32 tons" (the source says "tanks").
+
+  - id: ga_deceptions
+    claim: The 23rd Headquarters Special Troops completed 21 full-scale tactical deceptions.
+    value: 21
+    unit: full-scale tactical deceptions
+    spoken: ["21"]
+    sources:
+      - title: Public Law 117-85, Sec. 2, finding 14
+        publisher: U.S. Congress (govinfo)
+        url: https://www.govinfo.gov/content/pkg/PLAW-117publ85/html/PLAW-117publ85.htm
+        kind: primary
+        quote: "Operation Elephant was the first of the 21 full-scale tactical deceptions completed by the 23d Headquarters Special Troops"
+    verified: true
+    notes: Sources conflict (National WWII Museum says 22; others "more than 20"). Use the statute's 21 and keep the word "full-scale".
+
+  - id: ga_period
+    claim: The unit was actively engaged in battlefield operations from June 1944 through March 1945.
+    spoken: ["June 1944", "March 1945"]
+    sources:
+      - title: Public Law 117-85, Sec. 2, finding 2
+        publisher: U.S. Congress (govinfo)
+        url: https://www.govinfo.gov/content/pkg/PLAW-117publ85/html/PLAW-117publ85.htm
+        kind: primary
+        quote: "actively engaged in battlefield operations from June of 1944 through March of 1945"
+    verified: true
+
+  - id: ga_viersen_div_a
+    claim: In Operation Viersen the 23rd simulated the 30th Infantry Division in XIII Corps' zone while the real division assembled, moving in darkness, in XVI Corps' zone.
+    value: 30
+    unit: "th Infantry Division"
+    spoken: ["30"]
+    sources:
+      - title: Official History of the 23rd — Operation VIERSEN (18–24 March 1945)
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/official-history-of-the-23rd-operation-viersen/
+        kind: primary
+        quote: "To simulate the 30th and 79th Inf Divs in assembly areas in XIII Corps zone while the actual divisions were assembling in XVI Corps zone"
+      - title: Official History of the 23rd — Operation VIERSEN
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/official-history-of-the-23rd-operation-viersen/
+        kind: primary
+        quote: "Divisions (30th and 79th) coming into the zone moved in darkness and remained visually obliterated."
+    verified: true
+    notes: The second quote (checked by Claude, 2026-11-29) supports "slipped away in the dark".
+
+  - id: ga_viersen_div_b
+    claim: In Operation Viersen the 23rd simulated the 79th Infantry Division the same way.
+    value: 79
+    unit: "th Infantry Division"
+    spoken: ["79"]
+    sources:
+      - title: Official History of the 23rd — Operation VIERSEN (18–24 March 1945)
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/official-history-of-the-23rd-operation-viersen/
+        kind: primary
+        quote: "To simulate the 30th and 79th Inf Divs in assembly areas in XIII Corps zone while the actual divisions were assembling in XVI Corps zone"
+    verified: true
+
+  - id: ga_viersen_purpose
+    claim: Operation Viersen, the unit's final mission in March 1945, drew German units down the Rhine and away from the Ninth Army so it could cross the Rhine into Germany.
+    sources:
+      - title: Public Law 117-85, Sec. 2, finding 19
+        publisher: U.S. Congress (govinfo)
+        url: https://www.govinfo.gov/content/pkg/PLAW-117publ85/html/PLAW-117publ85.htm
+        kind: primary
+        quote: "draw German units down the Rhine River and away from the Ninth Army, allowing the Ninth Army to cross the Rhine into Germany"
+    verified: true
+    notes: No crossing date in narration (sources conflict 23 vs 24 March).
+
+  - id: ga_viersen_best
+    claim: The official history calls Viersen the 23rd's last deception of the war, and its best.
+    sources:
+      - title: Official History of the 23rd — Operation VIERSEN
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/official-history-of-the-23rd-operation-viersen/
+        kind: primary
+        quote: "The 23rd's last deceptive effort of the War was fortunately the best."
+      - title: Public Law 117-85, Sec. 2, finding 19
+        publisher: U.S. Congress (govinfo)
+        url: https://www.govinfo.gov/content/pkg/PLAW-117publ85/html/PLAW-117publ85.htm
+        kind: primary
+        quote: "in its final mission, Operation Viersen, in March 1945"
+    verified: true
+    notes: Added by Claude (2026-11-29) to replace the unsupported "biggest"; confirmed by the channel owner (Fox 1945 quote is the primary).
+
+  - id: ga_viersen_casualties
+    claim: In the initial Rhine crossing, the two real divisions suffered something like 30 casualties; the Germans were completely tricked.
+    value: 30
+    unit: casualties (approximate)
+    spoken: ["30"]
+    sources:
+      - title: Official History of the 23rd — Operation Exploit / Viersen
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/operation-exploit-viersen/
+        kind: primary
+        quote: "In the initial crossing, the two divisions suffered something like 30 casualties"
+      - title: Official History of the 23rd — Operation Exploit / Viersen
+        publisher: Ghost Army Legacy Project (reproducing National Archives RG 407)
+        url: https://ghostarmy.org/thearchive/operation-exploit-viersen/
+        kind: primary
+        quote: "The completeness with which the Germans were tricked"
+    verified: true
+    notes: The source hedges ("something like"), so narration says "about 30" and the counter shows "~30".
+
+  - id: ga_classified_years
+    claim: The Ghost Army remained highly classified for more than 40 years after the war.
+    value: 40
+    unit: years (more than)
+    spoken: ["40"]
+    sources:
+      - title: Public Law 117-85, Sec. 2, finding 25
+        publisher: U.S. Congress (govinfo)
+        url: https://www.govinfo.gov/content/pkg/PLAW-117publ85/html/PLAW-117publ85.htm
+        kind: primary
+        quote: "remained highly classified for more than 40 years after the war"
+    verified: true
+    notes: Always "more than 40 years". No declassification year (1993 vs 1996 conflict).
+
+  - id: ga_medal_law_year
+    claim: The Ghost Army Congressional Gold Medal Act became law on February 1, 2022.
+    value: 2022
+    unit: year
+    spoken: ["2022"]
+    sources:
+      - title: Public Law 117-85 — Ghost Army Congressional Gold Medal Act
+        publisher: U.S. Congress (govinfo)
+        url: https://www.govinfo.gov/content/pkg/PLAW-117publ85/html/PLAW-117publ85.htm
+        kind: primary
+        quote: "Approved February 1, 2022"
+    verified: true
+
+  - id: ga_medal_ceremony_year
+    claim: Ghost Army veterans received the Congressional Gold Medal in Emancipation Hall, U.S. Capitol, on March 21, 2024.
+    value: 2024
+    unit: year
+    spoken: ["2024"]
+    sources:
+      - title: Ghost Army Congressional Gold Medal Ceremony
+        publisher: DVIDS (U.S. Army photo by Henry Villarama)
+        url: https://www.dvidshub.net/image/8301728/ghost-army-congressional-gold-medal-ceremony
+        kind: primary
+        quote: "received the Congressional Gold Medal ... in Emancipation Hall, U.S. Capitol, March 21, 2024"
+    verified: true
+
+  # ── Caption-only bonus (not spoken) ──
+  - id: ga_sound_range
+    claim: The Ghost Army's sound trucks could project recorded sound as far as 15 miles away.
+    value: 15
+    unit: miles
+    sources:
+      - title: WWII Museum exhibit — Ghost Army
+        publisher: The National WWII Museum
+        url: https://www.nationalww2museum.org/war/articles/wwii-museum-exhibit-ghost-army
+        kind: secondary
+        quote: "speakers that could project sound as far as 15 miles away"
+      - title: The Ghost Army
+        publisher: PBS
+        url: https://www.pbs.org/video/the-ghost-army-t5k1jv/
+        kind: secondary
+        quote: "a range of 15 miles"
+    verified: true
+    notes: Used only in caption.md. The PBS "500-pound speakers" figure is deliberately NOT used.
+
+media:
+  rhine_map:
+    type: map
+    points:
+      - { id: viersen, name: Viersen, lon: 6.395, lat: 51.256, note: "Not in Natural Earth populated places; coordinates from the town centre" }
+      - { id: duisburg, name: Duisburg, lon: 6.75, lat: 51.43, note: "Natural Earth populated places" }
+    bbox: [6.2, 51.08, 7.0, 51.75]
+    layers: [land, lakes, rivers, states]
+
+  medal_photo:
+    type: photo
+    query: Ghost Army Congressional Gold Medal
+    source: wikimedia
+    file: "File:Ghost Army Medal.jpg" # photo of the medal (U.S. Mint design), PD release by the photographer, 21 Mar 2024
+
+  # Ceremony photos, 21 Mar 2024, Emancipation Hall (DVIDS manual import; U.S. Army photos, public domain).
+  ceremony_group:
+    type: photo
+    query: Ghost Army veterans with the Congressional Gold Medal, Emancipation Hall
+    dvids: 8301728 # Nussenbaum, Christman, Bluestein with the medal, Congress + DoD (Henry Villarama)
+  ceremony_presented:
+    type: photo
+    query: Speaker presents the Congressional Gold Medal to Ghost Army veteran Bernie Bluestein
+    dvids: 8301726 # Speaker Mike Johnson presents the medal to Bluestein (Henry Villarama)
+  ceremony_hands:
+    type: photo
+    query: Ghost Army veteran Bernie Bluestein holds the Congressional Gold Medal
+    dvids: 8301721 # Bluestein, 100, holds the medal before the ceremony (Henry Villarama)
+
+beats:
+  - id: b01-hook
+    text: "*1,100* American soldiers | faked *two entire* army divisions."
+    facts: [ga_unit_size, ga_divisions_faked]
+    scene: { kind: custom, name: RubberTank3D, props: { phase: hook } }
+    stat: { fact: ga_unit_size, label: Soldiers · the Ghost Army, sourceLine: "U.S. Army", scale: 1.3 }
+    sfx: [subhit]
+    direction: 3D wireframe rubber M4 on the perspective grid, slow orbit + push-in, a phantom army of faint duplicates receding into fog. No WWII Ghost Army photo cleared licensing. No music yet.
+
+  - id: b02-rubber
+    text: "Their tanks were *rubber*. | Each weighed *93 pounds*. | Real tanks weighed *32 tons*."
+    facts: [ga_dummy_weight, ga_real_tank_weight]
+    cut: true
+    scene: { kind: custom, name: RubberTank3D, props: { phase: inflate } }
+    sfx: [whoosh]
+    direction: The hero tank puffs up from a crumpled sheet (seams, wobble), then a full-width split — rubber 93 LB (cyan) vs a solid steel 32 TONS (white) that lands hard and sinks. dark-pulse-01 enters.
+
+  - id: b03-sound
+    text: "Fake radio. | Speakers blasting fake engines. | From June 1944 to March 1945, | they pulled off *21 full-scale deceptions*."
+    facts: [ga_period, ga_deceptions]
+    scene: { kind: custom, name: SoundDeception }
+    stat: { fact: ga_deceptions, label: Full-scale tactical deceptions, sourceLine: "Public Law 117-85" }
+    direction: Half-track silhouette with sound rings; a timeline June 1944 → March 1945 ticks once per deception.
+
+  - id: b04-rhine
+    text: "The last one was their best. | The Ninth Army had to cross the Rhine. | So the real *30th and 79th* | slipped away in the dark, | and rubber ones took their place."
+    facts: [ga_viersen_best, ga_viersen_purpose, ga_viersen_div_a, ga_viersen_div_b]
+    scene: { kind: custom, name: PhantomDivisions, props: { media: rhine_map, phase: swap } }
+    sfx: [whoosh]
+    direction: Lower Rhine (Natural Earth). Solid 30 / 79 markers go dark and slide north; dashed ghost markers appear near Viersen.
+
+  - id: b05-twist
+    text: "The Germans *bought it*. | The real divisions crossed, | and took *about 30* casualties."
+    facts: [ga_viersen_casualties]
+    twist: true
+    scene: { kind: custom, name: PhantomDivisions, props: { media: rhine_map, phase: cross } }
+    stat: { fact: ga_viersen_casualties, label: Casualties · initial crossing, sourceLine: "Official History · Ghost Army", prefix: "~" }
+    sfx: [subhit, glitch]
+
+  - id: b06-classified
+    text: "Then the army vanished. | Its story stayed *classified* | for more than *40 years*."
+    facts: [ga_classified_years]
+    scene: { kind: custom, name: ClassifiedStamp }
+    stat: { fact: ga_classified_years, label: Years classified, sourceLine: "Public Law 117-85", suffix: "+" }
+
+  - id: b07-medal
+    text: "A *2022* law awarded them Congress's Gold Medal. | It was presented in *2024*."
+    facts: [ga_medal_law_year, ga_medal_ceremony_year]
+    scene: { kind: custom, name: MedalYears, props: { media: medal_photo, photos: [ceremony_group, ceremony_presented, ceremony_hands] } }
+    direction: Three DVIDS ceremony photos (U.S. Army, PD) with slow Ken Burns, then the PD medal photo under the 2022 → 2024 flip. Cyan.
+
+  - id: b08-end
+    text: "The army that fooled Germany | was *made of air*."
+    facts: [ga_divisions_faked]
+    scene: { kind: custom, name: InflatingTank, props: { mode: deflate } }
+    direction: The rubber tank deflates flat on the last words. Hard cut to black. No outro.

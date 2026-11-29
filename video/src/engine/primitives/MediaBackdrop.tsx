@@ -2,10 +2,23 @@ import type { ResolvedImage } from "@blackbox/schema";
 import { Video } from "@remotion/media";
 import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { mono } from "../theme/fonts";
-import { colors, gutterPx, platformUi, px, WIDTH, zones } from "../theme/tokens";
+import { colors, gutterPx, platformUi, px, safeCenterX, WIDTH, zones } from "../theme/tokens";
 import type { SceneProps } from "../types";
 
-type Props = { media: string; label?: string; focus?: [number, number]; zoom?: [number, number]; grade?: number };
+type Props = {
+  media: string;
+  label?: string;
+  focus?: [number, number];
+  zoom?: [number, number];
+  grade?: number;
+  /**
+   * Optional placement instead of full-bleed cover: [y, h] as frame fractions. The
+   * photo is drawn h of the frame tall and moved so its `focus` point sits at frame
+   * height y (on the safe centre line). For landscape photos whose subject would
+   * otherwise fall under the scrims.
+   */
+  place?: [number, number];
+};
 
 /** Corner brackets around a rectangle (the engine's lock-on motif, frame-sized). */
 const Brackets: React.FC<{ x: number; y: number; w: number; h: number; color: string; on: number }> = ({ x, y, w, h, color, on }) => {
@@ -46,11 +59,13 @@ export const MediaBackdrop: React.FC<SceneProps<Props>> = ({ props, media, accen
   const grade = props.grade ?? 1;
   const on = spring({ frame: frame - 4, fps, config: { damping: 16, stiffness: 140 } });
 
+  const placed = props.place && m.width && m.height ? (() => {
+    const h = px(props.place[1]);
+    const w = (h * m.width) / m.height;
+    return { position: "absolute", width: w, height: h, left: safeCenterX - fx * w, top: px(props.place[0]) - fy * h } as React.CSSProperties;
+  })() : null;
   const mediaStyle: React.CSSProperties = {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    objectPosition: `${fx * 100}% ${fy * 100}%`,
+    ...(placed ?? { width: "100%", height: "100%", objectFit: "cover", objectPosition: `${fx * 100}% ${fy * 100}%` }),
     transform: `scale(${z})`,
     transformOrigin: `${fx * 100}% ${fy * 100}%`,
     filter: `grayscale(${0.85 * grade}) contrast(${1 + 0.4 * grade}) brightness(${1 - 0.22 * grade})`,

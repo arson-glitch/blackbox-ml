@@ -61,7 +61,7 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
         const tb = timeline.beats[i];
         const startF = toF(tb.start);
         const endF = i === ep.beats.length - 1 ? durationInFrames : toF(tb.end);
-        const from = Math.max(0, startF - (i === 0 ? 0 : OVERLAP));
+        const from = Math.max(0, startF - (i === 0 || beat.cut ? 0 : OVERLAP));
         const beatWords = timeline.words.filter((w) => w.beat === beat.id);
         const firstEmph = beatWords.find((w) => w.emphasis) ?? beatWords[0];
         const ctx: SceneContext = {
@@ -82,7 +82,7 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
         const statFact = stat ? facts[stat.fact] : undefined;
         return (
           <Sequence key={beat.id} from={from} durationInFrames={endF - from} name={beat.id}>
-            <BeatShell fade={i > 0}>
+            <BeatShell fade={i > 0 && !beat.cut}>
               <Scene {...ctx} props={beat.scene.props} />
               {beat.hud && beat.scene.name !== "TelemetryHUD" ? <HudOverlay accent={accent} /> : null}
             </BeatShell>
@@ -99,6 +99,7 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
                   start={Math.max(0, ctx.emphasisFrame - (startF - from) - 2)}
                   countFrames={Math.min(30, Math.max(14, endF - startF - 20))}
                   accent={accent}
+                  scale={stat.scale}
                 />
               </Sequence>
             ) : null}

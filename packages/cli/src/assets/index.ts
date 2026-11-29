@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { LockEntry, Media, ResolvedMap } from "@blackbox/schema";
 import type { Loaded } from "../load";
+import { importDvids } from "./dvids";
 import { download } from "./http";
 import { buildMap } from "./map";
 import { findCandidates } from "./providers";
@@ -66,6 +67,32 @@ export const fetchAssets = async (l: Loaded, refresh = false) => {
       const file = `${id}.map.json`;
       writeFileSync(join(dir, file), JSON.stringify(map));
       lock[id] = { specHash: hash, file, fetchedAt: new Date().toISOString(), type: "map", credit: map.credit };
+    } else if (m.type === "photo" && m.dvids) {
+      // Manual import from DVIDS (U.S. Government works only; see dvids.ts).
+      let c;
+      try {
+        c = await importDvids(m.dvids, m.minWidth);
+      } catch (e) {
+        console.log(`  ✗ ${id}: ${(e as Error).message}`);
+        continue;
+      }
+      const file = `${id}.${c.ext}`;
+      await download(c.fileUrl, join(dir, file));
+      lock[id] = {
+        specHash: hash,
+        file,
+        fetchedAt: new Date().toISOString(),
+        type: "photo",
+        width: c.width,
+        height: c.height,
+        title: c.title,
+        author: c.author,
+        license: c.license,
+        sourceUrl: c.sourceUrl,
+        provider: c.provider,
+        credit: `${c.license.replace(/ photo, public domain$/, "")} photo by ${c.author.slice(0, 40)} · DVIDS · Public domain`,
+      };
+      console.log(`  ✓ ${id}: "${c.title}" — ${c.author} · ${c.license} (dvids, ${c.width}×${c.height})`);
     } else {
       const { provider, candidates } = await findCandidates(m, m.type);
       const c = candidates[m.pick];

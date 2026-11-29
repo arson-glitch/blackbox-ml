@@ -15,6 +15,8 @@ export type HeroStatCounterProps = {
   start: number;
   countFrames?: number;
   accent: string;
+  /** Digit size multiplier (still limited by the safe width). */
+  scale?: number;
 };
 
 const RAIL_BUFFER_PX = 32;
@@ -44,6 +46,7 @@ export const HeroStatCounter: React.FC<HeroStatCounterProps> = ({
   source,
   start,
   countFrames = 36,
+  scale = 1,
   accent,
 }) => {
   const frame = useCurrentFrame();
@@ -64,7 +67,7 @@ export const HeroStatCounter: React.FC<HeroStatCounterProps> = ({
   // the final string into 88% of that width using per-glyph advance estimates.
   const left = gutterPx;
   const width = WIDTH - gutterPx - platformUi.rightRailPx - RAIL_BUFFER_PX;
-  const fontSize = Math.min(190, (width * 0.88) / estimateEm(finalText));
+  const fontSize = Math.min(190 * scale, (width * 0.88) / estimateEm(finalText));
 
   return (
     <div

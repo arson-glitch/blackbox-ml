@@ -9,3 +9,6 @@ export { colors, gutterPx, platformUi, px, safeCenterX, WIDTH, HEIGHT, zones } f
 export { mono, sans } from "./theme/fonts";
 export { mulberry32, fbm, valueNoise } from "./fx/rng";
 export { HudOverlay } from "./primitives/TelemetryHUD";
+/** Primitives custom scenes can compose (e.g. markers over a real map, a year card over a photo). */
+export { GeoMap } from "./primitives/GeoMap";
+export { MediaBackdrop } from "./primitives/MediaBackdrop";

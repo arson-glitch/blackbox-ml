@@ -1,0 +1,65 @@
+{
+  "rhine_map": {
+    "specHash": "28f5a82782c6e213",
+    "file": "rhine_map.map.json",
+    "fetchedAt": "2026-11-29T01:18:55.193Z",
+    "type": "map",
+    "credit": "Map data: Natural Earth (public domain)"
+  },
+  "medal_photo": {
+    "specHash": "49a4f83f1389b41c",
+    "file": "medal_photo.jpg",
+    "fetchedAt": "2026-11-29T01:18:55.768Z",
+    "type": "photo",
+    "width": 2400,
+    "height": 1800,
+    "title": "Ghost Army Medal",
+    "author": "Bedelstein",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ghost_Army_Medal.jpg",
+    "provider": "wikimedia",
+    "credit": "Photo: Bedelstein · Public domain"
+  },
+  "ceremony_group": {
+    "specHash": "f6e45eb7360a67d4",
+    "file": "ceremony_group.jpg",
+    "fetchedAt": "2026-11-29T11:53:29.689Z",
+    "type": "photo",
+    "width": 2000,
+    "height": 1333,
+    "title": "Ghost Army Congressional Gold Medal Ceremony (DVIDS 8301728)",
+    "author": "Henry Villarama",
+    "license": "U.S. Army photo, public domain",
+    "sourceUrl": "https://www.dvidshub.net/image/8301728/ghost-army-congressional-gold-medal-ceremony",
+    "provider": "dvids",
+    "credit": "U.S. Army photo by Henry Villarama · DVIDS · Public domain"
+  },
+  "ceremony_presented": {
+    "specHash": "9b1e988156330c03",
+    "file": "ceremony_presented.jpg",
+    "fetchedAt": "2026-11-29T11:53:30.909Z",
+    "type": "photo",
+    "width": 2000,
+    "height": 1333,
+    "title": "Ghost Army Congressional Gold Medal Ceremony (DVIDS 8301726)",
+    "author": "Henry Villarama",
+    "license": "U.S. Army photo, public domain",
+    "sourceUrl": "https://www.dvidshub.net/image/8301726/ghost-army-congressional-gold-medal-ceremony",
+    "provider": "dvids",
+    "credit": "U.S. Army photo by Henry Villarama · DVIDS · Public domain"
+  },
+  "ceremony_hands": {
+    "specHash": "c591e29c17d71500",
+    "file": "ceremony_hands.jpg",
+    "fetchedAt": "2026-11-29T11:53:32.043Z",
+    "type": "photo",
+    "width": 2000,
+    "height": 1333,
+    "title": "Ghost Army Congressional Gold Medal Ceremony (DVIDS 8301721)",
+    "author": "Henry Villarama",
+    "license": "U.S. Army photo, public domain",
+    "sourceUrl": "https://www.dvidshub.net/image/8301721/ghost-army-congressional-gold-medal-ceremony",
+    "provider": "dvids",
+    "credit": "U.S. Army photo by Henry Villarama · DVIDS · Public domain"
+  }
+}

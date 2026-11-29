@@ -34,7 +34,8 @@ export const buildMap = async (spec: MapMedia): Promise<ResolvedMap> => {
         properties: {},
         geometry: {
           type: "Polygon",
-          coordinates: [[[spec.bbox[0], spec.bbox[1]], [spec.bbox[2], spec.bbox[1]], [spec.bbox[2], spec.bbox[3]], [spec.bbox[0], spec.bbox[3]], [spec.bbox[0], spec.bbox[1]]]],
+          // Clockwise (W,S → W,N → E,N → E,S): d3-geo reads a counter-clockwise ring as "the globe minus this box".
+          coordinates: [[[spec.bbox[0], spec.bbox[1]], [spec.bbox[0], spec.bbox[3]], [spec.bbox[2], spec.bbox[3]], [spec.bbox[2], spec.bbox[1]], [spec.bbox[0], spec.bbox[1]]]],
         },
       }
     : { type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates: spec.points.map((p) => [p.lon, p.lat]) } };

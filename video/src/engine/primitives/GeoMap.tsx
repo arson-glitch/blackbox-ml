@@ -15,6 +15,8 @@ type Props = {
   pulse?: boolean;
   /** Fraction of the beat spent drawing the route (default 0.55). */
   drawFrac?: number;
+  /** Draw the data credit (default true). Off when a wrapping scene zooms the map and draws its own. */
+  credit?: boolean;
 };
 
 /** Point at fraction t of a polyline's length. */
@@ -142,9 +144,9 @@ export const GeoMap: React.FC<SceneProps<Props>> = ({ props, media, accent, dura
             })
           : null}
       </svg>
-      <div style={{ position: "absolute", left: 64, top: px(zones.focal[0]) - 6, font: `500 16px ${mono}`, letterSpacing: "0.1em", color: colors.textMuted, opacity: 0.7 }}>
+      {props.credit === false ? null : <div style={{ position: "absolute", left: 64, top: px(zones.focal[0]) - 6, font: `500 16px ${mono}`, letterSpacing: "0.1em", color: colors.textMuted, opacity: 0.7 }}>
         {map.credit.toUpperCase()}
-      </div>
+      </div>}
     </AbsoluteFill>
   );
 };

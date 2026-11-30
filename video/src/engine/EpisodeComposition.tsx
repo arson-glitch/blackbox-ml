@@ -48,12 +48,20 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
   // Emphasised phrases appear as one unit (at their first word) so the reticle locks onto the whole phrase.
   const groupStart = new Map<string, number>();
   for (const w of timeline.words) if (w.emphasis && !groupStart.has(w.emphasis)) groupStart.set(w.emphasis, w.start);
-  const words: HeadlineWord[] = timeline.words.map((w) => ({
-    text: w.text,
-    start: toF(w.emphasis ? groupStart.get(w.emphasis)! : w.start),
-    emphasis: w.emphasis,
-    chunk: `${w.beat}:${w.chunk}`,
-  }));
+  // captionInstant beats: the first chunk is on screen, settled, from the beat's first frame.
+  const instantAt = new Map(
+    ep.beats.flatMap((b, k) => (b.captionInstant ? [[b.id, toF(timeline.beats[k].start)] as const] : [])),
+  );
+  const words: HeadlineWord[] = timeline.words.map((w) => {
+    const instant = w.chunk === 0 && instantAt.has(w.beat);
+    return {
+      text: w.text,
+      start: instant ? instantAt.get(w.beat)! : toF(w.emphasis ? groupStart.get(w.emphasis)! : w.start),
+      emphasis: w.emphasis,
+      chunk: `${w.beat}:${w.chunk}`,
+      instant,
+    };
+  });
 
   return (
     <AbsoluteFill style={{ backgroundColor: colors.base }}>

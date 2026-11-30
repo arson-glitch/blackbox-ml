@@ -10,13 +10,15 @@ export type HeadlineWord = {
   emphasis: string | null;
   /** Words sharing a key are shown together as one headline. */
   chunk: string;
+  /** Shown already settled (no pop, reticle locked) from `start`, e.g. a frame-0 hook line. */
+  instant?: boolean;
 };
 
 /** Corner-bracket reticle that springs in and locks onto its parent span. */
-const Reticle: React.FC<{ start: number; accent: string; tag?: string }> = ({ start, accent, tag }) => {
+const Reticle: React.FC<{ start: number; accent: string; tag?: string; settled?: boolean }> = ({ start, accent, tag, settled }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const lock = spring({ frame: frame - start, fps, config: { damping: 14, stiffness: 180, mass: 0.6 } });
+  const lock = settled ? 1 : spring({ frame: frame - start, fps, config: { damping: 14, stiffness: 180, mass: 0.6 } });
   const insetX = -14 - (1 - lock) * 46; // starts wide, snaps to the word
   const insetY = -2 - (1 - lock) * 30; // tighter vertically so it never touches adjacent lines
   const arm = 26;
@@ -75,7 +77,7 @@ export const KineticHeadline: React.FC<{ words: HeadlineWord[]; accent: string }
   const renderWord = (w: (typeof shown)[number]) => {
     const spoken = w.i <= activeIndex;
     const active = w.i === activeIndex;
-    const pop = spring({ frame: frame - w.start, fps, config: { damping: 12, stiffness: 220, mass: 0.5 } });
+    const pop = w.instant ? 1 : spring({ frame: frame - w.start, fps, config: { damping: 12, stiffness: 220, mass: 0.5 } });
     const color = !spoken ? "transparent" : active || w.emphasis ? colors.textActive : colors.textMuted;
     return (
       <span
@@ -120,7 +122,7 @@ export const KineticHeadline: React.FC<{ words: HeadlineWord[]; accent: string }
               {g.emphasis ? (
                 <span style={{ position: "relative", display: "inline-block", padding: "0 0.08em" }}>
                   {content}
-                  {firstSpoken ? <Reticle start={g.words[0].start} accent={accent} /> : null}
+                  {firstSpoken ? <Reticle start={g.words[0].start} accent={accent} settled={g.words[0].instant} /> : null}
                 </span>
               ) : (
                 content

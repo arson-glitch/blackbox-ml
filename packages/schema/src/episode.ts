@@ -90,6 +90,12 @@ export const Beat = z.object({
    * narration text, and so the approval, is unchanged). Lets a line breathe.
    */
   pauseBefore: z.number().min(0).max(1.5).default(0),
+  /**
+   * Show this beat's first headline chunk whole, fully settled, from the beat's first
+   * frame instead of typing it on word by word (a hook that reads on a frozen frame 0).
+   * Later chunks type on as usual. Visual only.
+   */
+  captionInstant: z.boolean().default(false),
   /** Free-text direction for the visual, for humans. */
   direction: z.string().optional(),
 });

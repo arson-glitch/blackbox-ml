@@ -26,7 +26,7 @@ The tuned mass damper is a 660-metric-ton sphere, about 5.5 m across, built from
 
 Bonus: the cables have a safety factor of 4. Taipei 101 says just a quarter of them could hold the entire ball.
 
-If you like hidden systems explained in under a minute, subscribe. And send this to the friend who gets nervous in tall buildings.
+If you like hidden systems explained in under a minute, subscribe to @blaxbx. And send this to the friend who gets nervous in tall buildings.
 
 Sources:
 - Taipei 101, Wind Damping Ball: https://www.taipei-101.com.tw/en/observatory/feature/damper

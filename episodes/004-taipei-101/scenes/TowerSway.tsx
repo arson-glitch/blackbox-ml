@@ -4,7 +4,8 @@ import { colors, gutterPx, mono, px, zones, type SceneProps } from "@engine";
 
 /**
  * b01: Jason Zhang's CC0 low-angle exterior with an exaggerated, slow sway about the base
- * (the real tower moves far less), a "BUILT TO SWAY" tag, and a gold point near the top
+ * (the real tower moves far less), a "DESIGNED TO SWAY" tag (fully on from frame 0, so the
+ * frozen first frame already says what the video is about), and a gold point near the top
  * swinging out of step with the tower: the ball the episode is about.
  */
 const TowerSway: React.FC<SceneProps<{ media: string }>> = ({ props, media, accent, durationInFrames }) => {
@@ -18,7 +19,7 @@ const TowerSway: React.FC<SceneProps<{ media: string }>> = ({ props, media, acce
   const lean = 1.6 * grow * Math.sin(w * t); // degrees
   const ball = 1.6 * grow * Math.sin(w * t - Math.PI / 2); // lags by a quarter cycle
   const push = interpolate(frame, [0, durationInFrames], [1.08, 1.16]);
-  const tag = spring({ frame: frame - 8, fps, config: { damping: 18, stiffness: 140 } });
+  const dot = spring({ frame: frame - 8, fps, config: { damping: 18, stiffness: 140 } });
 
   return (
     <AbsoluteFill style={{ backgroundColor: colors.base, overflow: "hidden" }}>
@@ -40,7 +41,7 @@ const TowerSway: React.FC<SceneProps<{ media: string }>> = ({ props, media, acce
               borderRadius: "50%",
               background: "#E8C25A",
               boxShadow: "0 0 26px #E8C25A, 0 0 60px #E8C25A88",
-              opacity: tag,
+              opacity: dot,
             }}
           />
         </AbsoluteFill>
@@ -58,14 +59,13 @@ const TowerSway: React.FC<SceneProps<{ media: string }>> = ({ props, media, acce
           letterSpacing: "0.16em",
           color: accent,
           textShadow: `0 0 20px ${accent}88`,
-          opacity: tag,
-          transform: `translateY(${(1 - tag) * 30}px) rotate(${-lean * 0.5}deg)`,
+          transform: `rotate(${-lean * 0.5}deg)`,
         }}
       >
-        BUILT TO SWAY
+        DESIGNED TO SWAY
       </div>
       {m ? (
-        <div style={{ position: "absolute", left: gutterPx, top: px(zones.stat[0]) + 150, font: `500 18px ${mono}`, letterSpacing: "0.08em", color: colors.textMuted, opacity: 0.85 * tag }}>
+        <div style={{ position: "absolute", left: gutterPx, top: px(zones.stat[0]) + 150, font: `500 18px ${mono}`, letterSpacing: "0.08em", color: colors.textMuted, opacity: 0.85 * dot }}>
           {m.credit.toUpperCase()} · SWAY EXAGGERATED
         </div>
       ) : null}

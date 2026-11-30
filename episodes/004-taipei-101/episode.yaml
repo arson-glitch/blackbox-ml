@@ -12,9 +12,9 @@ title: "This skyscraper is designed to sway"
 series: Hidden Systems
 
 format:
-  # The take is 34.1 s of speech. Beats breathe via pauseBefore (2.5 s in total); the outro carries the
-  # rest to 40 s: the ball keeps swinging under the credits card while the music plays out.
-  outroSec: 3.7
+  # The take is 34.1 s of speech. Beats breathe via pauseBefore (2.5 s in total); a short 1.2 s outro
+  # holds the credits card after the last word (Analyst edit: was 3.7 s, total ≈ 40 s).
+  outroSec: 1.2
 
 voice:
   provider: elevenlabs
@@ -411,9 +411,10 @@ beats:
   - id: b01-hook
     text: "This skyscraper is designed to *move*. | And inside, a giant ball | *moves against it*."
     facts: [tmd_purpose]
+    captionInstant: true # the first sentence is fully on screen at frame 0
     scene: { kind: custom, name: TowerSway, props: { media: exterior } }
     sfx: [subhit]
-    direction: Jason Zhang's CC0 low-angle exterior, exaggerated slow sway about the base; "BUILT TO SWAY" tag; a gold dot near the top swinging out of step. No music yet.
+    direction: Jason Zhang's CC0 low-angle exterior, exaggerated slow sway about the base; "DESIGNED TO SWAY" tag (on at frame 0); a gold dot near the top swinging out of step. No music yet.
 
   - id: b02-reveal
     text: "This is *Taipei 101*. | Hanging from the *92nd floor*:"

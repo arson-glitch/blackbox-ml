@@ -8,7 +8,8 @@ import { colors, gutterPx, mono, px, zones, type SceneProps } from "@engine";
  * frozen first frame already says what the video is about), and a gold point near the top
  * swinging out of step with the tower: the ball the episode is about.
  */
-const TowerSway: React.FC<SceneProps<{ media: string }>> = ({ props, media, accent, durationInFrames }) => {
+const TowerSway: React.FC<SceneProps<{ media: string }>> = ({ props, media, accent, facts, durationInFrames }) => {
+  const mass = facts.tmd_mass?.value; // verified: 660 metric tons
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const m = media[props.media] as ResolvedImage | null | undefined;
@@ -48,12 +49,32 @@ const TowerSway: React.FC<SceneProps<{ media: string }>> = ({ props, media, acce
       ) : null}
       {/* scrims keep headline + atmosphere zones legible */}
       <AbsoluteFill style={{ background: `linear-gradient(to bottom, ${colors.base} 0%, ${colors.base}aa 14%, transparent 32%, transparent 60%, ${colors.base}dd 78%, ${colors.base} 100%)` }} />
+      {/* the verified mass, big, from frame 0 */}
+      {mass ? (
+        <div
+          style={{
+            position: "absolute",
+            left: gutterPx,
+            top: px(zones.stat[0]) - 190,
+            font: `800 200px ${mono}`,
+            lineHeight: 1,
+            letterSpacing: "-0.02em",
+            color: "#FFFFFF",
+            textShadow: `0 4px 30px ${colors.base}, 0 0 40px ${accent}66`,
+            transform: `rotate(${-lean * 0.5}deg)`,
+          }}
+        >
+          {mass}
+          <span style={{ fontSize: "0.55em", marginLeft: 14 }}>T</span>
+        </div>
+      ) : null}
       <div
         style={{
           position: "absolute",
           left: gutterPx,
           top: px(zones.stat[0]) + 40,
           padding: "14px 22px",
+          background: `${colors.base}E6`,
           border: `3px solid ${accent}`,
           font: `800 54px ${mono}`,
           letterSpacing: "0.16em",

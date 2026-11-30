@@ -27,4 +27,6 @@ export type Playbook = {
   play: (c: PlayCtx) => Promise<void>;
   /** The share text the end screen copies, including the runner's quiz suffix. */
   share: RegExp;
+  /** Optional: after Start, put the sim in a telling state for the screenshot script (tests/shots.ts). */
+  shotSetup?: (page: Page) => Promise<void>;
 };

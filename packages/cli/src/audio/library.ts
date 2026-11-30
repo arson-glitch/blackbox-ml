@@ -31,4 +31,44 @@ export const SFX: Record<string, { text: string; duration: number; influence: nu
     duration: 0.8,
     influence: 0.6,
   },
+  whip: {
+    text: "Very fast whip-pan swish, a short tight burst of air moving left to right, punchy, no tail, clean and modern",
+    duration: 0.5,
+    influence: 0.7,
+  },
+  click: {
+    text: "Single crisp hard-cut click, short dry digital interface click, no reverb, no tail",
+    duration: 0.5,
+    influence: 0.7,
+  },
+  pop: {
+    text: "Soft short pop for text appearing on screen, subtle dry bubble pop, clean, no reverb",
+    duration: 0.5,
+    influence: 0.7,
+  },
+  ticker: {
+    text: "Fast mechanical counter ticking, rapid rolling digit clicks of a spinning odometer, steady and dry, no music",
+    duration: 3.0,
+    influence: 0.6,
+  },
+  tick: {
+    text: "Single clean quartz watch second-hand tick, a crisp tiny mechanical click, dry",
+    duration: 0.5,
+    influence: 0.7,
+  },
+  stamp: {
+    text: "Heavy rubber stamp slammed onto paper on a wooden desk, one dry thud",
+    duration: 0.6,
+    influence: 0.6,
+  },
+  zap: {
+    text: "Short electric spark zap, a small static discharge crackle, dry",
+    duration: 0.6,
+    influence: 0.6,
+  },
+  blip: {
+    text: "Single soft electronic blip, clean sine ping, short, no reverb",
+    duration: 0.5,
+    influence: 0.7,
+  },
 };

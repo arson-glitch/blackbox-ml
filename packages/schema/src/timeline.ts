@@ -1,6 +1,8 @@
 import type { Episode } from "./episode";
 import type { ResolvedMedia } from "./media";
 import { headlineTokens, spokenText, WORDS_PER_SECOND } from "./script";
+import { playedWords } from "./voice-edit";
+import type { SfxName } from "./primitives";
 
 /** A spoken word with timing in seconds. */
 export type AlignedWord = { text: string; start: number; end: number };
@@ -55,7 +57,8 @@ export const buildTimeline = (ep: Episode, aligned: AlignedWord[] | null): Timel
   let times: AlignedWord[];
   if (aligned) {
     if (aligned.length !== total) throw new Error(`alignment has ${aligned.length} words, script has ${total}`);
-    times = aligned;
+    // Gapless edit: the edited take's own timings (pauseBefore is already folded into them).
+    times = playedWords(ep, aligned);
   } else {
     const step = 1 / (WORDS_PER_SECOND * (ep.voice.settings.speed ?? 1));
     let t = 0.2;
@@ -74,7 +77,7 @@ export const buildTimeline = (ep: Episode, aligned: AlignedWord[] | null): Timel
   let i = 0;
   let shift = 0;
   for (const p of perBeat) {
-    if (p !== perBeat[0]) shift += p.beat.pauseBefore ?? 0;
+    if (p !== perBeat[0] && !(aligned && ep.voiceEdit)) shift += p.beat.pauseBefore ?? 0;
     for (const tok of p.tokens) {
       const w = times[i++];
       words.push({
@@ -92,7 +95,7 @@ export const buildTimeline = (ep: Episode, aligned: AlignedWord[] | null): Timel
   const lastEnd = words[words.length - 1].end;
   const beats: TimelineBeat[] = ep.beats.map((b, k) => ({
     id: b.id,
-    start: k === 0 ? 0 : Math.max(0, firstWord(b.id).start - LEAD_IN),
+    start: k === 0 ? 0 : Math.max(0, firstWord(b.id).start - (b.leadInSec ?? LEAD_IN)),
     end: 0,
   }));
   const tail = ep.format.outroSec ?? 0.7;
@@ -111,6 +114,8 @@ export type VoiceSegment = { from: number; to: number | null; at: number };
  */
 export const voiceSegments = (ep: Episode, aligned: AlignedWord[]): VoiceSegment[] => {
   const segs: VoiceSegment[] = [{ from: 0, to: null, at: 0 }];
+  // An edited take already carries its pauses: it plays as one piece.
+  if (ep.voiceEdit) return segs;
   let i = 0;
   let shift = 0;
   for (const b of ep.beats) {
@@ -143,4 +148,54 @@ export const wordsFromCharacters = (chars: string[], starts: number[], ends: num
   });
   if (cur) out.push(cur);
   return out;
+};
+
+/** One sound effect placed on the episode timeline. */
+export type SfxCuePlaced = { name: SfxName; at: number; durSec?: number; gainDb: number; beat: string };
+
+/** Seconds a sound starts before its anchor: whooshes swell into a cut, whips just lead it. */
+export const SFX_LEAD: Partial<Record<SfxName, number>> = { whoosh: 0.45, whip: 0.08 };
+
+/**
+ * Every SFX cue of an episode, in time order. Plain names in `beat.sfx` land on the beat's
+ * cut (the original behaviour); cue objects can land on the first emphasis, every word, the
+ * beat's end or an offset; `sfxAuto.chunk` adds one on every caption chunk as it pops on.
+ * Times are rounded to whole video frames, like the visuals they sit under.
+ */
+export const sfxCues = (ep: Episode, tl: Timeline): SfxCuePlaced[] => {
+  const fps = ep.format.fps;
+  const snap = (t: number) => Math.max(0, Math.round(t * fps) / fps);
+  const out: SfxCuePlaced[] = [];
+  ep.beats.forEach((b, k) => {
+    const tb = tl.beats[k]!;
+    const words = tl.words.filter((w) => w.beat === b.id);
+    for (const c of b.sfx) {
+      const cue = typeof c === "string" ? { name: c, at: "start" as const, gainDb: 0, durSec: undefined } : c;
+      const lead = SFX_LEAD[cue.name] ?? 0;
+      const anchors =
+        cue.at === "start"
+          ? [tb.start]
+          : cue.at === "end"
+            ? [tb.end]
+            : cue.at === "emphasis"
+              ? [(words.find((w) => w.emphasis) ?? words[0])!.start]
+              : cue.at === "words"
+                ? words.map((w) => w.start)
+                : [tb.start + cue.at];
+      for (const a of anchors) out.push({ name: cue.name, at: snap(a - lead), gainDb: cue.gainDb, beat: b.id, ...(cue.durSec ? { durSec: cue.durSec } : {}) });
+    }
+  });
+  const auto = ep.sfxAuto;
+  if (auto?.chunk) {
+    // A chunk pops on with its first word (an emphasised phrase pops on as a unit).
+    const seen = new Set<string>();
+    for (const w of tl.words) {
+      const key = `${w.beat}:${w.chunk}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (auto.skipBeatStart && w.chunk === 0) continue;
+      out.push({ name: auto.chunk, at: snap(w.start), gainDb: auto.gainDb, beat: w.beat });
+    }
+  }
+  return out.sort((a, b) => a.at - b.at || a.name.localeCompare(b.name));
 };

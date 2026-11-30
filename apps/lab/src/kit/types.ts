@@ -26,7 +26,8 @@ export type QuizQuestion = {
  * Rendered at build time as static HTML: no JS on the page for the article.
  */
 export type ArticleBlock =
-  | { kind: "heading"; text: string }
+  /** Plain text, or rich text when a heading names a verified number ("Where 32,768 comes from"). */
+  | { kind: "heading"; text: string | RichText }
   | { kind: "p"; text: RichText }
   /** A credited image by media id (scope "lab" in episode.yaml); shown unmodified, credit underneath. */
   | { kind: "figure"; image: string; alt: string; label?: string }

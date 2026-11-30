@@ -1,0 +1,13 @@
+{
+  "name": "click",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Single crisp hard-cut click, short dry digital interface click, no reverb, no tail",
+  "duration": 0.5,
+  "influence": 0.7,
+  "responseHeaders": {
+    "character-cost": "6",
+    "x-trace-id": "108d5a85873c00605569c94e4d76f913"
+  },
+  "generatedAt": "2026-11-30T22:27:32.526Z"
+}

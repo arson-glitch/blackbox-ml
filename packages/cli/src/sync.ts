@@ -4,7 +4,7 @@ import { buildTimeline, voiceSegments, type EpisodeData, type ResolvedMedia } fr
 import { assetsDir, readLock, readMap } from "./assets";
 import { loadEpisode, type Loaded } from "./load";
 import { episodesDir, repoRoot } from "./paths";
-import { cachedWords, voiceCacheDir } from "./voice";
+import { editedVoice, sourceWords, voiceCacheDir } from "./voice";
 
 const videoDir = join(repoRoot, "video");
 const generatedDir = join(videoDir, "src", "generated");
@@ -17,17 +17,21 @@ const ident = (s: string) => s.replace(/[^A-Za-z0-9]/g, "_");
 
 /** Writes the episode's data JSON and copies its voice (if cached) into the video package. */
 const syncOne = (l: Loaded): { slug: string; scenes: string[]; source: string } => {
-  const words = cachedWords(l);
+  const words = sourceWords(l);
   const timeline = buildTimeline(l.episode, words);
 
   let audio: string | null = null;
   if (words) {
-    const src = join(voiceCacheDir(l), "voice.mp3");
+    // Gapless episodes play the edited take (one file; its timings are the shifted words).
+    const edited = editedVoice(l);
+    const src = edited?.wav ?? join(voiceCacheDir(l), "voice.mp3");
+    const name = edited ? "voice.wav" : "voice.mp3";
     const destDir = join(publicEpisodes, l.slug);
     mkdirSync(destDir, { recursive: true });
-    const dest = join(destDir, "voice.mp3");
-    if (!existsSync(dest) || statSync(dest).size !== statSync(src).size) copyFileSync(src, dest);
-    audio = `episodes/${l.slug}/voice.mp3`;
+    const dest = join(destDir, name);
+    // Size alone can't tell two edits apart: always refresh an edited take.
+    if (edited || !existsSync(dest) || statSync(dest).size !== statSync(src).size) copyFileSync(src, dest);
+    audio = `episodes/${l.slug}/${name}`;
   }
 
   // Media: maps are inlined (pre-projected paths); photos/footage are copied into video/public.

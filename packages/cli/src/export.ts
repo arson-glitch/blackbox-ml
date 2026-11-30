@@ -11,20 +11,20 @@ import { lintEpisode, printIssues } from "./lint";
 import type { Loaded } from "./load";
 import { cacheDir, repoRoot } from "./paths";
 import { syncAll } from "./sync";
-import { cachedWords, voiceCacheDir } from "./voice";
+import { playedVoiceFile, sourceWords } from "./voice";
 
 export const workDir = (slug: string) => join(cacheDir, "export", slug);
 
 /** Mastered episode audio from the cached voice (approved scripts only). */
 export const mixAudio = (l: Loaded) => {
   requireApproval(l);
-  const words = cachedWords(l);
+  const words = sourceWords(l);
   if (!words) throw new Error(`${l.slug}: no narration yet — run \`pnpm bb voice ${l.slug}\``);
   const timeline = buildTimeline(l.episode, words);
   const dir = workDir(l.slug);
   mkdirSync(dir, { recursive: true });
   const file = join(dir, "mix.wav");
-  return { file, timeline, ...mixEpisode(l, timeline, join(voiceCacheDir(l), "voice.mp3"), file, voiceSegments(l.episode, words)) };
+  return { file, timeline, ...mixEpisode(l, timeline, playedVoiceFile(l), file, voiceSegments(l.episode, words)) };
 };
 
 const remotion = (args: string[]) => {

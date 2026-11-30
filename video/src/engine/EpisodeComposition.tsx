@@ -7,6 +7,8 @@ import { HeroStatCounter } from "./layers/HeroStatCounter";
 import { KineticHeadline, type HeadlineWord } from "./layers/KineticHeadline";
 import { SafeZones } from "./layout/SafeZones";
 import { HudOverlay } from "./primitives/TelemetryHUD";
+import { Drift } from "./motion/Drift";
+import { WHIP_FRAMES, WhipLayer, whipDir, type WhipDir } from "./motion/WhipPan";
 import { PRIMITIVE_REGISTRY } from "./registry";
 import { accentAt, defaultPalette } from "./theme/accent";
 import { colors } from "./theme/tokens";
@@ -22,12 +24,27 @@ const Missing: SceneComponent = ({ beat }) => (
   </AbsoluteFill>
 );
 
-const BeatShell: React.FC<{ children: React.ReactNode; fade: boolean }> = ({ children, fade }) => {
+/**
+ * Fast-paced beats (with `enter`) also get: constant drift, and whip-pans in and out.
+ * `whipIn`: this beat arrives by a whip (frames 0..WHIP_FRAMES). `whipOut`: the next beat
+ * whips in at local frame `at`, so this one leaves the same way over the same frames.
+ */
+const BeatShell: React.FC<{
+  children: React.ReactNode;
+  fade: boolean;
+  id: string;
+  drift?: number;
+  whipIn?: WhipDir | null;
+  whipOut?: { dir: WhipDir; at: number } | null;
+}> = ({ children, fade, id, drift, whipIn, whipOut }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const opacity = fade ? interpolate(frame, [0, OVERLAP], [0, 1], { extrapolateRight: "clamp" }) : 1;
   const s = spring({ frame, fps, config: { damping: 20, stiffness: 120 } });
-  return <AbsoluteFill style={{ opacity, transform: `scale(${1.04 - 0.04 * s})` }}>{children}</AbsoluteFill>;
+  let body: React.ReactNode = <AbsoluteFill style={{ opacity, transform: `scale(${1.04 - 0.04 * s})` }}>{drift !== undefined ? <Drift seed={drift}>{children}</Drift> : children}</AbsoluteFill>;
+  if (whipOut && frame >= whipOut.at) body = <WhipLayer id={`${id}-out`} dir={whipOut.dir} f={frame - whipOut.at} phase="out">{body}</WhipLayer>;
+  else if (whipIn && frame <= WHIP_FRAMES) body = <WhipLayer id={`${id}-in`} dir={whipIn} f={frame} phase="in">{body}</WhipLayer>;
+  return <>{body}</>;
 };
 
 export type EpisodeCompositionProps = { slug: string; showSafeZones: boolean };
@@ -68,8 +85,11 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
       {ep.beats.map((beat, i) => {
         const tb = timeline.beats[i];
         const startF = toF(tb.start);
-        const endF = i === ep.beats.length - 1 ? durationInFrames : toF(tb.end);
-        const from = Math.max(0, startF - (i === 0 || beat.cut ? 0 : OVERLAP));
+        // A whip into the next beat keeps this one on screen while it leaves.
+        const nextWhip = i < ep.beats.length - 1 ? whipDir(ep.beats[i + 1]!.enter) : null;
+        const endF = i === ep.beats.length - 1 ? durationInFrames : toF(tb.end) + (nextWhip ? WHIP_FRAMES : 0);
+        const hardIn = i === 0 || (beat.enter ? beat.enter !== "fade" : beat.cut);
+        const from = Math.max(0, startF - (hardIn ? 0 : OVERLAP));
         const beatWords = timeline.words.filter((w) => w.beat === beat.id);
         const firstEmph = beatWords.find((w) => w.emphasis) ?? beatWords[0];
         const ctx: SceneContext = {
@@ -91,7 +111,13 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
         const statFact = stat ? facts[stat.fact] : undefined;
         return (
           <Sequence key={beat.id} from={from} durationInFrames={endF - from} name={beat.id}>
-            <BeatShell fade={i > 0 && !beat.cut}>
+            <BeatShell
+              fade={i > 0 && !hardIn}
+              id={beat.id}
+              drift={beat.enter ? i + 1 : undefined}
+              whipIn={whipDir(beat.enter)}
+              whipOut={nextWhip ? { dir: nextWhip, at: toF(tb.end) - from } : null}
+            >
               <Scene {...ctx} props={beat.scene.props} />
               {beat.hud && beat.scene.name !== "TelemetryHUD" ? <HudOverlay accent={accent} /> : null}
             </BeatShell>

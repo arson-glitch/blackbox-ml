@@ -206,8 +206,16 @@ const run = async (label: string, ctxOpts: BrowserContextOptions, base: string) 
     jsBytes < JS_BUDGET ? ok(`${slug}: ${(jsBytes / 1024).toFixed(1)} KB of JS (budget ${JS_BUDGET / 1024} KB)`) : fail(`${slug}: ${jsBytes} B of JS exceeds budget`);
     await noHorizontalScroll(page, `${slug} intro`);
     await auditDigits(page, `${slug} intro`);
-    // Years are never number-formatted: no "2,004" / "1,945" anywhere on the page.
-    const yearish = (await page.content()).match(/\b(?:1,9|2,0)\d\d\b/g);
+    // Years are never number-formatted: no "2,004" / "1,945" anywhere on the page. Tagged
+    // non-year numbers (a verified 2,048 in a halving chain, a measured result) are not years,
+    // so they're set aside first; untagged text and year facts are still checked.
+    const yearish = (
+      await page.evaluate(() => {
+        const doc = document.documentElement.cloneNode(true) as HTMLElement;
+        doc.querySelectorAll('[data-fact]:not([data-kind="year"]), [data-measured]').forEach((el) => el.remove());
+        return doc.outerHTML;
+      })
+    ).match(/\b(?:1,9|2,0)\d\d\b/g);
     yearish ? fail(`${slug}: year-like number with a thousands separator: ${yearish.join(", ")}`) : ok(`${slug}: no grouped years in the page`);
     await auditSignup(page, slug);
     if (await page.locator(".story").count()) await auditArticle(page, slug);

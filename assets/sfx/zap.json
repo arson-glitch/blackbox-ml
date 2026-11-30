@@ -1,0 +1,13 @@
+{
+  "name": "zap",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Short electric spark zap, a small static discharge crackle, dry",
+  "duration": 0.6,
+  "influence": 0.6,
+  "responseHeaders": {
+    "character-cost": "7",
+    "x-trace-id": "19f5d6c336c62b0c7611fb4401d67a23"
+  },
+  "generatedAt": "2026-11-30T22:27:40.187Z"
+}

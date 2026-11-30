@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { fullScript, sceneMediaRefs, spokenText, stripNames, WORDS_PER_SECOND, wordCount, type Episode } from "@blackbox/schema";
+import { fullScript, headlineTokens, sceneMediaRefs, spokenText, stripNames, WORDS_PER_SECOND, wordCount, type Episode } from "@blackbox/schema";
 import { readLock } from "./assets";
 import type { Loaded } from "./load";
 
@@ -90,6 +90,25 @@ export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
     const lock = readLock(loaded);
     for (const id of Object.keys(ep.media))
       if (!lock[id]) (stage === "export" ? err : warn)(`media.${id}`, "not fetched yet — run `bb assets`");
+  }
+
+  // Fast-paced episodes caption in 1–3 word chunks.
+  if (ep.voiceEdit)
+    for (const b of ep.beats) {
+      const sizes = new Map<number, number>();
+      for (const t of headlineTokens(b)) sizes.set(t.chunk, (sizes.get(t.chunk) ?? 0) + 1);
+      for (const [c, size] of sizes) if (size > 3) warn(`beats.${b.id}`, `caption chunk ${c + 1} has ${size} words (keep chunks to 1–3 words)`);
+    }
+  const grid = ep.voiceEdit?.grid;
+  if (grid) {
+    const idx = grid.beats.map((id) => ep.beats.findIndex((b) => b.id === id));
+    grid.beats.forEach((id, k) => {
+      const b = ep.beats[idx[k]!];
+      if (!b) return err("voiceEdit.grid", `unknown beat "${id}"`);
+      if (headlineTokens(b).length !== 1) err("voiceEdit.grid", `beat "${id}" must be one word`);
+      if (k > 0 && idx[k] !== idx[k - 1]! + 1) err("voiceEdit.grid", `beat "${id}" doesn't follow "${grid.beats[k - 1]}"`);
+      if ((b.leadInSec ?? 0.12) !== 0) warn(`beats.${id}`, "grid beat without leadInSec: 0 — its cut won't land on the grid");
+    });
   }
 
   if (ep.music?.enterAtBeat && !ep.beats.some((b) => b.id === ep.music!.enterAtBeat)) err("music.enterAtBeat", `unknown beat "${ep.music.enterAtBeat}"`);

@@ -1,4 +1,4 @@
-import type { Timeline, VoiceSegment } from "@blackbox/schema";
+import { sfxCues, type SfxName, type Timeline, type VoiceSegment } from "@blackbox/schema";
 import type { Loaded } from "../load";
 import { existsSync } from "node:fs";
 import { musicFile, sfxFile } from "./elevenlabs";
@@ -18,6 +18,29 @@ const peakDb = (file: string) => {
 export const TARGET = { I: -14, TP: -2, LRA: 11 };
 /** SFX peak level relative to the narration's peak (each SFX is peak-normalised first). */
 const SFX_PEAK_DB = -6;
+
+/**
+ * Dense-SFX episodes (cue objects or sfxAuto): per-sound peak level relative to the
+ * narration's peak. Frequent sounds sit low so they never mask a word; the whole SFX bus is
+ * also ducked by the narration, except the big hits that land on cuts.
+ */
+export const SFX_LEVEL_DB: Record<SfxName, number> = {
+  subhit: -6,
+  stamp: -8,
+  whoosh: -12,
+  whip: -10,
+  glitch: -12,
+  click: -14,
+  tick: -12,
+  zap: -14,
+  blip: -14,
+  pop: -20,
+  ticker: -22,
+};
+const SFX_UNDUCKED = new Set<SfxName>(["subhit", "stamp"]);
+
+/** True when an episode uses only plain beat SFX names (the original one-sound-per-cut mix). */
+const legacySfx = (l: Loaded) => !l.episode.sfxAuto && l.episode.beats.every((b) => b.sfx.every((c) => typeof c === "string"));
 
 /**
  * Voice + ducked drone bed + beat SFX → mastered WAV at −14 LUFS / −1 dBTP.
@@ -47,7 +70,8 @@ export const mixEpisode = (l: Loaded, timeline: Timeline, voiceFile: string, out
     voiceIn = "[vjoined]";
   }
   // Narration: gentle broadcast compression (−20 dBFS, 3:1) tames peaks so the master limiter barely works.
-  graph.push(`${voiceIn}${FMT},acompressor=threshold=0.1:ratio=3:attack=8:release=160:knee=4,apad,atrim=0:${D},asplit=2[voice][key]`);
+  const dense = !legacySfx(l);
+  graph.push(`${voiceIn}${FMT},acompressor=threshold=0.1:ratio=3:attack=8:release=160:knee=4,apad,atrim=0:${D},asplit=${dense ? 3 : 2}[voice][key]${dense ? "[key2]" : ""}`);
   const mixIn = ["[voice]"];
   const voicePeak = peakDb(voiceFile);
   let n = 1;
@@ -78,9 +102,44 @@ export const mixEpisode = (l: Loaded, timeline: Timeline, voiceFile: string, out
     n++;
   } else graph.push("[key]anullsink");
 
-  for (const beat of l.episode.beats) {
+  if (dense) {
+    // One input per sound, fanned out with asplit; every cue padded to full length so amix
+    // (which divides by its input count on ffmpeg 4.x) can be compensated exactly.
+    const cues = sfxCues(l.episode, timeline);
+    const names = [...new Set(cues.map((c) => c.name))];
+    const bus: { ducked: string[]; open: string[] } = { ducked: [], open: [] };
+    for (const name of names) {
+      const mine = cues.filter((c) => c.name === name);
+      const file = resolveSfx(name);
+      const gain = voicePeak + SFX_LEVEL_DB[name] - peakDb(file);
+      inputs.push("-i", file);
+      graph.push(`[${n}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,asplit=${mine.length}${mine.map((_, k) => `[${name}${k}]`).join("")}`);
+      mine.forEach((c, k) => {
+        const ms = Math.round(c.at * 1000);
+        const trim = c.durSec ? `atrim=0:${c.durSec.toFixed(3)},afade=t=out:st=${Math.max(0, c.durSec - 0.08).toFixed(3)}:d=0.08,` : "";
+        const label = `[${name}c${k}]`;
+        graph.push(`[${name}${k}]${trim}volume=${(gain + c.gainDb).toFixed(2)}dB,adelay=${ms}|${ms},apad,atrim=0:${D}${label}`);
+        (SFX_UNDUCKED.has(name) ? bus.open : bus.ducked).push(label);
+      });
+      n++;
+    }
+    const sum = (labels: string[], out: string) =>
+      graph.push(labels.length === 1 ? `${labels[0]}anull${out}` : `${labels.join("")}amix=inputs=${labels.length}:duration=first:dropout_transition=0,volume=${labels.length}${out}`);
+    if (bus.ducked.length) {
+      sum(bus.ducked, "[sfxd]");
+      // Light duck under the narration: words always win over the pops and clicks.
+      graph.push(`[sfxd][key2]sidechaincompress=threshold=0.03:ratio=3:attack=5:release=120:makeup=1[sfxducked]`);
+      mixIn.push("[sfxducked]");
+    } else graph.push("[key2]anullsink");
+    if (bus.open.length) {
+      sum(bus.open, "[sfxopen]");
+      mixIn.push("[sfxopen]");
+    }
+  }
+
+  for (const beat of dense ? [] : l.episode.beats) {
     const tb = timeline.beats.find((b) => b.id === beat.id)!;
-    for (const name of beat.sfx) {
+    for (const name of beat.sfx as SfxName[]) {
       // Hits land on the beat cut; whooshes swell into it.
       const lead = name === "whoosh" ? 0.45 : 0;
       const ms = Math.max(0, Math.round((tb.start - lead) * 1000));
@@ -129,9 +188,11 @@ export const mixEpisode = (l: Loaded, timeline: Timeline, voiceFile: string, out
   const final = measure(outWav, TARGET);
   const sources = {
     bed: l.episode.music ? (existsSync(musicFile(l.episode.music.bed)) ? `assets/music/${l.episode.music.bed}.mp3` : `synth:${l.episode.music.bed}`) : "none",
-    sfx: [...new Set(l.episode.beats.flatMap((b) => b.sfx))].map((s) => (existsSync(sfxFile(s)) ? `assets/sfx/${s}.mp3` : `synth:${s}`)),
+    sfx: [...new Set(dense ? sfxCues(l.episode, timeline).map((c) => c.name) : l.episode.beats.flatMap((b) => b.sfx as SfxName[]))].map((s) =>
+      existsSync(sfxFile(s)) ? `assets/sfx/${s}.mp3` : `synth:${s}`,
+    ),
   };
   // Peak reduction the limiter had to apply (≈ how hard we hit it).
   const limiterDb = Math.max(0, Number(pre.input_tp) + gain - (TARGET.TP - 0.6));
-  return { limiterDb: Number(limiterDb.toFixed(1)), premasterI: Number(pre.input_i), integrated: Number(final.input_i), truePeak: Number(final.input_tp), sfxCount: n - 1 - (l.episode.music ? 1 : 0), sources };
+  return { limiterDb: Number(limiterDb.toFixed(1)), premasterI: Number(pre.input_i), integrated: Number(final.input_i), truePeak: Number(final.input_tp), sfxCount: dense ? sfxCues(l.episode, timeline).length : n - 1 - (l.episode.music ? 1 : 0), sources };
 };

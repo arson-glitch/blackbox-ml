@@ -16,5 +16,5 @@ export type PrimitiveName = (typeof PRIMITIVES)[number];
 /** Global layers every episode gets; not referenced per beat. */
 export const GLOBAL_LAYERS = ["KineticHeadline", "Grain", "Vignette", "LightBloom", "PostFX"] as const;
 
-export const SFX = ["whoosh", "subhit", "tick", "glitch"] as const;
+export const SFX = ["whoosh", "subhit", "tick", "glitch", "whip", "click", "pop", "ticker", "stamp", "zap", "blip"] as const;
 export type SfxName = (typeof SFX)[number];

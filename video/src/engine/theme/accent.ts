@@ -9,6 +9,8 @@ export const defaultPalette: Palette = { cool: colors.cool, hot: colors.hot, amb
  * Returns the accent and a 0..1 heat value for other effects.
  */
 export const accentAt = (frame: number, twistFrame: number, palette: Palette = defaultPalette, rampFrames = 12) => {
+  // No twist beat (twistFrame = Infinity): the accent stays cool for the whole episode.
+  if (!Number.isFinite(twistFrame)) return { accent: palette.cool, heat: 0 };
   const heat = interpolate(frame, [twistFrame, twistFrame + rampFrames], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",

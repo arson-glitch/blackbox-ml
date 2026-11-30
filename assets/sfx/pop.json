@@ -1,0 +1,13 @@
+{
+  "name": "pop",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Soft short pop for text appearing on screen, subtle dry bubble pop, clean, no reverb",
+  "duration": 0.5,
+  "influence": 0.7,
+  "responseHeaders": {
+    "character-cost": "6",
+    "x-trace-id": "dfa509e8744c4488ff2bac90b98fe245"
+  },
+  "generatedAt": "2026-11-30T22:27:33.983Z"
+}

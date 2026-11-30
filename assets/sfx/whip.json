@@ -1,0 +1,13 @@
+{
+  "name": "whip",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Very fast whip-pan swish, a short tight burst of air moving left to right, punchy, no tail, clean and modern",
+  "duration": 0.5,
+  "influence": 0.7,
+  "responseHeaders": {
+    "character-cost": "6",
+    "x-trace-id": "5853ef599439d96bff2bac90b98feb0e"
+  },
+  "generatedAt": "2026-11-30T22:27:31.219Z"
+}

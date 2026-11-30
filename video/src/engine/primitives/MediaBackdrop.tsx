@@ -18,6 +18,8 @@ type Props = {
    * otherwise fall under the scrims.
    */
   place?: [number, number];
+  /** With `place`: fill the frame behind the photo with a dark, blurred copy of itself (small or landscape photos). */
+  fill?: boolean;
 };
 
 /** Corner brackets around a rectangle (the engine's lock-on motif, frame-sized). */
@@ -76,6 +78,9 @@ export const MediaBackdrop: React.FC<SceneProps<Props>> = ({ props, media, accen
   return (
     <AbsoluteFill style={{ backgroundColor: colors.base }}>
       <AbsoluteFill style={{ overflow: "hidden" }}>
+        {placed && props.fill && m.type === "photo" ? (
+          <Img src={staticFile(m.src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `${fx * 100}% ${fy * 100}%`, transform: "scale(1.2)", filter: "blur(38px) grayscale(0.7) brightness(0.42)" }} />
+        ) : null}
         {m.type === "photo" ? <Img src={staticFile(m.src)} style={mediaStyle} /> : <Video src={staticFile(m.src)} muted style={mediaStyle} />}
       </AbsoluteFill>
       {/* accent tint, then shadows crushed toward the base colour */}

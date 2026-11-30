@@ -1,0 +1,692 @@
+# Episode 5 — Hidden Systems: the quartz watch, "32,768".
+# Facts from BlackBox Writer's package (package.md §1; every source fetched 2026-11-30, quotes verbatim;
+# NIST PDF ligatures written as plain "fi", superscripts as ¹³ / ¹⁵), approved by the channel owner 30 Nov 23:05.
+# §0 corrections applied:
+#   always "usually 32,768 Hz" · the crystal VIBRATES 32,768 times a second (never "ticks") ·
+#   WARREN Marrison (NIST's history misprints "William") · the Astron was the first quartz wristwatch
+#   SOLD TO THE PUBLIC, never just "first" · Marrison's clock divided by ten, twice — never shown as halving ·
+#   0.26 s/day is NIST's own figure, never rounded.
+# Dropped on purpose: "ticks 32,768 times"; "the Astron was the first quartz watch"; "a few millimetres long";
+# Seiko's "97%" and NIST's "about 99%" share figures; the Commons caption's "hundredth of a second" accuracy.
+# Years are kind: year, so the Lab shows "1927", never "1,927".
+# Fast-pacing test: identical look to EP3/EP4; gapless narration (voiceEdit), 1–3 word captions,
+# a 0.3 s countdown grid, dense SFX. No twist beat: the accent stays cyan (hot only on "32,768 ≠ 1").
+schemaVersion: 1
+slug: 005-quartz-watch
+title: "The crystal that doesn't know what a second is"
+series: Hidden Systems
+
+format:
+  # Gapless take + the credits card. Pacing wins over length (Analyst: no pauses added to reach 40 s).
+  outroSec: 1.5 # fix1: the 145/270 edit runs 38.9 s of speech, total ≥ 40 s, so back to 1.5
+
+voice:
+  provider: elevenlabs
+  voiceId: 9n6dGtreZHvmNb14Y1VO # same voice as Episodes 1–4
+  modelId: eleven_multilingual_v2
+  settings:
+    stability: 0.5
+    similarity_boost: 0.75
+    style: 0.0
+    use_speaker_boost: true
+    speed: 1.0 # 1.15 measured 247 spoken wpm gapless; 0.88 forced the grid to squeeze "Half." 1.36–1.64x. Reviewer: re-voice once at 1.0, accept 200–220 wpm, grid tempo ≤ 1.35
+
+# Gapless: every silence/breath between words cut to 40 ms (90 ms after punctuation); the
+# fifteen countdown words sit on an exact 0.3 s grid (9 frames at 30 fps), "One." holds 0.3 s more.
+voiceEdit:
+  keepGapMs: 145 # fix1: wider kept joins, no breaths back. Most raw joins are already < 85 ms, so 70/140 (231 wpm) and 85/165 (229 wpm) barely moved; 130/240 = 221.7 wpm; 145/270 lands in 200–220 (word joins stay under 150 ms)
+  keepGapAfterPunctMs: 270
+  padMs: 25
+  fadeMs: 5
+  grid:
+    beats: [b19-half1, b20-half2, b21-half3, b22-half4, b23-half5, b24-half6, b25-half7, b26-half8, b27-half9, b28-half10, b29-half11, b30-eight, b31-four, b32-two, b33-one]
+    stepSec: 0.3
+    holdLastSec: 0.3
+    maxTempo: 1.35
+
+music:
+  bed: dark-pulse-01
+  gainDb: -13
+  startOffsetSec: 15.62 # same entry as EP3/EP4
+  enterAtBeat: b02-question # hook is voice + sub-hit only
+  fadeInSec: 0.4
+
+# A soft pop on every caption chunk as it pops on.
+sfxAuto:
+  chunk: pop
+
+caption: caption.md
+
+facts:
+  # ── The crystal ──
+  - id: quartz_freq
+    claim: A quartz watch crystal usually vibrates at 32,768 Hz (NIST; "like most wristwatches").
+    value: 32768
+    unit: Hz
+    spoken: ["32,768"]
+    sources:
+      - title: Timekeeping and clocks FAQs
+        publisher: NIST
+        url: https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs
+        kind: primary
+        quote: "With a quartz clock (like most wristwatches), a piece of quartz crystal is cut and used in an electronic circuit where it vibrates at a certain frequency (usually 32,768 Hz)."
+    verified: true
+    notes: Always "usually". The crystal vibrates; NIST uses "ticks" only for the one-per-second output.
+
+  - id: count_to_second
+    claim: The frequency is counted by dividing it by 32,768, which gives one-second ticks that advance the seconds.
+    sources:
+      - title: Timekeeping and clocks FAQs
+        publisher: NIST
+        url: https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs
+        kind: primary
+        quote: "The frequency is \"counted\" by dividing it by 32,768 to equal one second 'ticks'. The ticks are used to advance the seconds on the clock."
+    verified: true
+
+  - id: divide_accuracy
+    claim: According to NIST, dividing a high frequency down to a low one increases the accuracy.
+    sources:
+      - title: Timekeeping and clocks FAQs
+        publisher: NIST
+        url: https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs
+        kind: primary
+        quote: "By dividing a high frequency down to a low frequency, the accuracy can be increased."
+    verified: true
+
+  - id: drift_offset
+    claim: NIST's example is a frequency that is 0.1 Hz off.
+    value: 0.1
+    unit: Hz
+    sources:
+      - &nist_drift
+        title: Timekeeping and clocks FAQs
+        publisher: NIST
+        url: https://www.nist.gov/pml/time-and-frequency-division/timekeeping-and-clocks-faqs
+        kind: primary
+        quote: "if a half-swing of a pendulum is actually 0.1 Hz off, then the grandfather clock will be off by one second in ten seconds. If the quartz frequency on a watch is 0.1 Hz off, the watch will be off by one second in 327,680 seconds or, roughly, 0.26 seconds per day."
+    verified: true
+
+  - id: drift_watch
+    claim: A watch whose quartz frequency is 0.1 Hz off drifts by roughly 0.26 seconds per day (NIST).
+    value: 0.26
+    unit: s per day
+    sources: [*nist_drift]
+    verified: true
+    notes: NIST's own figure. Never rounded to "a quarter second".
+
+  - id: drift_seconds
+    claim: At 0.1 Hz off, the watch is off by one second in 327,680 seconds (NIST).
+    value: 327680
+    unit: s
+    sources: [*nist_drift]
+    verified: true
+
+  - id: pendulum_window
+    claim: A grandfather clock whose pendulum half-swing is 0.1 Hz off is off by one second in ten seconds (NIST).
+    value: 10
+    unit: s
+    sources: [*nist_drift]
+    verified: true
+
+  - id: divider_stages
+    claim: The GP350 movement ran at 32,768 Hz (2¹⁵ Hz) with a 15-stage CMOS divider circuit, so 15 halvings reach one per second.
+    value: 15
+    unit: stages
+    sources:
+      - &nist_hist_gp350
+        title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "the GP350 that ran at a frequency of 32768 Hz (2¹⁵ Hz) and included a 15-stage CMOS divider circuit."
+    verified: true
+    notes: Arithmetic checked, 32,768 / 2¹⁵ = 1.
+
+  - id: standard_after_gp350
+    claim: By 1972 Girard-Perregaux had introduced the GP350 movement, and 32,768 Hz became the standard for the quartz watch industry (NIST).
+    value: 1972
+    kind: year
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "By 1972, the Swiss watch company Girard-Perregaux had introduced a quartz watch movement called the GP350 … Over 50,000 GP350 movements were sold, and the 32768 Hz frequency became the standard for the quartz watch industry [28]."
+    verified: true
+
+  - id: curie_piezo
+    claim: In 1880 Pierre and Jacques Curie showed that crystals produce a charge when mechanical pressure is applied.
+    value: 1880
+    kind: year
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "While studying pyroelectricity in 1880, brothers Pierre and Jacques Curie demonstrated that crystals would also produce a charge when mechanical pressure was applied."
+    verified: true
+
+  - id: curie_inverse
+    claim: In 1881 the Curies showed the inverse effect, that a charge applied to the crystal makes it strain and change its shape.
+    value: 1881
+    kind: year
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "In 1881, based on a theoretical suggestion by the French mathematician Gabriel Lippman, the Curies demonstrated that piezoelectricity had an inverse effect: if an electrical charge was applied to the crystal, it would physically strain and change its shape."
+    verified: true
+
+  - id: billions_made
+    claim: Billions of quartz oscillators are made every year, for clocks, watches, phones, computers, radios and TVs.
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "Billions of quartz oscillators are manufactured annually for use inside clocks, watches, mobile phones, computers, radios, and televisions."
+    verified: true
+
+  # ── The first quartz clock ──
+  - id: marrison_problem
+    claim: In Marrison's time there was no way to count and display the crystal's vibrations, because the frequency was too high.
+    sources:
+      - title: Warren Marrison
+        publisher: National Inventors Hall of Fame
+        url: https://www.invent.org/inductees/warren-marrison
+        kind: secondary
+        quote: "But, at that time there was no way of counting and displaying the number of vibrations as the frequency was too high."
+    verified: true
+
+  - id: marrison_year
+    claim: In 1927 Warren Marrison divided a quartz crystal's frequency electronically until it could drive a synchronous motor, producing the first quartz crystal clock; that October he and J.W. Horton described it, the first published account of a quartz clock.
+    value: 1927
+    kind: year
+    spoken: ["1927"]
+    sources:
+      - title: Warren Marrison
+        publisher: National Inventors Hall of Fame
+        url: https://www.invent.org/inductees/warren-marrison
+        kind: secondary
+        quote: "In 1927 Marrison succeeded in dividing the frequency electronically until it was low enough to drive a synchronous motor. Although his purpose was to determine the frequency accurately by counting the number of vibrations that occurred in a given time, he had incidentally produced the first quartz crystal clock."
+      - &nist_hist_1927
+        title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "At Bell, he worked on quartz frequency standards with his supervisor and colleague Joseph W. Horton. In October 1927, the two presented a paper where they described two new clocks: one referenced to the 100 Hz frequency of an electric tuning fork, the other to the 50 kHz frequency of a quartz crystal [18]. This was the first published account of a quartz clock"
+    verified: true
+
+  - id: marrison_crystal
+    claim: Marrison and Horton's 1927 quartz clock was referenced to a 50 kHz quartz crystal.
+    value: 50
+    unit: kHz
+    sources:
+      - *nist_hist_1927
+      - title: First quartz clock
+        publisher: Guinness World Records
+        url: https://www.guinnessworldrecords.com/world-records/754830-first-quartz-clock
+        kind: secondary
+        quote: "It is not clear exactly when they made the clock, but it was first shown to the public at an academic conference in October 1927. The clock used a quartz crystal that oscillated at 50,000 Hz"
+    verified: true
+
+  - id: marrison_credit
+    claim: The invention of the quartz clock is generally credited to Warren Marrison of Bell Telephone Laboratories, who worked with Joseph W. Horton.
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "The invention of the quartz clock is generally credited to William Marrison."
+      - title: Warren Marrison
+        publisher: National Inventors Hall of Fame
+        url: https://www.invent.org/inductees/warren-marrison
+        kind: secondary
+        quote: "NIHF Inductee Warren Marrison Invented the Quartz Clock"
+    verified: true
+    notes: NIST's PDF misprints his first name as "William"; NIHF and IEEE/ETHW say Warren (born May 21, 1896, died March 27, 1980). Use Warren.
+
+  - id: marrison_divider
+    claim: Marrison's refined clock used a frequency divider he called a "reducing gear", which divided the frequency twice, each time by a factor of ten (not halving).
+    value: 10
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "a frequency divider that, as Marrison wrote, functioned as a “reducing gear”. The frequency was divided twice, each time by a factor of 10"
+    verified: true
+
+  - id: marrison_accuracy
+    claim: Compared with U.S. Naval Observatory time signals in December 1929 and January 1930, Marrison's clock was accurate to within 0.2 s per day.
+    value: 0.2
+    unit: s per day
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "Marrison compared his clock to U. S. Naval Observatory time signals during December 1929 and January 1930. The clock was accurate to within 0.2 s per day or less"
+    verified: true
+
+  - id: horton_general_radio
+    claim: Horton left Bell Labs for General Radio in 1928; General Radio sold the first commercial quartz clocks.
+    value: 1928
+    kind: year
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "The first commercial quartz clocks were sold by General Radio. Horton had left Bell Labs to join General Radio in 1928, becoming their chief engineer."
+    verified: true
+
+  - id: rack_sized
+    claim: Early quartz clocks were used with quartz frequency standards that often filled large equipment racks.
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "They were intended to be used with quartz frequency standards that often filled large equipment racks."
+    verified: true
+
+  # ── To the wrist ──
+  - id: seven_programs
+    claim: Seven different programs to build a quartz watch were launched between 1955 and 1969.
+    value: 7
+    unit: programs
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "Seven different programs to build a quartz watch were launched between 1955 and 1969 [28]."
+    verified: true
+
+  - id: frei_freq
+    claim: At the CEH, Armin Frei chose 8,192 Hz (2¹³ Hz), a power of two, so 13 binary flip-flop stages reduce it to 1 Hz.
+    value: 8192
+    unit: Hz
+    sources:
+      - &nist_frei
+        title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "To keep the electronics simple, the oscillator frequency had to be a power of two in order to produce a pulse with a period of one second at the end of the divider chain. Frei chose a frequency of 8192 Hz, or 2¹³ Hz. This meant that by using 13 binary flipflop stages, the frequency could be reduced to 1 Hz"
+    verified: true
+
+  - id: frei_stages
+    claim: Frei's 8,192 Hz design used 13 binary flip-flop stages to reach 1 Hz.
+    value: 13
+    unit: stages
+    sources: [*nist_frei]
+    verified: true
+
+  - id: beta1_first
+    claim: The CEH's first Beta 1 prototype was assembled in July 1967 and qualifies as the first quartz watch (NIST).
+    value: 1967
+    kind: year
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "The first Beta 1 prototype was assembled in July 1967 and qualifies as the first quartz watch."
+    verified: true
+
+  - id: astron_sold
+    claim: The Seiko Quartz-Astron 35SQ, introduced in Tokyo on December 25, 1969, was the first quartz wristwatch sold to the public.
+    value: 1969
+    kind: year
+    sources:
+      - &ethw
+        title: "Milestones: Electronic Quartz Wristwatch, 1969"
+        publisher: IEEE (Engineering and Technology History Wiki)
+        url: https://ethw.org/Milestones:Electronic_Quartz_Wristwatch,_1969
+        kind: secondary
+        quote: "After ten years of research and development at Suwa Seikosha, a manufacturing company of Seiko Group, a team of engineers headed by Tsuneya Nakamura produced the first quartz wristwatch to be sold to the public. The Seiko Quartz-Astron 35SQ was introduced in Tokyo on December 25, 1969."
+    verified: true
+    notes: Always "first sold to the public", never just "first" (NIST says the Beta 1 prototype qualifies as the first quartz watch).
+
+  - id: astron_freq
+    claim: The Astron's quartz crystal ran at 8,192 Hz.
+    value: 8192
+    unit: Hz
+    sources:
+      - title: "Milestones: Electronic Quartz Wristwatch, 1969"
+        publisher: IEEE (Engineering and Technology History Wiki)
+        url: https://ethw.org/Milestones:Electronic_Quartz_Wristwatch,_1969
+        kind: secondary
+        quote: "Its quartz crystal oscillates at a rate of 8,192 cycles per second"
+      - &seiko_ieee
+        title: "IEEE Milestone: Quartz Astron 35SQ"
+        publisher: Seiko Museum Ginza
+        url: https://museum.seiko.co.jp/en/seiko_history/milestone/milestone_03/
+        kind: primary
+        quote: "Quartz frequency 8,192HZ (vibration)"
+    verified: true
+
+  - id: astron_stages
+    claim: Like the Beta 1, the Astron used a quartz tuning fork, 13 binary divider stages and a stepping motor to drive its second hand.
+    value: 13
+    unit: stages
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "It used a quartz tuning fork oscillator rather than a bar. Like the Beta 1, it used 13 binary divider stages and a stepping motor to drive its second hand."
+    verified: true
+
+  - id: astron_accuracy
+    claim: The Astron was accurate to within five seconds per month.
+    value: 5
+    unit: s per month
+    sources:
+      - title: "Milestones: Electronic Quartz Wristwatch, 1969"
+        publisher: IEEE (Engineering and Technology History Wiki)
+        url: https://ethw.org/Milestones:Electronic_Quartz_Wristwatch,_1969
+        kind: secondary
+        quote: "It was accurate to within five seconds per month."
+    verified: true
+
+  - id: astron_price
+    claim: The 18-karat gold Astron retailed at $1,250 (450,000 yen).
+    value: 1250
+    unit: USD
+    sources:
+      - title: "Milestones: Electronic Quartz Wristwatch, 1969"
+        publisher: IEEE (Engineering and Technology History Wiki)
+        url: https://ethw.org/Milestones:Electronic_Quartz_Wristwatch,_1969
+        kind: secondary
+        quote: "Within one week of the introduction, 100 18-karat gold watches had been sold, at a retail price of $1,250."
+      - title: "IEEE Milestone: Quartz Astron 35SQ"
+        publisher: Seiko Museum Ginza
+        url: https://museum.seiko.co.jp/en/seiko_history/milestone/milestone_03/
+        kind: primary
+        quote: "Price 450,000 Yen (18K gold-cased)"
+    verified: true
+
+  - id: one_step
+    claim: The Astron advanced its second hand at just one step per second.
+    sources:
+      - title: "IEEE Milestone: Quartz Astron 35SQ"
+        publisher: Seiko Museum Ginza
+        url: https://museum.seiko.co.jp/en/seiko_history/milestone/milestone_03/
+        kind: primary
+        quote: "adopted a method to advance the second hand at just one step per second."
+    verified: true
+
+  - id: tuning_fork_standard
+    claim: According to Seiko, its tuning-fork quartz resonator and open-type step motor are still the standard components of quartz watches made today.
+    sources:
+      - title: "Quartz Astron 35SQ (collection)"
+        publisher: Seiko Museum Ginza
+        url: https://museum.seiko.co.jp/en/collections/watch_latestage/collect020/
+        kind: primary
+        quote: "Seiko’s proprietary tuning fork quartz resonator and open-type step motor are still the standard components of the quartz watches made today."
+    verified: true
+    notes: Seiko's own claim; attribute it.
+
+  - id: everyday_accuracy
+    claim: Today even the least expensive quartz watches are usually accurate to within 0.5 s per day (NIST).
+    value: 0.5
+    unit: s per day
+    sources:
+      - title: "The Evolution of Time Measurement, Part 2: Quartz Clocks (M. A. Lombardi)"
+        publisher: NIST (IEEE Instrumentation & Measurement Magazine, Oct 2011)
+        url: https://tf.nist.gov/general/pdf/2534.pdf
+        kind: primary
+        quote: "Today, even the least expensive quartz watches are usually accurate to within 0.5 s per day"
+    verified: true
+
+media:
+  # CC BY-SA 4.0: frame 0 and the macro shots put text and graphics over it, so those frames are an
+  # adaptation, shared under CC BY-SA 4.0 with credit (caption.md, LICENSES, the Lab credit, the end card).
+  crystal:
+    type: photo
+    query: 32768 Hz quartz crystal resonator
+    file: "File:32768 Hz quartz crystal resonator.jpg" # Mister rf, CC BY-SA 4.0
+    scope: [video, lab]
+    credit: "“32768 Hz quartz crystal resonator” by Mister rf, licensed CC BY-SA 4.0. The video's frames that adapt this photo are shared under CC BY-SA 4.0."
+    adapted: "The video's frames that adapt this photo (the opening frame and the crystal macro shots: text, labels and graphics over it) are shared under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), credit Mister rf."
+
+  fork_inside:
+    type: photo
+    query: quartz crystal tuning fork inside
+    file: "File:Inside QuartzCrystal-Tuningfork.jpg" # Chribbe76, public domain; 640×759, two stacked panels
+    minWidth: 600
+
+  movement:
+    type: photo
+    query: quartz watch movement back
+    file: "File:Armbanduhr Rueckseite.jpg" # Garitzko, public domain
+    scope: [video, lab]
+    credit: "“Armbanduhr Rueckseite” by Garitzko, public domain (released by the author)."
+
+  watch:
+    type: photo
+    query: quartz wristwatch
+    file: "File:Chameri Quartz watch.jpg" # Francis Flinch, CC0; 929×1395
+    minWidth: 900
+
+  marrison_clock:
+    type: photo
+    query: Marrison quartz crystal clock
+    file: "File:Marrisons quartz crystal clock.jpg" # Electronics (McGraw-Hill), May 1931, PD-US-not renewed; 589×521
+    minWidth: 500
+    scope: [video, lab]
+    credit: "“Marrisons quartz crystal clock”, photographer unknown, from Electronics magazine (McGraw-Hill), Vol. 2 No. 5, May 1931, p. 652. Public domain in the US (copyright not renewed)."
+
+  # Lab only and shown UNMODIFIED (resized only). CC BY-SA 4.0: never crop, grade or overlay it, never use it in the video.
+  astron:
+    type: photo
+    query: Seiko Astron
+    file: "File:Seiko Astron.jpg" # Deutsches Uhrenmuseum, CC BY-SA 4.0 (license page checked 2026-11-30); 1200×1563
+    minWidth: 1000
+    scope: [lab]
+    credit: "“Seiko Astron” by Deutsches Uhrenmuseum (Deutsches-uhrenmuseum), licensed CC BY-SA 4.0."
+
+beats:
+  - id: b01-hook
+    text: "How does | a crystal"
+    captionInstant: true # frame 0 is fully legible: big number, claim line and the first chunk
+    scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: hook } }
+    sfx: [subhit]
+    direction: 'FRAME 0 — Mister rf''s macro, huge 32,768 + "A quartz watch crystal usually vibrates 32,768 times a second." on a dark plate, on from frame 0. Drift from frame 0; 2.5D "TINE" labels on the fork. No music yet.'
+
+  - id: b02-question
+    text: "know what | a *second* is?"
+    enter: cut
+    scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: pushin } }
+    sfx: [click]
+    direction: 'Fast spring push-in on the tines; 2.5D QUARTZ / TUNING FORK labels tracking the photo; the number shrinks to the corner. Music enters.'
+
+  - id: b03-doesnt
+    text: "*It doesn't.*"
+    enter: cut
+    scene: { kind: custom, name: TextCard, props: { kind: black } }
+    sfx: [subhit]
+    direction: 'Hard cut to black, one beat, slow zoom on the card.'
+
+  - id: b04-wrist
+    text: "This is | the quartz | inside a watch."
+    enter: whip-left
+    scene: { kind: custom, name: WatchPhoto, props: { media: watch, phase: wrist } }
+    sfx: [whip]
+    direction: 'Chameri (CC0) whips in; slow pan; a cyan ring glows over the case mid-beat.'
+
+  - id: b05-fork
+    text: "Cut like | a tiny | *tuning fork*."
+    facts: [tuning_fork_standard]
+    enter: cut
+    scene: { kind: custom, name: ForkTrace, props: { media: fork_inside } }
+    sfx: [click]
+    direction: 'Chribbe76 (PD) panel placed over its own blur; the fork outline traces on with glow; TUNING FORK tag on the emphasis.'
+
+  - id: b06-count
+    text: "It *usually* | vibrates | *32,768*"
+    facts: [quartz_freq, count_to_second]
+    enter: cut
+    scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: count } }
+    stat: { fact: quartz_freq, label: per second, sourceLine: "NIST · usually" }
+    sfx: [click, { name: ticker, at: emphasis, durSec: 1.0 }]
+    direction: 'Match cut — the corner number flies to centre as the counter spins 0 → 32,768; dense-tick bar vs one fat tick within a second.'
+
+  - id: b07-usually
+    text: "times | a second."
+    enter: cut
+    scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: usually } }
+    sfx: [tick]
+    direction: 'Counter locks; "usually · NIST" underline draws in; comparison bars hold, drifting.'
+
+  - id: b08-squeeze
+    text: "Squeeze quartz, | you get | a *charge*."
+    facts: [curie_piezo]
+    enter: whip-up
+    scene: { kind: custom, name: PiezoDiagram, props: { mode: squeeze } }
+    sfx: [whip, { name: zap, at: emphasis }]
+    direction: 'ILLUSTRATION — clamps squeeze a crystal block, +/− sparks fly with glow.'
+
+  - id: b09-bend
+    text: "Charge it, | it *changes shape*."
+    facts: [curie_inverse]
+    enter: cut
+    scene: { kind: custom, name: PiezoDiagram, props: { mode: bend } }
+    sfx: [click, { name: zap, at: emphasis }]
+    direction: 'ILLUSTRATION — sparks flow in, the block flexes.'
+
+  - id: b10-circuit
+    text: "So a circuit | keeps it | vibrating."
+    enter: whip-right
+    scene: { kind: custom, name: Movement, props: { media: movement, phase: loop } }
+    sfx: [whip]
+    direction: 'Garitzko (PD) — zoom to the crystal can; the can outline morphs into the circuit loop; frantic dash lines run round it.'
+
+  - id: b11-beat
+    text: "*One steady beat.*"
+    enter: cut
+    scene: { kind: custom, name: SineBeat }
+    sfx: [click]
+    direction: 'Match cut — the loop unrolls into a flat, steady sine wave.'
+
+  - id: b12-toofast
+    text: "Way too fast"
+    enter: cut
+    scene: { kind: custom, name: WatchPhoto, props: { media: watch, phase: hand } }
+    sfx: [click]
+    direction: 'Second-hand close-up (Chameri), slow rotate drift.'
+
+  - id: b13-wall
+    text: "for a | *second hand*."
+    facts: [quartz_freq, marrison_problem]
+    enter: cut
+    scene: { kind: custom, name: WatchPhoto, props: { media: watch, phase: blur } }
+    sfx: [glitch]
+    direction: 'Blur arrows bury the hand; "32,768 ≠ 1" in hot.'
+
+  - id: b14-bell
+    text: "At *Bell Labs*, | Warren Marrison"
+    facts: [marrison_credit]
+    enter: whip-up
+    scene: { kind: custom, name: MarrisonClock, props: { media: marrison_clock, phase: bell } }
+    sfx: [whip]
+    direction: 'Marrison''s clock (Electronics, 1931, PD) placed over its blur, slow push; BELL LABS.'
+
+  - id: b15-names
+    text: "and J.W. Horton | hit that wall"
+    facts: [marrison_credit]
+    enter: cut
+    scene: { kind: custom, name: MarrisonClock, props: { media: marrison_clock, phase: names } }
+    sfx: [click]
+    direction: 'Lower third "Warren Marrison & J.W. Horton"; pan across the clock.'
+
+  - id: b16-stamp
+    text: "with the first | quartz clock | in *1927*."
+    facts: [marrison_year, rack_sized]
+    enter: cut
+    scene: { kind: custom, name: MarrisonClock, props: { media: marrison_clock, phase: stamp } }
+    sfx: [click, { name: stamp, at: emphasis }]
+    direction: 'The 1927 · FIRST QUARTZ CLOCK stamp slams on; rack → wrist comparison (no numbers).'
+
+  - id: b17-question
+    text: "How do you | get down | to *one*?"
+    facts: [quartz_freq]
+    enter: whip-left
+    scene: { kind: custom, name: BigNumber, props: { phase: question } }
+    sfx: [whip]
+    direction: 'Big 32,768 → 1 with a pulsing "?"; dense-tick vs one-tick bars.'
+
+  - id: b18-reveal
+    text: "*You halve it.* | *Fifteen times.*"
+    facts: [divider_stages, count_to_second]
+    enter: cut
+    scene: { kind: custom, name: BigNumber, props: { phase: reveal } }
+    sfx: [subhit]
+    direction: 'REVEAL — "÷2 × 15" slams in; the 15-box divider strip draws; dash flow starts frantic at box 1.'
+
+  - { id: b19-half1, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 1 } }, sfx: [click, tick] }
+  - { id: b20-half2, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 2 } }, sfx: [click, tick] }
+  - { id: b21-half3, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 3 } }, sfx: [click, tick] }
+  - { id: b22-half4, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 4 } }, sfx: [click, tick] }
+  - { id: b23-half5, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 5 } }, sfx: [click, tick] }
+  - { id: b24-half6, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 6 } }, sfx: [click, tick] }
+  - { id: b25-half7, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 7 } }, sfx: [click, tick] }
+  - { id: b26-half8, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 8 } }, sfx: [click, tick] }
+  - { id: b27-half9, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 9 } }, sfx: [click, tick] }
+  - { id: b28-half10, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 10 } }, sfx: [click, tick] }
+  - { id: b29-half11, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 11 } }, sfx: [click, tick] }
+  - { id: b30-eight, text: "Eight.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 12 } }, sfx: [click, tick] }
+  - { id: b31-four, text: "Four.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 13 } }, sfx: [click, tick] }
+  - { id: b32-two, text: "Two.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 14 } }, sfx: [click, tick] }
+  - { id: b33-one, text: "One.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 15 } }, sfx: [click, tick, blip] }
+
+  - id: b34-pulse
+    text: "One pulse. | One step"
+    facts: [one_step]
+    enter: cut
+    scene: { kind: custom, name: WatchPhoto, props: { media: watch, phase: step } }
+    sfx: [click, { name: tick, at: emphasis }]
+    direction: 'Match cut — the "1" turns into the second hand, which jumps exactly one step. "1 PULSE = 1 STEP".'
+
+  - id: b35-motor
+    text: "of the | second hand."
+    facts: [one_step, tuning_fork_standard]
+    enter: whip-right
+    scene: { kind: custom, name: Movement, props: { media: movement, phase: motor } }
+    sfx: [whip]
+    direction: 'Garitzko — dash speed lines crystal → chip → coil, frantic near the crystal, stepping down to one pulse per second at the coil (glow).'
+
+  - id: b36-nist
+    text: "*NIST* says | dividing down | like this"
+    facts: [divide_accuracy]
+    enter: cut
+    scene: { kind: custom, name: TextCard, props: { kind: source } }
+    sfx: [click]
+    direction: 'Source card — "NIST: dividing down = more accurate".'
+
+  - id: b37-drift
+    text: "boosts *accuracy*."
+    facts: [drift_offset, drift_watch, pendulum_window]
+    enter: cut
+    scene: { kind: custom, name: DriftBars }
+    sfx: [click]
+    direction: 'Two drift bars — pendulum 1 s / 10 s racing vs watch about 0.26 s a day barely moving (scales illustrative).'
+
+  - id: b38-never
+    text: "The crystal | *never knew* | what a | second was."
+    enter: whip-down
+    scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: never } }
+    sfx: [whip]
+    direction: 'Back to the frame-0 macro, slow drift; 2.5D label "IT NEVER KNEW".'
+
+  - id: b39-end
+    text: "The chip | just counts | to *32,768*."
+    facts: [quartz_freq]
+    enter: cut
+    scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: end } }
+    sfx: [click, { name: ticker, at: 0.25, durSec: 1.2 }]
+    direction: 'Counter rolls 1 → 32,768 under the macro; BlackBox mark + credits card; last frames return to the frame-0 composition for the loop.'

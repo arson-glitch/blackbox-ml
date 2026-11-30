@@ -1,0 +1,13 @@
+{
+  "name": "blip",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Single soft electronic blip, clean sine ping, short, no reverb",
+  "duration": 0.5,
+  "influence": 0.7,
+  "responseHeaders": {
+    "character-cost": "6",
+    "x-trace-id": "91e9c85d68d0bc5bf93f9a9f7528e20e"
+  },
+  "generatedAt": "2026-11-30T22:27:41.646Z"
+}

@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { LockEntry, Media, ResolvedMap } from "@blackbox/schema";
+import { buildTimeline, sfxCues, type LockEntry, type Media, type ResolvedMap } from "@blackbox/schema";
+import { SFX as SFX_LIBRARY } from "../audio/library";
+import { repoRoot } from "../paths";
 import type { Loaded } from "../load";
 import { importDvids } from "./dvids";
 import { download } from "./http";
@@ -21,7 +23,7 @@ const MAP_BUILDER_VERSION = 3;
 /** Only what changes the fetched file: scope and credit are display rules, so editing them never re-downloads. */
 const specHash = (m: Media) =>
   createHash("sha256")
-    .update(JSON.stringify(m.type === "map" ? { m, v: MAP_BUILDER_VERSION } : (({ scope: _s, credit: _c, ...rest }) => rest)(m)))
+    .update(JSON.stringify(m.type === "map" ? { m, v: MAP_BUILDER_VERSION } : (({ scope: _s, credit: _c, adapted: _a, ...rest }) => rest)(m)))
     .digest("hex")
     .slice(0, 16);
 
@@ -41,6 +43,22 @@ const writeLicenses = (l: Loaded, lock: Lock) => {
     } else {
       lines.push(
         `- **${id}** (${e.type}) — "${e.title}" by ${e.author}. ${e.license}${e.licenseUrl ? ` (${e.licenseUrl})` : ""}. Source: ${e.sourceUrl} via ${e.provider}.`,
+      );
+      const spec = l.episode.media[id];
+      if (spec && spec.type !== "map" && spec.adapted) lines.push(`  - Adapted in the video: ${spec.adapted}`);
+    }
+  }
+  // Sound effects: every library sound the episode's mix uses, with its provenance.
+  const names = [...new Set(sfxCues(l.episode, buildTimeline(l.episode, null)).map((c) => c.name))].sort();
+  if (names.length) {
+    lines.push("", "## Sound effects", "");
+    for (const name of names) {
+      const prov = join(repoRoot, "assets", "sfx", `${name}.json`);
+      const spec = SFX_LIBRARY[name];
+      lines.push(
+        existsSync(prov) && spec
+          ? `- **${name}** — generated with ElevenLabs Sound Effects (/v1/sound-generation) from the prompt "${spec.text}". Provenance: assets/sfx/${name}.json.`
+          : `- **${name}** — synthesised in-repo with ffmpeg (packages/cli/src/audio/synth.ts), original.`,
       );
     }
   }

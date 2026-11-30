@@ -9,5 +9,6 @@
     "types": ["node"],
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "../schema/src"]
+  "include": ["src", "../schema/src"],
+  "exclude": ["../schema/src/**/*.test.ts"]
 }

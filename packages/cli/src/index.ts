@@ -5,7 +5,7 @@ import { approvalHash, approvalState, readApproval, writeApproval } from "./appr
 import { EpisodeError, loadEpisode } from "./load";
 import { lintEpisode, printIssues, summary } from "./lint";
 import { syncAll } from "./sync";
-import { generateVoice } from "./voice";
+import { editedVoice, generateVoice, spokenWordCount } from "./voice";
 import { fetchAssets } from "./assets";
 import { findCandidates } from "./assets/providers";
 import { exportEpisode, mixAudio } from "./export";
@@ -154,10 +154,22 @@ const main = async () => {
       console.log(`✓ BlackBox Lab: ${slug} added to the hub (${lab.hasLesson ? "lesson ready" : "lesson coming soon"}) — commit + push apps/lab to publish`);
       return 0;
     }
-    case "voice":
-      await generateVoice(loadEpisode(slug), rest.includes("--force"));
+    case "voice": {
+      const l = loadEpisode(slug);
+      await generateVoice(l, rest.includes("--force"));
+      const e = editedVoice(l);
+      if (e) {
+        const st = e.plan.stats;
+        const spoken = spokenWordCount(fullScript(l.episode));
+        console.log(`${e.cached ? "✓ cached" : "✓ rendered"} gapless edit → ${e.wav}`);
+        console.log(`  take ${st.originalSec.toFixed(2)} s → ${st.editedSec.toFixed(2)} s of speech (${st.removedSec.toFixed(2)} s of gaps and breaths cut; file ${e.plan.duration.toFixed(2)} s)`);
+        console.log(`  pace: ${spoken} spoken words / ${st.editedSec.toFixed(2)} s = ${((spoken / st.editedSec) * 60).toFixed(1)} wpm · ${st.words} written / ${st.editedSec.toFixed(2)} s = ${st.wpm.toFixed(1)} wpm`);
+        if (st.gridDeviation.length)
+          console.log(`  grid: ${st.gridDeviation.length} words, max deviation ${(Math.max(...st.gridDeviation.map(Math.abs)) * 1000).toFixed(3)} ms, tempos ${st.gridTempos.map((t) => t.toFixed(2)).join(" ")}`);
+      }
       syncAll();
       return 0;
+    }
     default:
       console.log(USAGE);
       return 1;

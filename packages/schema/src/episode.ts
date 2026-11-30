@@ -67,6 +67,25 @@ export const StatRef = z.object({
   scale: z.number().min(0.5).max(2).default(1),
 });
 
+/** Where a beat SFX lands. Plain names keep the original behaviour (on the cut). */
+export const SfxCue = z
+  .object({
+    name: z.enum(SFX),
+    /**
+     * "start" = the beat's cut (default) · "emphasis" = its first emphasised word ·
+     * "words" = every spoken word · "end" = the beat's end · a number = seconds after the cut.
+     */
+    at: z.union([z.enum(["start", "emphasis", "words", "end"]), z.number().min(0)]).default("start"),
+    /** Play only this much of the sound (seconds); default = the whole file. */
+    durSec: z.number().positive().optional(),
+    /** Level trim on top of the library level, dB. */
+    gainDb: z.number().min(-30).max(12).default(0),
+  })
+  .strict();
+
+/** How a beat's visuals arrive. "cut"/"fade" match the old `cut` flag; whips slide in from that side with motion blur. */
+export const BEAT_ENTER = ["cut", "fade", "whip-left", "whip-right", "whip-up", "whip-down"] as const;
+
 export const Beat = z.object({
   id: z.string().regex(/^b\d{2}(-[a-z0-9-]+)?$/, "expected b01-name"),
   /**
@@ -84,7 +103,14 @@ export const Beat = z.object({
   scene: SceneRef,
   stat: StatRef.optional(),
   hud: z.boolean().default(false),
-  sfx: z.array(z.enum(SFX)).default([]),
+  sfx: z.array(z.union([z.enum(SFX), SfxCue])).default([]),
+  /** Visual entrance (overrides `cut`). Whips are visual only: not in the approval hash. */
+  enter: z.enum(BEAT_ENTER).optional(),
+  /**
+   * Seconds the beat's visuals start before its first word (default 0.12). 0 puts the cut
+   * exactly on the word, e.g. a countdown on a fixed grid. Visual only.
+   */
+  leadInSec: z.number().min(0).max(0.5).optional(),
   /**
    * Silence inserted before this beat's first word, in seconds (timing only: the
    * narration text, and so the approval, is unchanged). Lets a line breathe.
@@ -143,6 +169,11 @@ export const PhotoMedia = z.object({
   scope: z.array(z.enum(["video", "lab"])).min(1).default(["video"]),
   /** Exact credit line to show with the image on the Lab (overrides the generated one there). */
   credit: z.string().optional(),
+  /**
+   * The video adapts this image (text or graphics over it). Written under the asset in
+   * LICENSES.md, e.g. a share-alike notice for the adapted frames. Display rule only.
+   */
+  adapted: z.string().optional(),
 });
 
 /** Real video clip (muted b-roll). */
@@ -212,6 +243,47 @@ export const Episode = z
         fadeInSec: z.number().min(0).max(5).default(0.4),
       })
       .optional(),
+    /**
+     * Gapless narration: a deterministic edit of the TTS take (cached next to it) that cuts
+     * the silences and breaths between words down to a fixed gap, shifting the word timings
+     * with it, and can lay single-word beats on a fixed time grid. Timing only: not part of
+     * the approval hash or the TTS cache key (the words and the voice are unchanged).
+     */
+    voiceEdit: z
+      .object({
+        /** Gap kept between words, ms. */
+        keepGapMs: z.number().min(0).max(400).default(40),
+        /** Gap kept after a word ending in . , ? ! : or ; (ms). */
+        keepGapAfterPunctMs: z.number().min(0).max(600).default(90),
+        /** Audio kept either side of a cut so consonants aren't clipped (ms; never more than half the kept gap). */
+        padMs: z.number().min(0).max(80).default(25),
+        /** Fade in/out at every splice (ms). */
+        fadeMs: z.number().min(0).max(20).default(5),
+        /** One-word beats placed exactly `stepSec` apart (each word starts on the grid). */
+        grid: z
+          .object({
+            beats: z.array(z.string()).min(2),
+            stepSec: z.number().min(0.15).max(2),
+            /** Extra hold after the last grid word, on top of its own step (s). */
+            holdLastSec: z.number().min(0).max(2).default(0.3),
+            /** A word longer than its slot is sped up (pitch kept) by at most this factor. */
+            maxTempo: z.number().min(1).max(2).default(1.35),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
+    /** Automatic SFX: `chunk` plays on every caption chunk as it pops on. Visual-timing only. */
+    sfxAuto: z
+      .object({
+        chunk: z.enum(SFX).optional(),
+        gainDb: z.number().min(-30).max(12).default(0),
+        /** Skip the pop on a beat's first chunk (the cut already has a sound). */
+        skipBeatStart: z.boolean().default(false),
+      })
+      .strict()
+      .optional(),
     /** Cover frame for export (defaults to just before the end of the first beat). */
     cover: z.object({ frame: z.number().int().min(0) }).optional(),
     /** Long storytelling caption, relative to the episode folder. Part of the approval hash. */
@@ -233,3 +305,6 @@ export type Beat = z.infer<typeof Beat>;
 export type Fact = z.infer<typeof Fact>;
 export type SceneRef = z.infer<typeof SceneRef>;
 export type StatRef = z.infer<typeof StatRef>;
+export type SfxCue = z.infer<typeof SfxCue>;
+export type BeatEnter = (typeof BEAT_ENTER)[number];
+export type VoiceEdit = NonNullable<Episode["voiceEdit"]>;

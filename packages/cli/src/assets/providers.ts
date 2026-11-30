@@ -23,7 +23,13 @@ type Spec = Omit<PhotoMedia, "type">;
 /** Licences safe for a monetised channel with attribution: PD, CC0, CC BY, CC BY-SA. No NC / ND. */
 const allowedLicense = (l: string) => /^(cc0|public domain|pd\b|pd-|cc[- ]by(-sa)?[- ]\d)/i.test(l.trim()) && !/\b(nc|nd)\b/i.test(l);
 
-const stripHtml = (s = "") => s.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+/** Text of a Commons metadata field: hidden spans (e.g. a duplicated "Unknown author") dropped, tags removed. */
+const stripHtml = (s = "") =>
+  s
+    .replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 type WikiPage = {
   title: string;

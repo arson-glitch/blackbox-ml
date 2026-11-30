@@ -12,7 +12,13 @@ export const plain = (t: RichText) => t.map((p) => (typeof p === "string" ? p : 
 
 /** A verified number. data-fact lets the DOM audit trace it back to episode.yaml. */
 export const Fact = ({ of }: { of: FactRef }) => (
-  <span class="num fact" data-fact={of.id} data-derived={of.factor !== undefined ? "distractor" : undefined} title={of.factor === undefined ? of.fact.claim : undefined}>
+  <span
+    class="num fact"
+    data-fact={of.id}
+    data-kind={of.fact.kind === "year" ? "year" : undefined}
+    data-derived={of.factor !== undefined ? (of.derived ? "derived" : "distractor") : undefined}
+    title={of.factor === undefined || of.derived ? of.fact.claim : undefined}
+  >
     {formatFact(of)}
   </span>
 );

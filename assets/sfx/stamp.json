@@ -1,0 +1,13 @@
+{
+  "name": "stamp",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Heavy rubber stamp slammed onto paper on a wooden desk, one dry thud",
+  "duration": 0.6,
+  "influence": 0.6,
+  "responseHeaders": {
+    "character-cost": "7",
+    "x-trace-id": "18bd0b8e28a4740a5569c94e4d76fc37"
+  },
+  "generatedAt": "2026-11-30T22:27:38.846Z"
+}

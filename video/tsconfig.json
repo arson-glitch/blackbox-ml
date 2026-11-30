@@ -8,8 +8,20 @@
     "skipLibCheck": true,
     "noEmit": true,
     "resolveJsonModule": true,
-    "lib": ["DOM", "ES2022"],
-    "paths": { "@engine": ["./src/engine/index.ts"] }
+    "lib": [
+      "DOM",
+      "ES2022"
+    ],
+    "paths": {
+      "@engine": [
+        "./src/engine/index.ts"
+      ]
+    }
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/**/*.test.ts"
+  ]
 }

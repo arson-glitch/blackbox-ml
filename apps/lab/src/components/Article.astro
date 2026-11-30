@@ -24,7 +24,7 @@ const licenseLabel = (img: LabImage) => (img.licenseUrl ? `${img.license} licens
   <h2 id="story-h" class="story__title">{article.title}</h2>
   {
     article.blocks.map((b) => {
-      if (b.kind === "heading") return <h3 class="story__h">{b.text}</h3>;
+      if (b.kind === "heading") return <h3 class="story__h">{typeof b.text === "string" ? b.text : <Text t={b.text} />}</h3>;
       if (b.kind === "p")
         return (
           <p>

@@ -266,11 +266,11 @@ export const lintLab = (): Issue[] => {
             if (s !== null && DIGIT.test(s)) flag(n, name, s);
           }
           // 5. Fact references must name a verified fact of THIS episode.
-          if ((name === "ref" || name === "wrong") && n.arguments[0] && ts.isStringLiteral(n.arguments[0])) {
+          if ((name === "ref" || name === "wrong" || name === "derived") && n.arguments[0] && ts.isStringLiteral(n.arguments[0])) {
             const id = n.arguments[0].text;
             if (!known.has(id)) err(at(n), `unknown fact "${id}" (not in episodes/${slug}/episode.yaml)`);
             else if (!verified.has(id)) err(at(n), `fact "${id}" is not verified: true — it cannot be shown in a lesson`);
-            else if (name === "wrong" && !withValue.has(id)) err(at(n), `fact "${id}" has no numeric value to derive a distractor from`);
+            else if ((name === "wrong" || name === "derived") && !withValue.has(id)) err(at(n), `fact "${id}" has no numeric value to derive a number from`);
           }
         }
         // 6. Quiz copy: every literal chunk of quiz text (q`…` and plain strings) must be digit-free.

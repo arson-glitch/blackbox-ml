@@ -1,0 +1,13 @@
+{
+  "name": "ticker",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Fast mechanical counter ticking, rapid rolling digit clicks of a spinning odometer, steady and dry, no music",
+  "duration": 3,
+  "influence": 0.6,
+  "responseHeaders": {
+    "character-cost": "33",
+    "x-trace-id": "3a01de4caf641cfc5569c94e4d76fbab"
+  },
+  "generatedAt": "2026-11-30T22:27:36.163Z"
+}

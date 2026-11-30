@@ -880,3 +880,212 @@ const images = ("IMAGES" in ep ? ep.IMAGES : {}) as Record<string, LabImage>;
     }
   }
 </style>
+
+<style is:global>
+  /* ── Episode 5: the halving machine ── */
+  .hm__view {
+    padding: 8px;
+  }
+  .hm__canvas {
+    display: block;
+    width: 100%;
+    height: clamp(180px, 30vw, 300px);
+    border-radius: var(--r-control);
+  }
+  .hm__tags {
+    position: absolute;
+    inset: 14px 16px auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font: 500 11px/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--haze);
+    pointer-events: none;
+  }
+  .hm__tags span:last-child {
+    padding-left: 30%;
+  }
+  .hm__illustrative {
+    margin: 6px 0 0;
+    font-size: 13px;
+  }
+  .hm__chain {
+    margin-top: 14px;
+  }
+  .hm__chain .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 8px;
+  }
+  .hm__boxes {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  @media (min-width: 900px) {
+    .hm__boxes {
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    }
+  }
+  .hm__boxes--ten {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hm__box {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 7px 4px 6px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-control);
+    background: var(--obsidian);
+    color: var(--haze);
+    text-align: center;
+    min-width: 0;
+  }
+  .hm__box.is-on {
+    border-color: var(--cool);
+    background: rgba(63, 224, 255, 0.07);
+    color: var(--signal);
+  }
+  .hm__led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(141, 149, 163, 0.35);
+  }
+  .hm__led.is-lit {
+    background: var(--cool);
+    box-shadow: 0 0 8px var(--cool);
+  }
+  .hm__led.is-glow {
+    background: var(--cool);
+    box-shadow: 0 0 6px var(--cool), 0 0 14px rgba(63, 224, 255, 0.6);
+  }
+  .hm__kind {
+    font: 500 10px/1.2 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .hm__hz {
+    font: 600 11px/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .hm__controls h2 .cool {
+    color: var(--cool);
+  }
+  .hm__count,
+  .hm__out {
+    margin: 4px 0;
+  }
+  .hm__count .measured {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .hm .btn[aria-pressed="true"] {
+    border-color: var(--cool);
+    background: rgba(63, 224, 255, 0.12);
+  }
+  .hm-slider {
+    margin: 8px 0 6px;
+  }
+  .hm-slider label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .hm-slider__val {
+    font: 700 15px/1.4 var(--mono);
+    color: var(--cool);
+  }
+  .hm-slider input[type="range"] {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--cool);
+    touch-action: pan-y;
+  }
+  .hm__presets {
+    display: grid;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  .hm__presets .btn {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 15px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .hm__more {
+    margin: 6px 0 4px;
+    border-top: 1px solid var(--rule);
+    padding-top: 6px;
+  }
+  .hm__more summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .hm__drift {
+    margin: 6px 0;
+  }
+  .hm__badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border: 1px solid var(--cool);
+    border-radius: var(--r-control);
+    font-size: 13px;
+    color: var(--cool);
+  }
+  .hm__bars {
+    display: grid;
+    gap: 4px;
+    margin: 8px 0;
+  }
+  .hm__bars .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .hm__bar {
+    height: 8px;
+    background: var(--graphite);
+    border-radius: var(--r-control);
+    overflow: hidden;
+  }
+  .hm__bar span {
+    display: block;
+    height: 100%;
+    background: var(--cool);
+    transition: width 0.3s;
+  }
+  .hm__bar--hot span {
+    background: var(--hot);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hm__bar span {
+      transition: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .hm__view {
+      padding: 6px;
+    }
+    .hm__canvas {
+      height: 170px;
+    }
+    .hm__hz {
+      font-size: 10px;
+    }
+  }
+</style>

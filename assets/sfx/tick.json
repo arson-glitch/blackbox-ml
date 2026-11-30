@@ -1,0 +1,13 @@
+{
+  "name": "tick",
+  "provider": "elevenlabs",
+  "endpoint": "/v1/sound-generation",
+  "text": "Single clean quartz watch second-hand tick, a crisp tiny mechanical click, dry",
+  "duration": 0.5,
+  "influence": 0.7,
+  "responseHeaders": {
+    "character-cost": "6",
+    "x-trace-id": "f04016df565e3c567611fb4401d67d25"
+  },
+  "generatedAt": "2026-11-30T22:27:37.468Z"
+}

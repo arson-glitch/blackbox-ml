@@ -14,6 +14,11 @@
       "slug": "003-ghost-army",
       "publishedAt": "2026-11-29",
       "cover": "episodes/003-ghost-army/cover.jpg"
+    },
+    {
+      "slug": "004-taipei-101",
+      "publishedAt": "2026-11-30",
+      "cover": "episodes/004-taipei-101/cover.jpg"
     }
   ]
 }

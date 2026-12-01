@@ -255,6 +255,12 @@ export const Episode = z
         keepGapMs: z.number().min(0).max(400).default(40),
         /** Gap kept after a word ending in . , ? ! : or ; (ms). */
         keepGapAfterPunctMs: z.number().min(0).max(600).default(90),
+        /**
+         * Gap kept after a sentence end (. ? !), ms. Like every keep it's a cap: a shorter gap in
+         * the take stays as it is. Defaults to keepGapAfterPunctMs (so commas and sentence ends
+         * are treated alike unless this is set).
+         */
+        keepGapAfterSentenceMs: z.number().min(0).max(1000).optional(),
         /** Audio kept either side of a cut so consonants aren't clipped (ms; never more than half the kept gap). */
         padMs: z.number().min(0).max(80).default(25),
         /** Fade in/out at every splice (ms). */
@@ -278,6 +284,8 @@ export const Episode = z
     sfxAuto: z
       .object({
         chunk: z.enum(SFX).optional(),
+        /** A sound on each bracket-highlighted (*emphasis*) phrase as it pops on (lighter than every chunk). */
+        emphasis: z.enum(SFX).optional(),
         gainDb: z.number().min(-30).max(12).default(0),
         /** Skip the pop on a beat's first chunk (the cut already has a sound). */
         skipBeatStart: z.boolean().default(false),

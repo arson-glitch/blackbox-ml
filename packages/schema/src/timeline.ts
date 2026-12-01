@@ -197,5 +197,21 @@ export const sfxCues = (ep: Episode, tl: Timeline): SfxCuePlaced[] => {
       out.push({ name: auto.chunk, at: snap(w.start), gainDb: auto.gainDb, beat: w.beat });
     }
   }
-  return out.sort((a, b) => a.at - b.at || a.name.localeCompare(b.name));
+  if (auto?.emphasis) {
+    // One sound per emphasised phrase, on its first word.
+    const seen = new Set<string>();
+    for (const w of tl.words) {
+      if (!w.emphasis || seen.has(`${w.beat}:${w.emphasis}`)) continue;
+      seen.add(`${w.beat}:${w.emphasis}`);
+      out.push({ name: auto.emphasis, at: snap(w.start), gainDb: auto.gainDb, beat: w.beat });
+    }
+  }
+  // Never two sounds on the same frame: keep the most important one.
+  const sorted = out.sort((a, b) => a.at - b.at || SFX_PRIORITY.indexOf(a.name) - SFX_PRIORITY.indexOf(b.name) || a.name.localeCompare(b.name));
+  const kept: SfxCuePlaced[] = [];
+  for (const c of sorted) if (!kept.some((k) => Math.abs(k.at - c.at) < 0.5 / fps)) kept.push(c);
+  return kept;
 };
+
+/** Which sound wins when two land on the same frame (first = most important). */
+const SFX_PRIORITY: readonly string[] = ["subhit", "stamp", "whip", "whoosh", "glitch", "zap", "blip", "tick", "click", "ticker", "pop"];

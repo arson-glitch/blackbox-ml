@@ -80,6 +80,28 @@ describe("planVoiceEdit: gap tightening", () => {
   });
 });
 
+describe("planVoiceEdit: sentence ends vs commas", () => {
+  const ep = base([{ id: "b01-a", text: "one, two. three four? five" }], { voiceEdit: { ...EDIT, keepGapAfterPunctMs: 120, keepGapAfterSentenceMs: 400 } });
+  const raw = take([
+    ["one,", 0.2, 0.3], // comma → 120 ms
+    ["two.", 0.25, 0.7], // sentence end with a breath → 400 ms
+    ["three", 0.2, 0.3], // word join → 40 ms
+    ["four?", 0.3, 0.25], // sentence end shorter than its keep → stays 250 ms (capped by the take)
+    ["five", 0.3, 0],
+  ]);
+  const plan = planVoiceEdit(ep, raw);
+  const gaps = plan.words.slice(1).map((w, i) => Number((w.start - plan.words[i]!.end).toFixed(6)));
+
+  it("keeps more room after a sentence end than after a comma, never more than the take had", () => {
+    expect(gaps).toEqual([0.12, 0.4, 0.04, 0.25]);
+  });
+
+  it("defaults the sentence keep to the punctuation keep (old episodes unchanged)", () => {
+    const old = planVoiceEdit(base([{ id: "b01-a", text: "one, two. three four? five" }], { voiceEdit: { ...EDIT, keepGapAfterPunctMs: 120 } }), raw);
+    expect(old.words.slice(1).map((w, i) => Number((w.start - old.words[i]!.end).toFixed(6)))).toEqual([0.12, 0.12, 0.04, 0.12]);
+  });
+});
+
 describe("planVoiceEdit: countdown grid", () => {
   const beats = [
     { id: "b01-lead", text: "you halve it." },
@@ -204,12 +226,33 @@ describe("sfxCues", () => {
     const pops = cues.filter((c) => c.name === "pop").map((c) => c.at);
     expect(pops).toContain(snap(tl.words[3]!.start));
     // Auto chunk pops skip each beat's first chunk: only "three" and "five" chunks.
-    expect(pops).toContain(snap(tl.words[2]!.start));
     expect(pops).toContain(snap(tl.words[4]!.start));
     expect(pops).not.toContain(snap(tl.words[0]!.start));
+    // "three" gets a word tick on the same frame, and the tick wins (no doubled sounds).
+    expect(pops).not.toContain(snap(tl.words[2]!.start));
+    expect(cues.filter((c) => c.at === snap(tl.words[2]!.start)).map((c) => c.name)).toEqual(["tick"]);
   });
 
-  it("is sorted by time", () => {
-    for (let i = 1; i < cues.length; i++) expect(cues[i]!.at).toBeGreaterThanOrEqual(cues[i - 1]!.at);
+  it("is sorted by time and never puts two sounds on one frame", () => {
+    for (let i = 1; i < cues.length; i++) {
+      expect(cues[i]!.at).toBeGreaterThanOrEqual(cues[i - 1]!.at);
+      expect(Math.round(cues[i]!.at * 30)).not.toBe(Math.round(cues[i - 1]!.at * 30));
+    }
+  });
+
+  it("can sound only the bracket-highlighted phrases instead of every chunk", () => {
+    const ep2 = base([{ id: "b01-a", text: "one *two three* | four *five*" }], { sfxAuto: { emphasis: "pop" } });
+    const raw2 = take([
+      ["one", 0.2, 0.1],
+      ["two", 0.2, 0.1],
+      ["three", 0.2, 0.1],
+      ["four", 0.2, 0.1],
+      ["five", 0.2, 0],
+    ]);
+    const tl2 = buildTimeline(ep2, raw2);
+    expect(sfxCues(ep2, tl2).map((c) => [c.name, c.at])).toEqual([
+      ["pop", snap(tl2.words[1]!.start)],
+      ["pop", snap(tl2.words[4]!.start)],
+    ]);
   });
 });

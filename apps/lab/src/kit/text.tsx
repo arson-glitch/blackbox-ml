@@ -24,9 +24,9 @@ export const Fact = ({ of }: { of: FactRef }) => (
 );
 
 /** A number the player produced (time survived, reaction, score). Never a claim about the world. */
-export const Measured = ({ value, decimals = 0, unit, ...rest }: { value: number; decimals?: number; unit?: string; class?: string }) => (
+export const Measured = ({ value, decimals = 0, unit, group = false, ...rest }: { value: number; decimals?: number; unit?: string; class?: string; group?: boolean }) => (
   <span class={`num measured ${rest.class ?? ""}`} data-measured="">
-    {value.toFixed(decimals)}
+    {group ? value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : value.toFixed(decimals)}
     {unit ? <span class="unit">{unit.startsWith("/") || unit === "%" ? unit : ` ${unit}`}</span> : null}
   </span>
 );

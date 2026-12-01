@@ -36,6 +36,9 @@ export const quartzWatch: Playbook = {
     const last = page.locator(".hm__box").nth(14).locator(".fact");
     ((await last.textContent()) ?? "").trim() === "1 Hz" ? ok(`${slug}: last box reads 1 Hz`) : fail(`${slug}: last box reads "${await last.textContent()}"`);
     await page.waitForTimeout(2200);
+    /^\d{1,3}(,\d{3})+$/.test(((await page.locator(".hm__count .measured").textContent()) ?? "").trim())
+      ? ok(`${slug}: vibration counter has thousands separators`)
+      : fail(`${slug}: vibration counter "${await page.locator(".hm__count .measured").textContent()}" not grouped`);
     await audit(`${slug} one a second`);
     await noScroll(`${slug} one a second`);
     await shot(`${label}-2-one-hz`);
@@ -59,7 +62,8 @@ export const quartzWatch: Playbook = {
 
     // Mistune: 0.1 Hz → NIST's roughly 0.26 s a day, and the pendulum line.
     await page.getByRole("button", { name: /modern watch/i }).click();
-    await page.getByText("Mistune the crystal").click();
+    // The mistune section is open from the start: its slider, readout and pendulum line are visible.
+    (await page.locator("#hm-offset").isVisible()) ? ok(`${slug}: mistune slider visible without opening anything`) : fail(`${slug}: mistune slider hidden`);
     await setRange(page, "#hm-offset", "0.1");
     const drift = (await page.locator(".hm__drift").textContent()) ?? "";
     /0\.26/.test(drift) && /NIST: roughly 0\.26/.test(drift) ? ok(`${slug}: 0.1 Hz off reads 0.26 s a day with the NIST badge`) : fail(`${slug}: drift readout unexpected: "${drift}"`);

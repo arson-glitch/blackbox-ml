@@ -94,7 +94,8 @@ const CrystalMacro: React.FC<SceneProps<{ media: string; phase?: string }>> = (c
   const P = (uv: readonly [number, number]) => (m ? toFrame(m, shot, zoom, uv[0], uv[1]) : { x: 0, y: 0, scale: 1 });
 
   // End: counter after the first word, card after the last word; the final frames return to frame 0 (loop).
-  const lastWord = words.length ? words[words.length - 1]!.frame + 10 : durationInFrames * 0.5;
+  // The card waits until the last word has fully finished (its end, not its start) plus a beat.
+  const lastWord = words.length ? words[words.length - 1]!.endFrame + 8 : durationInFrames * 0.5;
   const card = interpolate(frame, [lastWord, lastWord + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const loopBack = phase === "end" && frame >= durationInFrames - 6;
 

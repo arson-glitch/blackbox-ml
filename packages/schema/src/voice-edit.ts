@@ -45,11 +45,14 @@ export type VoiceEditStats = {
 export type VoiceEditPlan = { words: AlignedWord[]; segments: EditSegment[]; duration: number; stats: VoiceEditStats };
 
 const PUNCT_END = /[.,?!:;]["”’)]?$/;
+/** A sentence end: . ? ! (with an optional closing quote/bracket). Initials like "J.W." count too; the raw gap caps them. */
+const SENTENCE_END = /[.?!]["”’)]?$/;
 
 /** Default settings (mirrors the schema defaults, for plans built from partial objects in tests). */
 const withDefaults = (e: Partial<VoiceEdit>): Required<Omit<VoiceEdit, "grid">> & Pick<VoiceEdit, "grid"> => ({
   keepGapMs: e.keepGapMs ?? 40,
   keepGapAfterPunctMs: e.keepGapAfterPunctMs ?? 90,
+  keepGapAfterSentenceMs: e.keepGapAfterSentenceMs ?? e.keepGapAfterPunctMs ?? 90,
   padMs: e.padMs ?? 25,
   fadeMs: e.fadeMs ?? 5,
   grid: e.grid ? { ...e.grid, holdLastSec: e.grid.holdLastSec ?? 0.3, maxTempo: e.grid.maxTempo ?? 1.35 } : undefined,
@@ -68,6 +71,9 @@ const beatRanges = (ep: Pick<Episode, "beats">) => {
 };
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
+
+/** Audio kept after the take's last word (seconds). */
+export const FINAL_TAIL_SEC = 0.12;
 
 /**
  * Plans the edit. `aligned` is the raw take's word timing (one entry per script word).
@@ -100,7 +106,10 @@ export const planVoiceEdit = (ep: Pick<Episode, "beats" | "voiceEdit">, aligned:
   }
   const gridPos = new Map(gridIdx.map((w, k) => [w, k]));
 
-  const keepAfter = (i: number) => (PUNCT_END.test(aligned[i]!.text) ? cfg.keepGapAfterPunctMs : cfg.keepGapMs) / 1000;
+  const keepAfter = (i: number) => {
+    const t = aligned[i]!.text;
+    return (SENTENCE_END.test(t) ? cfg.keepGapAfterSentenceMs : PUNCT_END.test(t) ? cfg.keepGapAfterPunctMs : cfg.keepGapMs) / 1000;
+  };
   const pad = cfg.padMs / 1000;
 
   const words: AlignedWord[] = [];
@@ -182,10 +191,11 @@ export const planVoiceEdit = (ep: Pick<Episode, "beats" | "voiceEdit">, aligned:
     seg.to = w.end;
     words.push({ text: w.text, start: r6(w.start + shift), end: r6(w.end + shift) });
   }
-  // Close the final segment with a short tail.
+  // Close the final segment with a longer tail than a splice pad: the last word's release
+  // (and a soft breath-out) must ring out fully before the outro, never clipped.
   const lastSrc = aligned[aligned.length - 1]!;
   if (gridPos.get(aligned.length - 1) === undefined) {
-    seg.to = lastSrc.end + pad;
+    seg.to = lastSrc.end + Math.max(pad, FINAL_TAIL_SEC);
     segments.push(seg);
   }
 

@@ -927,11 +927,7 @@ const images = ("IMAGES" in ep ? ep.IMAGES : {}) as Record<string, LabImage>;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
   }
-  @media (min-width: 900px) {
-    .hm__boxes {
-      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-    }
-  }
+  /* Five per row at every width: 15 stages wrap 5 × 3, the Astron's 13 as 5 + 5 + 3. */
   .hm__boxes--ten {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

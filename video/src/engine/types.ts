@@ -12,8 +12,8 @@ export type SceneContext = {
   speechFrame: number;
   /** Local frame at which the beat's first emphasised phrase is spoken. */
   emphasisFrame: number;
-  /** This beat's spoken words with local start frames (emphasis = group id or null). */
-  words: { text: string; frame: number; emphasis: string | null }[];
+  /** This beat's spoken words with local start and end frames (emphasis = group id or null). */
+  words: { text: string; frame: number; endFrame: number; emphasis: string | null }[];
   facts: Record<string, Fact>;
   /** Fetched real-world media by id (null = declared but not fetched). */
   media: Record<string, ResolvedMedia | null>;

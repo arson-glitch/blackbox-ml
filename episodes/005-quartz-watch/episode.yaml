@@ -35,7 +35,8 @@ voice:
 # fifteen countdown words sit on an exact 0.3 s grid (9 frames at 30 fps), "One." holds 0.3 s more.
 voiceEdit:
   keepGapMs: 145 # fix1: wider kept joins, no breaths back. Most raw joins are already < 85 ms, so 70/140 (231 wpm) and 85/165 (229 wpm) barely moved; 130/240 = 221.7 wpm; 145/270 lands in 200–220 (word joins stay under 150 ms)
-  keepGapAfterPunctMs: 270
+  keepGapAfterPunctMs: 200 # v2: commas (the take's comma gaps are all < 120 ms, so they stay as read)
+  keepGapAfterSentenceMs: 500 # v2: real breathing room after . ? ! (capped at the take's own gap)
   padMs: 25
   fadeMs: 5
   grid:
@@ -51,9 +52,9 @@ music:
   enterAtBeat: b02-question # hook is voice + sub-hit only
   fadeInSec: 0.4
 
-# A soft pop on every caption chunk as it pops on.
+# v2: no pop on every chunk (far too much). A soft pop only on bracket-highlighted (*emphasis*) phrases.
 sfxAuto:
-  chunk: pop
+  emphasis: pop
 
 caption: caption.md
 
@@ -533,7 +534,7 @@ beats:
     enter: cut
     scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: count } }
     stat: { fact: quartz_freq, label: per second, sourceLine: "NIST · usually" }
-    sfx: [click, { name: ticker, at: emphasis, durSec: 1.0 }]
+    sfx: [click, { name: ticker, at: emphasis, durSec: 1.0, gainDb: -6 }]
     direction: 'Match cut — the corner number flies to centre as the counter spins 0 → 32,768; dense-tick bar vs one fat tick within a second.'
 
   - id: b07-usually
@@ -628,21 +629,21 @@ beats:
     sfx: [subhit]
     direction: 'REVEAL — "÷2 × 15" slams in; the 15-box divider strip draws; dash flow starts frantic at box 1.'
 
-  - { id: b19-half1, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 1 } }, sfx: [click, tick] }
-  - { id: b20-half2, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 2 } }, sfx: [click, tick] }
-  - { id: b21-half3, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 3 } }, sfx: [click, tick] }
-  - { id: b22-half4, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 4 } }, sfx: [click, tick] }
-  - { id: b23-half5, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 5 } }, sfx: [click, tick] }
-  - { id: b24-half6, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 6 } }, sfx: [click, tick] }
-  - { id: b25-half7, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 7 } }, sfx: [click, tick] }
-  - { id: b26-half8, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 8 } }, sfx: [click, tick] }
-  - { id: b27-half9, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 9 } }, sfx: [click, tick] }
-  - { id: b28-half10, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 10 } }, sfx: [click, tick] }
-  - { id: b29-half11, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 11 } }, sfx: [click, tick] }
-  - { id: b30-eight, text: "Eight.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 12 } }, sfx: [click, tick] }
-  - { id: b31-four, text: "Four.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 13 } }, sfx: [click, tick] }
-  - { id: b32-two, text: "Two.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 14 } }, sfx: [click, tick] }
-  - { id: b33-one, text: "One.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 15 } }, sfx: [click, tick, blip] }
+  - { id: b19-half1, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 1 } }, sfx: [tick] }
+  - { id: b20-half2, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 2 } }, sfx: [tick] }
+  - { id: b21-half3, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 3 } }, sfx: [tick] }
+  - { id: b22-half4, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 4 } }, sfx: [tick] }
+  - { id: b23-half5, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 5 } }, sfx: [tick] }
+  - { id: b24-half6, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 6 } }, sfx: [tick] }
+  - { id: b25-half7, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 7 } }, sfx: [tick] }
+  - { id: b26-half8, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 8 } }, sfx: [tick] }
+  - { id: b27-half9, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 9 } }, sfx: [tick] }
+  - { id: b28-half10, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 10 } }, sfx: [tick] }
+  - { id: b29-half11, text: "Half.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 11 } }, sfx: [tick] }
+  - { id: b30-eight, text: "Eight.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 12 } }, sfx: [tick] }
+  - { id: b31-four, text: "Four.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 13 } }, sfx: [tick] }
+  - { id: b32-two, text: "Two.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 14 } }, sfx: [tick] }
+  - { id: b33-one, text: "One.", facts: [quartz_freq, divider_stages], leadInSec: 0, enter: cut, scene: { kind: custom, name: BigNumber, props: { phase: step, step: 15 } }, sfx: [blip] }
 
   - id: b34-pulse
     text: "One pulse. | One step"
@@ -678,6 +679,7 @@ beats:
 
   - id: b38-never
     text: "The crystal | *never knew* | what a | second was."
+    pauseBefore: 0.3 # v2: the take left only 151 ms after "accuracy."
     enter: whip-down
     scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: never } }
     sfx: [whip]
@@ -688,5 +690,6 @@ beats:
     facts: [quartz_freq]
     enter: cut
     scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: end } }
-    sfx: [click, { name: ticker, at: 0.25, durSec: 1.2 }]
+    pauseBefore: 0.6 # v2: the take ran "was. The chip" together (39 ms); a clear pause before the last line
+    sfx: [click] # v2: no ticker under the last line
     direction: 'Counter rolls 1 → 32,768 under the macro; BlackBox mark + credits card; last frames return to the frame-0 composition for the loop.'

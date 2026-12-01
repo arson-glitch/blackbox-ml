@@ -98,7 +98,7 @@ export const EpisodeComposition: React.FC<EpisodeCompositionProps> = ({ slug, sh
           durationInFrames: endF - from,
           speechFrame: toF(beatWords[0].start) - from,
           emphasisFrame: toF(firstEmph.start) - from,
-          words: beatWords.map((w) => ({ text: w.text, frame: toF(w.start) - from, emphasis: w.emphasis })),
+          words: beatWords.map((w) => ({ text: w.text, frame: toF(w.start) - from, endFrame: toF(w.end) - from, emphasis: w.emphasis })),
           facts,
           media: gen.data.media ?? {},
           palette,

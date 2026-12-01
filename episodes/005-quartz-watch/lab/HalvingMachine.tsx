@@ -38,7 +38,8 @@ export const HalvingMachine = ({ onDone }: { onDone: (r: PlayResult) => void }) 
   const [running, setRunning] = useState(false);
   const [presetId, setPresetId] = useState<PresetId>("modern");
   const [stages, setStages] = useState(0);
-  const [offset, setOffset] = useState(0);
+  // Starts at NIST's own example (0.1 Hz off), so the drift readout, the NIST badge and the pendulum line show at once.
+  const [offset, setOffset] = useState(NIST_OFFSET);
   const [t, setT] = useState(0);
   const [reachedAt, setReachedAt] = useState<number | null>(null);
   const [canFinish, setCanFinish] = useState(false);
@@ -216,7 +217,7 @@ export const HalvingMachine = ({ onDone }: { onDone: (r: PlayResult) => void }) 
               <p class="hm__count small">
                 {preset.input !== null ? (
                   <>
-                    Vibrations so far: <Measured value={vibrations(t, preset.input)} /> <span class="muted">(your run time × the crystal's rate)</span>
+                    Vibrations so far: <Measured value={vibrations(t, preset.input)} group /> <span class="muted">(your run time × the crystal's rate)</span>
                   </>
                 ) : (
                   <span class="muted">NIST: Marrison's refined clock divided its frequency twice, each time by ten, to drive a synchronous motor. Our sources don't give its input frequency.</span>
@@ -262,7 +263,7 @@ export const HalvingMachine = ({ onDone }: { onDone: (r: PlayResult) => void }) 
                 </button>
               </div>
 
-              <details class="hm__more">
+              <details class="hm__more" open>
                 <summary>Mistune the crystal</summary>
                 <div class="hm-slider">
                   <label for="hm-offset">

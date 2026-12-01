@@ -45,6 +45,14 @@ voiceEdit:
     holdLastSec: 0.3
     maxTempo: 1.35
 
+# v3: the take garbles the closing "32,768" (ASR: "30, you see the eight"). Only that line is
+# re-voiced (one small TTS call, cached), the number written out for the TTS; captions still show "32,768".
+voicePatches:
+  - beat: b39-end
+    text: "The chip just counts to thirty-two thousand, seven hundred sixty-eight."
+    previousText: "The crystal never knew what a second was."
+    speed: 0.95
+
 music:
   bed: dark-pulse-01
   gainDb: -13
@@ -52,9 +60,8 @@ music:
   enterAtBeat: b02-question # hook is voice + sub-hit only
   fadeInSec: 0.4
 
-# v2: no pop on every chunk (far too much). A soft pop only on bracket-highlighted (*emphasis*) phrases.
-sfxAuto:
-  emphasis: pop
+# v3: no automatic caption pops at all. The few pops left are placed by hand on real visual
+# events (a label landing), never in the first ~3 s.
 
 caption: caption.md
 
@@ -494,10 +501,10 @@ media:
 beats:
   - id: b01-hook
     text: "How does | a crystal"
-    captionInstant: true # frame 0 is fully legible: big number, claim line and the first chunk
+    # v3: no captionInstant: frame 0 is the number + one tag; the caption types on from its word timing.
     scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: hook } }
     sfx: [subhit]
-    direction: 'FRAME 0 — Mister rf''s macro, huge 32,768 + "A quartz watch crystal usually vibrates 32,768 times a second." on a dark plate, on from frame 0. Drift from frame 0; 2.5D "TINE" labels on the fork. No music yet.'
+    direction: 'FRAME 0 (v3, short and punchy) — Mister rf''s macro, huge 32,768 + one tag "TIMES A SECOND" (small "USUALLY" above it). The claim line "A quartz watch crystal usually vibrates 32,768 times a second." types on at 0.3–0.6 s and stays through b02. TINE labels pop after frame 0. No music yet.'
 
   - id: b02-question
     text: "know what | a *second* is?"
@@ -525,7 +532,7 @@ beats:
     facts: [tuning_fork_standard]
     enter: cut
     scene: { kind: custom, name: ForkTrace, props: { media: fork_inside } }
-    sfx: [click]
+    sfx: [click, { name: pop, at: emphasis }] # pop: the TUNING FORK tag lands
     direction: 'Chribbe76 (PD) panel placed over its own blur; the fork outline traces on with glow; TUNING FORK tag on the emphasis.'
 
   - id: b06-count
@@ -594,7 +601,7 @@ beats:
     facts: [marrison_credit]
     enter: whip-up
     scene: { kind: custom, name: MarrisonClock, props: { media: marrison_clock, phase: bell } }
-    sfx: [whip]
+    sfx: [whip, { name: pop, at: emphasis }] # pop: the BELL LABS tag lands
     direction: 'Marrison''s clock (Electronics, 1931, PD) placed over its blur, slow push; BELL LABS.'
 
   - id: b15-names
@@ -682,7 +689,7 @@ beats:
     pauseBefore: 0.3 # v2: the take left only 151 ms after "accuracy."
     enter: whip-down
     scene: { kind: custom, name: CrystalMacro, props: { media: crystal, phase: never } }
-    sfx: [whip]
+    sfx: [whip, { name: pop, at: emphasis }] # pop: the IT NEVER KNEW label lands
     direction: 'Back to the frame-0 macro, slow drift; 2.5D label "IT NEVER KNEW".'
 
   - id: b39-end

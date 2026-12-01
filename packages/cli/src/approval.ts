@@ -31,6 +31,8 @@ export const approvalPayload = ({ episode: ep, caption }: Loaded) => {
     voice: ep.voice,
     caption: caption ?? "",
     facts: ep.facts.filter((f) => cited.has(f.id)).map((f) => ({ id: f.id, claim: f.claim, value: f.value ?? null })),
+    // Re-voiced lines change what is said; included only when present, so older hashes are unchanged.
+    ...(ep.voicePatches?.length ? { voicePatches: ep.voicePatches } : {}),
   };
 };
 

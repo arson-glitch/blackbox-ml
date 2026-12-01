@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fullScript, planVoiceEdit, wordsFromCharacters, type AlignedWord, type VoiceEditPlan } from "@blackbox/schema";
+import { applyVoicePatches, fullScript, planVoiceEdit, wordsFromCharacters, type AlignedWord, type Episode, type VoiceEditPlan } from "@blackbox/schema";
 import { run } from "./audio/ffmpeg";
 import { approvalHash, requireApproval } from "./approval";
 import { env } from "./env";
@@ -78,6 +78,62 @@ export const generateVoice = async (l: Loaded, force = false) => {
   console.log(`✓ voiced ${words.length} words → ${dir}`);
 };
 
+// ───────────────────────── voice patches ─────────────────────────
+
+type VoicePatch = NonNullable<Episode["voicePatches"]>[number];
+
+/** A patch's cache folder (inside the main take's): keyed by its text, context, speed and the voice. */
+export const patchDir = (l: Loaded, p: VoicePatch) =>
+  join(
+    voiceCacheDir(l),
+    `patch-${createHash("sha256").update(JSON.stringify({ beat: p.beat, text: p.text, previousText: p.previousText ?? null, speed: p.speed ?? null, voice: l.episode.voice })).digest("hex").slice(0, 12)}`,
+  );
+
+/**
+ * Re-voices only the patched beats (one small TTS call each, with timestamps), cached
+ * permanently next to the main take. Never re-voices the script. Refuses unapproved episodes.
+ * Records the response headers (request id, characters billed) in the patch's meta.json.
+ */
+export const generateVoicePatches = async (l: Loaded, force = false) => {
+  const patches = l.episode.voicePatches ?? [];
+  if (!patches.length) return [];
+  requireApproval(l);
+  const apiKey = env("ELEVENLABS_API_KEY");
+  const out: { beat: string; dir: string; cached: boolean; chars: number; headers?: Record<string, string> }[] = [];
+  for (const p of patches) {
+    const dir = patchDir(l, p);
+    if (!force && existsSync(join(dir, "voice.mp3")) && existsSync(join(dir, "words.json"))) {
+      const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8")) as { headers?: Record<string, string> };
+      out.push({ beat: p.beat, dir, cached: true, chars: p.text.length, headers: meta.headers });
+      continue;
+    }
+    if (!apiKey) throw new Error("ELEVENLABS_API_KEY is not set (add it to .env at the repo root)");
+    const { voiceId, modelId, settings } = l.episode.voice;
+    const voice_settings = { ...settings, ...(p.speed !== undefined ? { speed: p.speed } : {}) };
+    console.log(`→ ElevenLabs ${modelId} · voice patch ${p.beat} · ${p.text.length} chars`);
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps?output_format=mp3_44100_192`, {
+      method: "POST",
+      headers: { "xi-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: p.text, model_id: modelId, voice_settings, ...(p.previousText ? { previous_text: p.previousText } : {}) }),
+    });
+    if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 500)}`);
+    const headers = Object.fromEntries([...res.headers].filter(([k]) => /request|character|cost|tts/i.test(k)));
+    const body = (await res.json()) as TtsResponse;
+    const a = body.alignment;
+    const words = wordsFromCharacters(a.characters, a.character_start_times_seconds, a.character_end_times_seconds);
+    const expected = p.text.split(/\s+/).filter(Boolean).length;
+    if (words.length !== expected) throw new Error(`voice patch ${p.beat}: alignment produced ${words.length} words, expected ${expected}`);
+    mkdirSync(dir, { recursive: true });
+    writeAtomic(join(dir, "voice.mp3"), Buffer.from(body.audio_base64, "base64"));
+    writeAtomic(join(dir, "alignment.json"), JSON.stringify(a));
+    writeAtomic(join(dir, "words.json"), JSON.stringify(words, null, 1));
+    writeAtomic(join(dir, "meta.json"), JSON.stringify({ slug: l.slug, patch: p, voice: { voiceId, modelId, voice_settings }, headers, createdAt: new Date().toISOString() }, null, 2));
+    console.log(`✓ voice patch ${p.beat}: ${words.length} words → ${dir}${Object.keys(headers).length ? ` (${Object.entries(headers).map(([k, v]) => `${k}: ${v}`).join(", ")})` : ""}`);
+    out.push({ beat: p.beat, dir, cached: false, chars: p.text.length, headers });
+  }
+  return out;
+};
+
 // ───────────────────────── gapless edit ─────────────────────────
 
 /** Bump when the renderer's output changes, so cached edits rebuild. */
@@ -116,10 +172,11 @@ const REFINE_VERSION = 1;
  * 30 dB of the word's peak), never past the aligned end. Starts are unchanged. Deterministic
  * (same take → same result) and cached next to the take.
  */
-export const sourceWords = (l: Loaded): AlignedWord[] | null => {
-  const raw = cachedWords(l);
-  if (!raw || !l.episode.voiceEdit) return raw;
-  const dir = voiceCacheDir(l);
+export const sourceWords = (l: Loaded): AlignedWord[] | null => sourceTake(l)?.words ?? null;
+
+/** Refined word timings for one take folder (alignment.json + voice.mp3 + words.json), cached in it. */
+const refineTake = (dir: string): AlignedWord[] => {
+  const raw = JSON.parse(readFileSync(join(dir, "words.json"), "utf8")) as AlignedWord[];
   const cache = join(dir, `words.refined-v${REFINE_VERSION}.json`);
   if (existsSync(cache)) return JSON.parse(readFileSync(cache, "utf8")) as AlignedWord[];
   const a = JSON.parse(readFileSync(join(dir, "alignment.json"), "utf8")) as TtsResponse["alignment"];
@@ -155,18 +212,95 @@ export const sourceWords = (l: Loaded): AlignedWord[] | null => {
   return out;
 };
 
+/** Integrated loudness (LUFS) of an audio file, by ffmpeg's EBU R128 meter. */
+const lufs = (file: string) => {
+  const r = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", file, "-af", "ebur128", "-f", "null", "-"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const m = [...(r.stderr ?? "").matchAll(/I:\s+(-?[\d.]+) LUFS/g)].pop();
+  if (!m) throw new Error(`could not measure loudness of ${file}`);
+  return Number(m[1]);
+};
+
+/** Bump when the combined (patched) source changes shape. */
+const PATCH_VERSION = 1;
+/** Silence between the main take and each appended patch in the combined source (never played). */
+const PATCH_GAP_SEC = 0.5;
+
+export type SourceTake = { file: string; words: AlignedWord[] };
+
+/**
+ * The audio + word timings the edit is planned on. Without patches: the TTS take (words
+ * refined when the episode has voiceEdit). With `voicePatches`: one combined source, the
+ * main take followed by each patch take (loudness-matched to the main take by integrated
+ * LUFS), and the patched beats' words taken from their patches. Cached by the patch folders.
+ */
+export const sourceTake = (l: Loaded): SourceTake | null => {
+  const raw = cachedWords(l);
+  if (!raw) return null;
+  const mainDir = voiceCacheDir(l);
+  const main = join(mainDir, "voice.mp3");
+  if (!l.episode.voiceEdit) return { file: main, words: raw };
+  const words = refineTake(mainDir);
+  const patches = l.episode.voicePatches ?? [];
+  if (!patches.length) return { file: main, words };
+
+  const dirs = patches.map((p) => patchDir(l, p));
+  dirs.forEach((d, i) => {
+    if (!existsSync(join(d, "voice.mp3"))) throw new Error(`voice patch for ${patches[i]!.beat} isn't generated yet: run \`bb voice ${l.slug}\``);
+  });
+  const key = createHash("sha256").update(JSON.stringify({ v: PATCH_VERSION, dirs })).digest("hex").slice(0, 12);
+  const file = join(mainDir, `patched-${key}.wav`);
+  const metaFile = join(mainDir, `patched-${key}.json`);
+  type Meta = { mainLufs: number; patches: { beat: string; dir: string; lufs: number; gainDb: number; offset: number }[] };
+  let meta: Meta;
+  if (existsSync(file) && existsSync(metaFile)) meta = JSON.parse(readFileSync(metaFile, "utf8")) as Meta;
+  else {
+    const mainLufs = lufs(main);
+    const pieces: Float32Array[] = [decode(main)];
+    let len = pieces[0]!.length;
+    const parts: Meta["patches"] = [];
+    patches.forEach((p, i) => {
+      const src = join(dirs[i]!, "voice.mp3");
+      const pl = lufs(src);
+      const gainDb = mainLufs - pl;
+      const g = Math.pow(10, gainDb / 20);
+      const pcm = decode(src).map((x) => x * g);
+      const gap = new Float32Array(Math.round(PATCH_GAP_SEC * SR));
+      parts.push({ beat: p.beat, dir: dirs[i]!, lufs: pl, gainDb: Number(gainDb.toFixed(2)), offset: (len + gap.length) / SR });
+      pieces.push(gap, pcm);
+      len += gap.length + pcm.length;
+    });
+    const all = new Float32Array(len);
+    let at = 0;
+    for (const pc of pieces) (all.set(pc, at), (at += pc.length));
+    const pcmFile = `${file}.f32`;
+    writeFileSync(pcmFile, Buffer.from(all.buffer));
+    run("ffmpeg", ["-hide_banner", "-y", "-loglevel", "error", "-f", "f32le", "-ar", String(SR), "-ac", "1", "-i", pcmFile, "-c:a", "pcm_s24le", `${file}.tmp.wav`]);
+    renameSync(`${file}.tmp.wav`, file);
+    rmSync(pcmFile);
+    meta = { mainLufs, patches: parts };
+    writeAtomic(metaFile, JSON.stringify(meta, null, 2));
+  }
+  const patched = applyVoicePatches(
+    l.episode,
+    words,
+    meta.patches.map((m) => ({ beat: m.beat, words: refineTake(m.dir), offset: m.offset })),
+  );
+  return { file, words: patched };
+};
+
 export const editedVoice = (l: Loaded): EditedVoice | null => {
   if (!l.episode.voiceEdit) return null;
-  const raw = sourceWords(l);
-  if (!raw) return null;
+  const take = sourceTake(l);
+  if (!take) return null;
+  const raw = take.words;
   const plan = planVoiceEdit(l.episode, raw);
   const fadeMs = l.episode.voiceEdit.fadeMs;
-  const key = createHash("sha256").update(JSON.stringify({ v: EDIT_RENDER_VERSION, segments: plan.segments, fadeMs })).digest("hex").slice(0, 12);
+  const key = createHash("sha256").update(JSON.stringify({ v: EDIT_RENDER_VERSION, segments: plan.segments, fadeMs, source: take.file })).digest("hex").slice(0, 12);
   const dir = join(voiceCacheDir(l), `edit-${key}`);
   const wav = join(dir, "voice.wav");
   if (existsSync(wav) && existsSync(join(dir, "words.json"))) return { wav, words: plan.words, plan, dir, cached: true };
 
-  const src = join(voiceCacheDir(l), "voice.mp3");
+  const src = take.file;
   const all = decode(src);
   const out = new Float32Array(Math.ceil((plan.duration + 0.05) * SR));
   const fadeN = Math.round((fadeMs / 1000) * SR);

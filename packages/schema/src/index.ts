@@ -6,3 +6,4 @@ export * from "./timeline";
 export * from "./lab";
 export * from "./names";
 export * from "./voice-edit";
+export * from "./voice-patch";

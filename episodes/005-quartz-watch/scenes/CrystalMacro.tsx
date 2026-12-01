@@ -25,48 +25,94 @@ const CREDITS = ["Mister rf · CC BY-SA 4.0 · adapted", "Chribbe76 · public do
 
 const NUM_TOP = px(zones.stat[0]) - 210;
 const NUM_SIZE = 196;
-/** The corner the number parks in after the push-in (b02 → b06). */
-const CORNER = { x: gutterPx, y: px(zones.stat[1]) - 120, s: 0.34 };
+/** Under the number: the small "USUALLY", then the one-line tag, then the claim plate. */
+const USUALLY_TOP = NUM_TOP + NUM_SIZE + 10;
+const TAG_TOP = USUALLY_TOP + 40;
+const CLAIM_TOP = TAG_TOP + 104;
+/** Where the number parks after the push-in (b02 → b06): small, just above the claim plate. */
+const CORNER = { x: gutterPx, y: CLAIM_TOP - NUM_SIZE * 0.34 - 14, s: 0.34 };
+/** The claim line types on over these local frames of the hook beat (0.3 s → fully legible at 0.6 s). */
+export const CLAIM_IN: [number, number] = [9, 18];
 
-/** The frame-0 composition: the verified number, big, and the claim line on a dark plate. */
-export const HookPlate: React.FC<{ freq: string; accent: string; numScale?: number; numX?: number; numY?: number; plate?: number }> = ({ freq, accent, numScale = 1, numX = gutterPx, numY = NUM_TOP, plate = 1 }) => (
-  <>
-    <div
-      style={{
-        position: "absolute",
-        left: numX,
-        top: numY,
-        transform: `scale(${numScale})`,
-        transformOrigin: "0 0",
-        font: `800 ${NUM_SIZE}px ${mono}`,
-        lineHeight: 1,
-        letterSpacing: "-0.04em",
-        color: colors.textActive,
-        textShadow: `0 4px 30px ${colors.base}, 0 0 44px ${accent}77`,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {freq}
-    </div>
-    <div
-      style={{
-        position: "absolute",
-        left: gutterPx - 16,
-        top: NUM_TOP + NUM_SIZE + 14,
-        width: WIDTH - gutterPx - platformUi.rightRailPx + 16,
-        padding: "16px 20px",
-        background: `${colors.base}e8`,
-        borderLeft: `6px solid ${accent}`,
-        font: `700 46px/1.22 ${sans}`,
-        color: colors.textActive,
-        opacity: plate,
-        boxSizing: "border-box",
-      }}
-    >
-      {claimLine(freq)}
-    </div>
-  </>
-);
+/**
+ * The frame-0 composition (v3: short and punchy): the verified number, huge, with ONE short
+ * tag, "TIMES A SECOND", and a small mono "USUALLY" above it. The full claim line is NOT on
+ * frame 0: it types on just after (`claim` = 0..1 of its characters) and stays through b02.
+ */
+export const HookPlate: React.FC<{ freq: string; accent: string; numScale?: number; numX?: number; numY?: number; tag?: number; claim?: number }> = ({
+  freq,
+  accent,
+  numScale = 1,
+  numX = gutterPx,
+  numY = NUM_TOP,
+  tag = 1,
+  claim = 0,
+}) => {
+  const line = claimLine(freq);
+  const shown = Math.round(line.length * Math.max(0, Math.min(1, claim)));
+  return (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          left: numX,
+          top: numY,
+          transform: `scale(${numScale})`,
+          transformOrigin: "0 0",
+          font: `800 ${NUM_SIZE}px ${mono}`,
+          lineHeight: 1,
+          letterSpacing: "-0.04em",
+          color: colors.textActive,
+          textShadow: `0 4px 30px ${colors.base}, 0 0 44px ${accent}77`,
+          whiteSpace: "nowrap",
+        }}
+      >
+        {freq}
+      </div>
+      <div style={{ position: "absolute", left: gutterPx + 4, top: USUALLY_TOP, opacity: tag, font: `600 28px ${mono}`, letterSpacing: "0.22em", color: colors.textActive, textShadow: `0 2px 12px ${colors.base}` }}>
+        USUALLY
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: gutterPx,
+          top: TAG_TOP,
+          opacity: tag,
+          padding: "14px 22px",
+          background: `${colors.base}E6`,
+          border: `3px solid ${accent}`,
+          font: `800 54px ${mono}`,
+          letterSpacing: "0.16em",
+          color: accent,
+          textShadow: `0 0 20px ${accent}88`,
+          whiteSpace: "nowrap",
+        }}
+      >
+        TIMES A SECOND
+      </div>
+      {shown > 0 ? (
+        <div
+          style={{
+            position: "absolute",
+            left: gutterPx - 16,
+            top: CLAIM_TOP,
+            width: WIDTH - gutterPx - platformUi.rightRailPx + 16,
+            padding: "16px 20px",
+            background: `${colors.base}e8`,
+            borderLeft: `6px solid ${accent}`,
+            font: `700 46px/1.22 ${sans}`,
+            color: colors.textActive,
+            boxSizing: "border-box",
+          }}
+        >
+          {line.slice(0, shown)}
+          {/* the rest is laid out but invisible, so the plate never changes size while typing */}
+          <span style={{ opacity: 0 }}>{line.slice(shown)}</span>
+        </div>
+      ) : null}
+    </>
+  );
+};
 
 const CrystalMacro: React.FC<SceneProps<{ media: string; phase?: string }>> = (ctx) => {
   const { props, media, accent, facts, words, durationInFrames, speechFrame, emphasisFrame } = ctx;
@@ -110,14 +156,15 @@ const CrystalMacro: React.FC<SceneProps<{ media: string; phase?: string }>> = (c
       {/* 2.5D labels lying on the fork, inside the beat's drift so they track the photo */}
       {m && phase === "hook" ? (
         <>
-          <PerspectiveLabel x={P(CRYSTAL.tineL).x} y={P(CRYSTAL.tineL).y} text="TINE" accent={accent} instant rx={14} ry={-26} />
-          <PerspectiveLabel x={P(CRYSTAL.tineR).x - 40} y={P(CRYSTAL.tineR).y + 70} text="TINE" accent={accent} instant rx={14} ry={-26} />
+          <PerspectiveLabel x={P(CRYSTAL.tineL).x} y={P(CRYSTAL.tineL).y} text="TINE" accent={accent} at={5} rx={14} ry={-26} />
+          <PerspectiveLabel x={P(CRYSTAL.tineR).x - 40} y={P(CRYSTAL.tineR).y + 70} text="TINE" accent={accent} at={8} rx={14} ry={-26} />
         </>
       ) : null}
       {m && phase === "pushin" ? (
         <>
-          <PerspectiveLabel x={P(CRYSTAL.tineL).x - 60} y={Math.max(px(0.33), P(CRYSTAL.tineL).y)} text="QUARTZ" accent={accent} at={3} rx={16} ry={-22} />
-          <PerspectiveLabel x={Math.min(560, P(CRYSTAL.body).x)} y={Math.min(px(0.5), P(CRYSTAL.body).y)} text="TUNING FORK" accent={accent} at={Math.max(6, emphasisFrame - 4)} rx={12} ry={-28} />
+          {/* Kept in the band above the number (which sits from NUM_TOP down), so they never cover it. */}
+          <PerspectiveLabel x={Math.min(520, Math.max(gutterPx + 40, P(CRYSTAL.tineL).x - 60))} y={px(0.33)} text="QUARTZ" accent={accent} at={3} rx={16} ry={-22} />
+          <PerspectiveLabel x={Math.min(500, Math.max(gutterPx + 200, P(CRYSTAL.body).x))} y={NUM_TOP - 70} text="TUNING FORK" accent={accent} at={Math.max(6, emphasisFrame - 4)} rx={12} ry={-28} />
         </>
       ) : null}
       {m && phase === "never" ? (
@@ -128,7 +175,7 @@ const CrystalMacro: React.FC<SceneProps<{ media: string; phase?: string }>> = (c
       ) : null}
 
       {/* the number: frame 0 → corner (b02) → flies into the counter (b06) */}
-      {phase === "hook" ? <HookPlate freq={freq} accent={accent} /> : null}
+      {phase === "hook" ? <HookPlate freq={freq} accent={accent} claim={interpolate(frame, CLAIM_IN, [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} /> : null}
       {phase === "pushin" ? (
         <HookPlate
           freq={freq}
@@ -136,7 +183,8 @@ const CrystalMacro: React.FC<SceneProps<{ media: string; phase?: string }>> = (c
           numScale={1 - (1 - CORNER.s) * shrink}
           numX={gutterPx + (CORNER.x - gutterPx) * shrink}
           numY={NUM_TOP + (CORNER.y - NUM_TOP) * shrink}
-          plate={1 - interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" })}
+          tag={1 - interpolate(frame, [0, 6], [0, 1], { extrapolateRight: "clamp" })}
+          claim={1}
         />
       ) : null}
       {phase === "count" && fly < 1 ? (
@@ -187,7 +235,16 @@ const CrystalMacro: React.FC<SceneProps<{ media: string; phase?: string }>> = (c
       {phase === "end" ? (
         <>
           <AbsoluteFill style={{ opacity: 1 - card }}>
-            <HeroStatCounter value={freqValue} from={freqValue / 2 ** stages} label="per second" source="NIST · usually" start={Math.max(2, speechFrame)} countFrames={34} accent={accent} />
+            {/* rolls 1 → 32,768 while the number is being said (from its first syllable to its last) */}
+            <HeroStatCounter
+              value={freqValue}
+              from={freqValue / 2 ** stages}
+              label="per second"
+              source="NIST · usually"
+              start={words.length ? words[words.length - 1]!.frame : Math.max(2, speechFrame)}
+              countFrames={words.length ? Math.max(14, words[words.length - 1]!.endFrame - words[words.length - 1]!.frame) : 34}
+              accent={accent}
+            />
           </AbsoluteFill>
           <EndCard accent={accent} opacity={card} creditsOpacity={interpolate(frame, [lastWord + 6, lastWord + 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} credits={CREDITS} note="Diagrams: BlackBox illustration" />
         </>

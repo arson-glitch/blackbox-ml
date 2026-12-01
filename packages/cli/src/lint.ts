@@ -111,6 +111,12 @@ export const lintEpisode = (loaded: Loaded, stage: Stage): Issue[] => {
     });
   }
 
+  for (const [k, p] of (ep.voicePatches ?? []).entries()) {
+    if (!ep.voiceEdit) err(`voicePatches[${k}]`, "voice patches need voiceEdit (they are spliced in by the gapless edit)");
+    if (!ep.beats.some((b) => b.id === p.beat)) err(`voicePatches[${k}]`, `unknown beat "${p.beat}"`);
+    if (grid?.beats.includes(p.beat)) err(`voicePatches[${k}]`, `beat "${p.beat}" is on the countdown grid; patch a line outside it`);
+  }
+
   if (ep.music?.enterAtBeat && !ep.beats.some((b) => b.id === ep.music!.enterAtBeat)) err("music.enterAtBeat", `unknown beat "${ep.music.enterAtBeat}"`);
 
   const twists = ep.beats.filter((b) => b.twist).length;

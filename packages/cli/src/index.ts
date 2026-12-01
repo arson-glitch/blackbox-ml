@@ -5,7 +5,7 @@ import { approvalHash, approvalState, readApproval, writeApproval } from "./appr
 import { EpisodeError, loadEpisode } from "./load";
 import { lintEpisode, printIssues, summary } from "./lint";
 import { syncAll } from "./sync";
-import { editedVoice, generateVoice, spokenWordCount } from "./voice";
+import { editedVoice, generateVoice, generateVoicePatches, spokenWordCount } from "./voice";
 import { fetchAssets } from "./assets";
 import { findCandidates } from "./assets/providers";
 import { exportEpisode, mixAudio } from "./export";
@@ -157,6 +157,8 @@ const main = async () => {
     case "voice": {
       const l = loadEpisode(slug);
       await generateVoice(l, rest.includes("--force"));
+      for (const p of await generateVoicePatches(l, rest.includes("--force-patches")))
+        console.log(`${p.cached ? "✓ cached" : "✓ generated"} voice patch ${p.beat} (${p.chars} chars of text)${p.headers && Object.keys(p.headers).length ? ` · ${Object.entries(p.headers).map(([k, v]) => `${k}: ${v}`).join(", ")}` : ""}`);
       const e = editedVoice(l);
       if (e) {
         const st = e.plan.stats;

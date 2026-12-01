@@ -13,15 +13,15 @@ export const quiz: QuizQuestion[] = [
     explain: q`NIST: the crystal usually vibrates at ${F.ref("quartz_freq")}, and the watch counts that down to one-second ticks.`,
   },
   {
-    prompt: q`How does the watch get from that down to one tick a second?`,
-    choices: [q`It halves the signal, fifteen times`, q`It divides by ten, twice (that was Marrison's clock)`, q`It slows the crystal down`, q`It skips most vibrations at random`],
+    prompt: q`With a ${F.ref("quartz_freq")} crystal, how does the watch get down to one tick a second?`,
+    choices: [q`It halves the signal, fifteen times`, q`It divides by ten, twice (that was Marrison's reducing gear)`, q`It slows the crystal down`, q`It skips most vibrations at random`],
     answer: 0,
-    explain: q`A chain of ${F.ref("divider_stages", { unit: "" })} halving stages: ${F.ref("quartz_freq", { unit: "" })} is two multiplied by itself fifteen times, so halving it fifteen times lands exactly on one. Marrison's early clock divided by ten instead, twice.`,
+    explain: q`NIST: the frequency is counted by dividing it by ${F.ref("quartz_freq", { unit: "" })} to make one-second ticks. ${F.ref("quartz_freq", { unit: "" })} is two multiplied by itself fifteen times, so a ${F.ref("divider_stages", { unit: "" })}-stage divider that halves at each stage lands exactly on one. Marrison's "reducing gear" divided by ten instead, twice.`,
   },
   {
     prompt: q`Which watch was the first quartz wristwatch sold to the public?`,
     choices: [q`The Swiss CEH prototype`, q`Seiko's Quartz-Astron`, q`The Girard-Perregaux movement that set the standard`],
     answer: 1,
-    explain: q`The Seiko Quartz-Astron went on sale in Tokyo on Christmas Day, ${F.ref("astron_sold")}. NIST counts the Swiss CEH prototype as the first quartz watch, but the Astron was the first sold to the public.`,
+    explain: q`The Seiko Quartz-Astron was introduced in Tokyo on December twenty-fifth, ${F.ref("astron_sold")}: the first quartz wristwatch sold to the public. NIST says the Swiss CEH's Beta prototype qualifies as the first quartz watch, and after Girard-Perregaux's movement, NIST says, its frequency became the standard for the quartz watch industry.`,
   },
 ];

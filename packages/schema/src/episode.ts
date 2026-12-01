@@ -280,6 +280,25 @@ export const Episode = z
       })
       .strict()
       .optional(),
+    /**
+     * Re-voice single beats without re-voicing the script (e.g. a garbled number). Each patch is
+     * a small TTS take of that beat's line (`text` may spell numbers out), with the main voice
+     * and model; `previousText` is passed to the TTS for matching prosody, `speed` overrides
+     * the voice speed for the patch only. Its words replace the beat's words in the edit;
+     * captions still show the script's tokens.
+     */
+    voicePatches: z
+      .array(
+        z
+          .object({
+            beat: z.string(),
+            text: z.string().min(1),
+            previousText: z.string().optional(),
+            speed: z.number().min(0.7).max(1.2).optional(),
+          })
+          .strict(),
+      )
+      .optional(),
     /** Automatic SFX: `chunk` plays on every caption chunk as it pops on. Visual-timing only. */
     sfxAuto: z
       .object({

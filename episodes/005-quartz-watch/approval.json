@@ -1,5 +1,5 @@
 {
-  "hash": "398093d76e7b38b1d882a5e2e9e22378a044c08ce6ae0ae98421121751e147d0",
-  "approvedAt": "2026-11-30T23:23:29.645Z",
+  "hash": "f22dc0d11054ab259587e597a218ba5296a44d441e60f15aaf08ee20558786b0",
+  "approvedAt": "2026-12-01T11:25:31.489Z",
   "script": "How does a crystal know what a second is? It doesn't. This is the quartz inside a watch. Cut like a tiny tuning fork. It usually vibrates 32,768 times a second. Squeeze quartz, you get a charge. Charge it, it changes shape. So a circuit keeps it vibrating. One steady beat. Way too fast for a second hand. At Bell Labs, Warren Marrison and J.W. Horton hit that wall with the first quartz clock in 1927. How do you get down to one? You halve it. Fifteen times. Half. Half. Half. Half. Half. Half. Half. Half. Half. Half. Half. Eight. Four. Two. One. One pulse. One step of the second hand. NIST says dividing down like this boosts accuracy. The crystal never knew what a second was. The chip just counts to 32,768."
 }

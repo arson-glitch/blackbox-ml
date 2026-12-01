@@ -19,6 +19,11 @@
       "slug": "004-taipei-101",
       "publishedAt": "2026-11-30",
       "cover": "episodes/004-taipei-101/cover.jpg"
+    },
+    {
+      "slug": "005-quartz-watch",
+      "publishedAt": "2026-12-01",
+      "cover": "episodes/005-quartz-watch/cover.jpg"
     }
   ]
 }
